@@ -11,12 +11,9 @@ compared with the program's bytes at that address, the fields its
 relocations fill in left out. A function matches when everything else is
 identical.
 
-It uses nuon-llvm's utils/nuondecomp.py, from --nuon-llvm (or $NUON_LLVM,
-or ../nuon-llvm next to this repository).
-
 usage: nuon-cmatch.py --sdk SDK --ref REF --program PROGRAM --symbols FILE
                       [--toolchain linux|win32] [--cflags "..."]
-                      [--fixup FILE] [--nuon-llvm DIR] SOURCE.c...
+                      [--fixup FILE] SOURCE.c...
 """
 import argparse
 import importlib.util
@@ -27,21 +24,7 @@ import sys
 import tempfile
 
 
-def nuon_llvm_utils():
-    """nuon-llvm's utils directory, from --nuon-llvm, $NUON_LLVM or next to
-    this repository."""
-    root = None
-    for i, a in enumerate(sys.argv):
-        if a == "--nuon-llvm" and i + 1 < len(sys.argv):
-            root = sys.argv[i + 1]
-        elif a.startswith("--nuon-llvm="):
-            root = a.split("=", 1)[1]
-    root = root or os.environ.get("NUON_LLVM") or os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "..", "..", "nuon-llvm")
-    return os.path.join(root, "utils")
-
-
-sys.path.insert(0, nuon_llvm_utils())
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nuondecomp as nd  # noqa: E402
 
 
@@ -62,7 +45,6 @@ def main():
     ap.add_argument("--toolchain", default="linux")
     ap.add_argument("--cflags", default="-O2")
     ap.add_argument("--fixup")
-    ap.add_argument("--nuon-llvm")
     ap.add_argument("sources", nargs="+")
     args = ap.parse_args()
     sdk = nd.Sdk(os.path.abspath(args.sdk), os.path.abspath(args.ref))

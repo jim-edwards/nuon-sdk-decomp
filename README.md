@@ -86,9 +86,9 @@ You need:
   SDK release 2 install is its first commit, and its Linux and Windows tools
   build everything;
 - Wine, to run SDK release 2's Windows tools;
-- a checkout of [nuon-llvm](https://github.com/jim-edwards/nuon-llvm), whose
-  `utils` hold the matching tools (and whose build, for `--show`
-  disassembly diffs).
+- for disassembling (the game repositories, and `--show` diffs here), a
+  build of [nuon-llvm](https://github.com/jim-edwards/nuon-llvm): its
+  `llvm-mc`, `llvm-objdump` and `nuon-cof2elf`.
 
 Then make the reference trees the tools compare against (checked against
 `tools/ref.sha1`), and fetch newlib 1.7.0 and gcc 2.95.3:
@@ -106,14 +106,14 @@ be added: download `NUON_Tech_Data.zip` from the "NUON Tech Data" link on
 ## Checking
 
 ```sh
-make status NUON_SDK=../nuon-sdk NUON_LLVM=../nuon-llvm
+make status NUON_SDK=../nuon-sdk
 ```
 
 rebuilds every library member that has source and writes `docs/status.md`.
 To see how one member differs:
 
 ```sh
-python3 ../nuon-llvm/utils/nuon-libmatch.py --sdk ../nuon-sdk --ref ref/vmlabs \
+python3 tools/nuon-libmatch.py --sdk ../nuon-sdk --ref ref/vmlabs \
     --tools ../nuon-llvm/build/llvm/bin --show vidset.o libs/mutil.toml
 ```
 
@@ -132,10 +132,23 @@ make games GAMES="path/to/game1.run path/to/game2.run"
   (`src/libgcc/config`, `src/libiberty/config.h`).
 - `tools/setup-ref.sh`, `tools/ref.sha1`, `tools/official.sha1`: making and
   checking the reference trees; `tools/fetch-upstream.sh`: newlib and gcc.
-- `tools/nuon-cmatch.py`: compiles decompiled C with the SDK's `mgcc` (with
-  a project's fixups for compiler differences), assembles each function at
-  its place in a cache line as `llama -c` would have, and compares it with
-  the program's code at its address. The game repositories use it.
+- The matching tools, used here and by the game repositories (each
+  explains itself with `--help`):
+  - `tools/nuon-libmatch.py`: rebuilds library members with the SDK's tools
+    and compares them with the originals (`make status`).
+  - `tools/nuon-sigscan.py`: finds library functions in programs and writes
+    symbol files of them (`make games`).
+  - `tools/nuon-split.py`, `tools/nuon-relink.py`: turn a program's code
+    into assembly (labelled with its symbols and the library's) and its
+    data into files, and put them back together.
+  - `tools/nuon-cmatch.py`: compiles decompiled C with the SDK's `mgcc`
+    (with a project's fixups for compiler differences), assembles each
+    function at its place in a cache line as `llama -c` would have, and
+    compares it with the program's code at its address.
+  - `tools/nuon-symmap.py`, `tools/nuon-coffdbg.py`: a program's functions
+    by source file, and its debugging information as C declarations.
+  - `tools/nuon-disc.py`: puts rebuilt files into a copy of a disc image.
+  - `tools/nuondecomp.py`: the code they share.
 - `docs/`: the generated reports.
 
 ## License
