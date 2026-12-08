@@ -7,7 +7,7 @@
 
    This is libnise version 1.54, as the SDK release of May 2001 has it
    (Iron Soldier 3 and Space Invaders XL link it); src/libnise/NISElib.c is
-   1.552, SDK release 2's. Built with -Os and tools/fixup-leafnop.py, every
+   1.552, SDK release 2's. Built with -Os and tools/fixup-may2001.py, every
    function matches the games' but two: NISECommRecvISRCore (as in 1.552,
    the original shares its last store between paths) and PCMVoiceOn, whose
    locals the games' compiler placed 4 bytes higher than the Linux mgcc

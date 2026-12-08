@@ -90,13 +90,15 @@ from a compiler not found yet).
   later newlib, and its libgcc's C++ runtime unwinds exceptions with
   setjmp and longjmp (`-fsjlj-exceptions`, no DWARF 2 frame information)
   where SDK release 2's uses DWARF 2. Its compiler adds a `nop` before
-  `rts` in leaf functions (`tools/fixup-leafnop.py`); in other ways
-  (16-bit loads, stack layout,
+  `rts` in leaf functions, and loads a signed halfword as a word it masks
+  (`tools/fixup-may2001.py` does both to our compiler's output, the second
+  where the registers allow); in other ways (16-bit loads it can't
+  rewrite, instruction combining, stack layout,
   scheduling) it differs from every compiler we have, so the C it built
   that those differences touch can't be rebuilt yet. The code a game's
   developers compiled themselves is from yet another: Space Invaders XL's
   own build of libmutil's `vidset` comes out byte for byte from SDK
-  release 2's Windows `mgcc` with `fixup-leafnop.py` (and the older
+  release 2's Windows `mgcc` with `fixup-may2001.py` (and the older
   36-byte `VidDisplay`), but its C++ saves `rz` in leaf functions and
   doesn't fold shifts into adds, which no compiler we have does.
 - **NISE was built with `-Os`,** both SDK release 2's 1.552 and the games'
@@ -189,7 +191,7 @@ make games GAMES="path/to/game1.run path/to/game2.run"
   2001 those games were built with, among them NISE 1.54
   (`src/libnise-may2001/NISElib.c`, which each game's `make match` checks
   against the game).
-- `tools/fixup-leafnop.py`: the difference between the SDK's `mgcc` and
+- `tools/fixup-may2001.py`: the differences between the SDK's `mgcc` and
   the compiler that built those games' NISE and some of their C library,
   applied to `mgcc`'s output (`--fixup`).
 - `tools/setup-ref.sh`, `tools/ref.sha1`, `tools/official.sha1`: making and
