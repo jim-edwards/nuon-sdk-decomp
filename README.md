@@ -23,7 +23,8 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libgcc | all 55 C and C++ members | gcc 2.95.3, with target headers rebuilt in `src/libgcc/config` |
 | libio, libiostream, libstdc++ | every member but four, whose functions all match | gcc 2.95.3 |
 | libm3dl | 10 of 42 members | the source shipped with VM Labs' Linux SDK, an older version |
-| libAGL, libnise, libpe, librombios, libsprite, libsynth, libterm, libmovie | not yet | no source: to be decompiled |
+| libnise | 16 functions of the version Iron Soldier 3 and Space Invaders XL link | `src/libnise`, decompiled here |
+| libAGL, libpe, librombios, libsprite, libsynth, libterm, libmovie | not yet | no source: to be decompiled |
 
 What is left without source is VM Labs' own code: the C library's system
 calls, setjmp, sockets, profiling and allocator, libgcc's floating-point and
@@ -128,9 +129,15 @@ make games GAMES="path/to/game1.run path/to/game2.run"
 
 - `libs/<name>.toml`: one per SDK library: the archive, where its source is,
   the toolchain and flags (see `nuon-libmatch.py` for the format).
-- `src/<library>/`: source written here: so far the stand-ins for files
-  that gcc's and libiberty's configure scripts generated for VM Labs' port
-  (`src/libgcc/config`, `src/libiberty/config.h`).
+- `src/<library>/`: source written here: the stand-ins for files that
+  gcc's and libiberty's configure scripts generated for VM Labs' port
+  (`src/libgcc/config`, `src/libiberty/config.h`), and libraries
+  decompiled from games: `src/libnise/nise.c`, NISE as Iron Soldier 3 and
+  Space Invaders XL link it (each game's `make match` checks it against
+  the game).
+- `tools/fixup-leafnop.py`: the difference between the SDK's `mgcc` and
+  the compiler that built those games' NISE and some of their C library,
+  applied to `mgcc`'s output (`--fixup`).
 - `tools/setup-ref.sh`, `tools/ref.sha1`, `tools/official.sha1`: making and
   checking the reference trees; `tools/fetch-upstream.sh`: newlib and gcc.
 - The matching tools, used here and by the game repositories (each
