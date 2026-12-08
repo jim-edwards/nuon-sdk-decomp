@@ -25,11 +25,13 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libm3dl | 34 of 42 members: all 33 assembly members (7 of them `flag`, below) and the version | `src/libm3dl`, written from SDK release 2's objects; the C members (mbm, setup, scrmode, rendobj, aabb) were compiled in 2000 by a compiler we don't have (it calls through registers); they start from the older version 3.02 that VM Labs' Linux SDK shipped, and `setup.c` from 3.05's code |
 | libnise | NISEcommbus; NISElib's code but one function (46 of 47 have the same instructions; the one that differs shifts the cache padding after it) | `src/libnise`, decompiled here (and the games' version 1.54, 44 of 46 functions byte for byte, in `src/libnise-may2001`) |
 | librombios | every member | `src/librombios`: the BIOS entry points (`hooks.s`) and the C that works around older BIOS versions; the May 2001 SDK's `hooks.s` and `setvec.c` in `src/librombios-may2001` |
+| crt0, gcrt0, crt0p, gcrt0p, crtend | every object | `src/crt/crt0.s`: the start-up code and the patches it applies to the player's BIOS, one source for all four start-up objects (`-DPROFILE`, `-DNO_PATCHES`), assembly written from the objects (its C part, `c_patches.c`, as compiled code); the May 2001 SDK's `crt0.o` in `src/crt-may2001` |
 | libAGL, libpe, libsprite, libsynth, libterm, libmovie | not yet | no source: to be decompiled |
 
 What is left without source is VM Labs' own code: the C library's network
 and profiling stubs and its changed `vfprintf`, the rest of NISE (one
-function and the MPE code), and the libraries in the last row.
+function and the MPE code), `crt0`'s patches in C (`c_patches.c`, now
+assembly), and the libraries in the last row.
 
 "Exactly" allows one difference: the VM Labs tools pad sections with whatever
 was in memory, so a few padding bytes hold junk that changes from build to
@@ -130,6 +132,13 @@ from a compiler not found yet).
   started choosing shorter forms for some immediates (`eor #5,<>#-5`
   for `eor #160`, `sub #1` for `add #-1`), so `--verify` writes the
   packets ours encodes differently as the original's words.
+  `crt0.o` mixes kinds of code: start-up code for the cache, patch code
+  that runs from MPE local memory (`.nocache`, with the pads its source
+  spelled out; told apart by packets that cross a cache line), tables of
+  byte sequences and C's static data in code sections. The generator
+  splits code at its labels, writes stretches that are no code (bytes that
+  don't decode, a word relocation where a packet would start, all zeros)
+  as words, and with `--verify` writes packets llama rejects as words too.
 - **Games use different SDK releases.** Ballistic, Crayon Shin-chan 3, Merlin
   Racing and Space Invaders XL link the libm3dl that both SDK release 2 and
   VM Labs' developer SDK of June 2001 have; Space Invaders XL's libgcc is the
@@ -191,7 +200,7 @@ make games GAMES="path/to/game1.run path/to/game2.run"
   of the same name: VM Labs' own C and assembly (`src/libc`: bget, rand,
   the system calls...; `src/libgcc/asm`: the floating-point and division
   routines; `src/librombios`; `src/libm3dl`: the renderers' assembly;
-  `src/libnise/NISEcommbus.s`; `src/crt/crtend.s`), the
+  `src/libnise/NISEcommbus.s`; `src/crt`: the start-up objects), the
   stand-ins for files that gcc's and libiberty's configure scripts
   generated for VM Labs' port (`src/libgcc/config`,
   `src/libiberty/config.h`), and decompiled libraries: `src/libnise`, NISE

@@ -53,7 +53,7 @@ def hexval(v):
     return "$%x" % v if v > 9 else str(v)
 
 
-def source(coff, tools, raw=()):
+def source(coff, tools, raw=(), marks=False, cache=True):
     out = []
     names = {}                  # (section, offset) -> [symbol]
     equates = []
@@ -94,9 +94,13 @@ def source(coff, tools, raw=()):
 
     with tempfile.TemporaryDirectory() as work:
         for sec in coff.sections:
-            if not sec.size:
-                continue
             out += ["", "\t.segment\t%s" % sec.name]
+            if not sec.size:
+                # An empty section, there for its labels
+                # (___EH_FRAME_BEGIN__ in crt0's exceptb).
+                out += [""] + ["%s:" % n.split("%")[-1]
+                               for n in names.get((sec.index, 0), [])]
+                continue
             if sec.vaddr != sec.paddr:
                 out.append("\t.origin\t$%x" % sec.vaddr)
             # The section's alignment, from its flags, when more than the
@@ -119,17 +123,23 @@ def source(coff, tools, raw=()):
             # Code with a run address (.origin) is disassembled there, so
             # its absolute jumps within it become labels.
             base = sec.vaddr if sec.vaddr != sec.paddr else 0
-            items = (nd.disassemble(tools, sec.data, base, work)
+            items = (by_label(sec, base, names, tools, work)
                      if sec.is_text
                      else [(o, 4, None) for o in range(0, sec.size, 4)])
             # The cache padding at the end.
             # (and junk in the last word that is no instruction: the VM
             # Labs tools padded with whatever was in memory).
+            # (Not data after the last label: C's zeroed statics, in crt0.)
+            last = max([o for (n, o) in names
+                        if n == sec.index and o < sec.size], default=None)
+            keep = next((o for o, _, t in items if o == last and t is None),
+                        sec.size)
             while sec.is_text and items and (
                     not any(sec.data[items[-1][0]:])
                     or items[-1][2] is None
                     and items[-1][0] >= len(sec.data) - 4) and \
-                    items[-1][0] >= len(sec.data) - 31:
+                    items[-1][0] >= len(sec.data) - 31 and \
+                    items[-1][0] < keep:
                 items.pop()
             locals_ = {}
             for off, size, text in items:
@@ -137,7 +147,12 @@ def source(coff, tools, raw=()):
                     tgt = int(t, 16) - base
                     if 0 <= tgt <= sec.size and (sec.index, tgt) not in names:
                         locals_[tgt] = "`L%d_%x" % (sec.index, tgt)
+            nocache = uncached(sec, items, base, names) if cache else {}
+            cached = True
             for off, size, text in items:
+                if off in nocache and nocache[off] == cached:
+                    cached = not nocache[off]
+                    out.append("\t.cache" if cached else "\t.nocache")
                 for n in names.get((sec.index, off), []):
                     mod = n.split("%")[0] if "%" in n else None
                     if mod and mod != module:
@@ -149,6 +164,8 @@ def source(coff, tools, raw=()):
                     out.append("%s:" % locals_[off])
                 relocs = [r for r in sec.relocs
                           if off <= r.offset < off + size]
+                if marks and text is not None:
+                    out.append("\t; @%d:%x" % (sec.index, off))
                 if text is None:
                     out.append(data_line(sec, off, min(size, sec.size - off),
                                          relocs, coff, label))
@@ -163,7 +180,10 @@ def source(coff, tools, raw=()):
                     out += ["\t; " + l.strip() for l in text.split("\n")
                             if l.strip() not in ("", "}", "{")]
                     continue
-                out += packet(text, relocs, sec, coff, label, locals_, base)
+                out += packet(text, relocs, sec, coff, label, locals_, base,
+                              keep_pad=not cached)
+            if not cached:
+                out.append("\t.cache")
             # Labels at the end of the section.
             end = items[-1][0] + items[-1][1] if items else 0
             for off in sorted({o for (n, o) in names if n == sec.index
@@ -174,6 +194,79 @@ def source(coff, tools, raw=()):
                 if off in locals_:
                     out.append("%s:" % locals_[off])
     return "\n".join(merge_data(out)) + "\n"
+
+
+_DISASSEMBLY = {}
+
+
+def disassemble(tools, data, base, work):
+    """nd.disassemble, remembered (--verify writes the source many times)."""
+    key = (bytes(data), base)
+    if key not in _DISASSEMBLY:
+        _DISASSEMBLY[key] = nd.disassemble(tools, data, base, work)
+    return _DISASSEMBLY[key]
+
+
+def by_label(sec, base, names, tools, work):
+    """A code section's packets, (offset, size, text), from each label on:
+    where a label falls inside a packet the code after it is disassembled
+    from the label, and a labelled stretch that is no code (bytes that
+    don't decode, or a word relocation where a packet would start, which
+    no instruction's operand does: tables and C's static data) is words,
+    text None."""
+    items = disassemble(tools, sec.data, base, work)
+    marks = sorted({o for (n, o) in names if n == sec.index} | {0})
+    out = []
+    for start, end in zip(marks, marks[1:] + [sec.size]):
+        if start >= end:
+            continue
+        part = [it for it in items if start <= it[0] < end]
+        if not part or part[0][0] != start or part[-1][0] + part[-1][1] > end:
+            part = [(start + o, n, t) for o, n, t in disassemble(
+                tools, sec.data[start:end], base + start, work)]
+        starts = {o for o, _, _ in part}
+        body = part
+        while end == sec.size and body and not body[-1][2]:
+            body = body[:-1]    # the padding at the end (dropped later)
+        if not any(sec.data[start:end]) or any(
+                not t for _, _, t in body) or any(
+                r.kind == nd.RELOC_DATA32 and r.offset in starts
+                for r in sec.relocs):
+            part = []
+            off = start
+            while off < end:
+                n = min(4 - off % 4, end - off)
+                part.append((off, n, None))
+                off += n
+        out += part
+    return out
+
+
+def uncached(sec, items, base, names):
+    """{offset: True or False} where code assembled with .nocache starts
+    and ends (patch code that runs from MPE local memory, in crt0): the
+    labelled stretches of code with a packet that crosses a 32-byte cache
+    line, which llama only allows outside the cache, or with a padded
+    packet that doesn't end a cache line, padding the cache doesn't
+    explain, which the source must then have written."""
+    if not sec.is_text:
+        return {}
+    code = [(off, size, text) for off, size, text in items if text]
+    # Only code with a packet across a cache line was assembled outside the
+    # cache; llama pads for other reasons too (branch delay slots).
+    if not any((base + off) % 32 + size > 32 for off, size, _ in code):
+        return {}
+    odd = []
+    for off, size, text in code:
+        pads = sum(l.strip().lstrip("{").strip() == "pad"
+                   for l in text.split("\n")) * 2
+        # (llama pads a packet so that the next starts a cache line.)
+        at = (base + off) % 32
+        if at + size > 32 or pads and (at + size) % 32:
+            odd.append(off)
+    marks = sorted({o for (n, o) in names if n == sec.index} | {0})
+    return {start: any(start <= o < end for o in odd)
+            for start, end in zip(marks, marks[1:] + [sec.size])}
 
 
 def reserve(sec, names):
@@ -276,9 +369,12 @@ def long_immediate(line):
     return line
 
 
-def packet(text, relocs, sec, coff, label, locals_, base=0):
+def packet(text, relocs, sec, coff, label, locals_, base=0, keep_pad=False):
+    """Source lines for one packet. Its pads are left to llama, which pads
+    code that runs from the cache, except in .nocache code (keep_pad)."""
     lines = [l.strip().lstrip("{").strip() for l in text.split("\n")]
-    lines = [l for l in lines if l and l != "}" and l != "pad"]
+    lines = [l for l in lines
+             if l and l != "}" and (keep_pad or l != "pad")]
     # Each relocation (in the order of the instructions it patches) goes to
     # the next instruction with an operand of its kind.
     owner = {}
@@ -346,13 +442,15 @@ def first_difference(built, orig, tools, work):
     return None
 
 
-def verify(coff, tools, llama, flags, tries=64):
+def verify(coff, tools, llama, flags, tries=500):
     """Source for coff that llama (with flags) assembles to the same code:
     packets it encodes differently are written as the original's words."""
     raw = set()
+    # Code assembled for the cache (-c) can have stretches that aren't.
+    cache = any(re.match(r"-c\d*$", f) for f in flags)
     with tempfile.TemporaryDirectory() as work:
         for _ in range(tries):
-            text = source(coff, tools, raw)
+            text = source(coff, tools, raw, marks=True, cache=cache)
             src = os.path.join(work, "v.s")
             obj = os.path.join(work, "v.o")
             with open(src, "w") as f:
@@ -362,17 +460,39 @@ def verify(coff, tools, llama, flags, tries=64):
             r = subprocess.run([llama] + flags + ["-o", obj, src], cwd=work,
                                capture_output=True, text=True)
             if r.returncode or not os.path.exists(obj):
-                return text, "does not assemble"
+                # Packets llama rejects (data in code, encodings it has no
+                # syntax for, such as mv_s.l) become the original's words.
+                bad = rejected(text, r.stdout + r.stderr) - raw
+                if not bad:
+                    return source(coff, tools, raw, cache=cache), \
+                        "does not assemble"
+                raw |= bad
+                continue
             with open(obj, "rb") as f:
                 built = nd.Coff("v", f.read())
             status = nd.compare(built, coff)[0]
+            text = source(coff, tools, raw, cache=cache)
             if status in (nd.MATCH, nd.PAD, nd.FLAG):
                 return text, status
             at = first_difference(built, coff, tools, work)
             if at is None or at in raw:
                 return text, status
             raw.add(at)
-        return text, "differs"
+        return source(coff, tools, raw, cache=cache), "differs"
+
+
+def rejected(text, log):
+    """The packets (section number, offset) at the lines llama's log reports
+    errors on, from the "; @section:offset" marks before each packet."""
+    lines = text.split("\n")
+    found = set()
+    for m in re.finditer(r":(\d+): ERROR", log):
+        for i in range(int(m.group(1)) - 1, -1, -1):
+            mark = re.match(r"\t; @(\d+):([0-9a-f]+)$", lines[i])
+            if mark:
+                found.add((int(mark.group(1)), int(mark.group(2), 16)))
+                break
+    return found
 
 
 def main():
@@ -382,7 +502,8 @@ def main():
                     help="check the source with this llama, writing packets "
                          "it encodes differently as the original's words")
     ap.add_argument("--flags", default="-fcoff -nologo -c -g",
-                    help="llama's flags for --verify")
+                    help="llama's flags (for --verify, and -c: whether "
+                         "code is assembled for the cache)")
     ap.add_argument("-o", dest="out")
     ap.add_argument("object")
     args = ap.parse_args()
@@ -392,7 +513,8 @@ def main():
         text, status = verify(coff, tools, args.verify, args.flags.split())
         print("%s: %s" % (args.object, status), file=sys.stderr)
     else:
-        text = source(coff, tools)
+        text = source(coff, tools, cache=any(
+            re.match(r"-c\d*$", f) for f in args.flags.split()))
     if args.out:
         with open(args.out, "w") as f:
             f.write(text)

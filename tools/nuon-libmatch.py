@@ -7,7 +7,8 @@ Each library is described by a TOML file:
     archive = "lib/libmutil.a"          # in the reference SDK tree (or
                                         # "tools:lib/..." in the tools SDK);
                                         # an object (lib/crtend.o) is its
-                                        # own only member
+                                        # own only member, and a list of
+                                        # objects their members
     source = "sdk:lib/src/mutil"        # "sdk:" = in the reference tree,
                                         # "tools:" = in the tools SDK's
                                         # vmlabs, "upstream:" = in the
@@ -179,9 +180,11 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
     with open(cfg_path, "rb") as f:
         cfg = tomllib.load(f)
     base = os.path.dirname(os.path.abspath(cfg_path))
-    archive = cfg["archive"]
-    archive = resolve(archive if archive.startswith("tools:")
-                      else "sdk:" + archive, sdk, base)
+    # One archive, or objects (crt0.o, crtend.o: each its own member).
+    objs = cfg["archive"]
+    objs = [resolve(a if a.startswith("tools:") else "sdk:" + a, sdk, base)
+            for a in ([objs] if isinstance(objs, str) else objs)]
+    archive = objs[0]
     roots = cfg.get("source", [])
     roots = [resolve(r, sdk, base)
              for r in ([roots] if isinstance(roots, str) else roots)]
@@ -207,11 +210,12 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
         for m in g["members"]:
             grouped[m] = g
     results = []
-    with open(archive, "rb") as f:
-        data = f.read()
-    # An object (crt0.o, crtend.o) is its own only member.
-    members = ([(os.path.basename(archive), data)] if archive.endswith(".o")
-               else nd.read_archive(data))
+    members = []
+    for path in objs:
+        with open(path, "rb") as f:
+            data = f.read()
+        members += ([(os.path.basename(path), data)] if path.endswith(".o")
+                    else nd.read_archive(data))
     for name, data in members:
         if only and name != only:
             continue
@@ -405,8 +409,10 @@ def main():
                 os.makedirs(args.archive_dir, exist_ok=True)
                 path = os.path.join(args.archive_dir, lib["library"])
                 if path.endswith(".o"):
-                    with open(path, "wb") as f:
-                        f.write(rebuilt[0][1])
+                    for name, data in rebuilt:
+                        with open(os.path.join(args.archive_dir, name),
+                                  "wb") as f:
+                            f.write(data)
                 else:
                     nd.write_archive(path, rebuilt)
             libs.append(lib)

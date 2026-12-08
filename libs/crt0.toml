@@ -1,0 +1,19 @@
+# The start-up objects: crt0.o, and the variants with profiling (g) and
+# without the BIOS patches (p), all from one source (src/crt/crt0.s), as
+# assembly written from SDK release 2's objects.
+archive = ["lib/crt0.o", "lib/gcrt0.o", "lib/crt0p.o", "lib/gcrt0p.o"]
+toolchain = "win32"
+source = "../src/crt"
+asflags = ["-fcoff", "-nologo", "-c", "-g"]
+
+[members."gcrt0.o"]
+source = "crt0.s"
+asflags = ["-fcoff", "-nologo", "-c", "-g", "-DPROFILE"]
+
+[members."crt0p.o"]
+source = "crt0.s"
+asflags = ["-fcoff", "-nologo", "-c", "-g", "-DNO_PATCHES"]
+
+[members."gcrt0p.o"]
+source = "crt0.s"
+asflags = ["-fcoff", "-nologo", "-c", "-g", "-DNO_PATCHES", "-DPROFILE"]

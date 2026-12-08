@@ -7,6 +7,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
 | libAGL.a | 105 | 0 | 0 | 0 | 0 | 105 | 0 | 0/1989 |
 | libc_p.a | 244 | 213 | 2 | 0 | 2 | 27 | 0 | 313/347 |
+| crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
 | libc.a | 244 | 213 | 2 | 0 | 2 | 27 | 0 | 313/347 |
 | libgcc.a | 77 | 77 | 0 | 0 | 0 | 0 | 0 | 296/296 |
@@ -41,6 +42,14 @@ Members marked match or nosrc aren't listed below.
 | tmpnam.o | pad | 5/5 | rodata: padding differs |
 | vfiprintf.o | diff | 3/4 | text: relocations differ; text: size 4448, original 4800; rodata: relocations differ; newlib builds it from vfprintf.c |
 | vfprintf.o | diff | 5/6 | text: relocations differ; text: size 7924, original 8468; rodata: relocations differ; symbols differ |
+
+## crt0.o
+
+| Member | Status | Functions | Notes |
+|---|---|---:|---|
+| gcrt0.o | pad | 224/224 | data: padding differs |
+| crt0p.o | pad | 6/6 | data: padding differs |
+| gcrt0p.o | pad | 9/9 | text: padding differs |
 
 ## libc.a
 
