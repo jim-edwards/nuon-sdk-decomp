@@ -20,7 +20,7 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libmltxt | the 4 members that have source | the source VM Labs shipped |
 | libm, libm_p | every member | newlib 1.7.0, unchanged |
 | libc, libc_p | 215 of 244 members: all but the 27 network and profiling stubs, `vfprintf` and `vfiprintf` | newlib 1.7.0 with VM Labs' flags, and VM Labs' own C and assembly in `src/libc` (bget, rand, the system calls, memcpy, setjmp...) |
-| libgcc | all 77 members | gcc 2.95.3, with target headers rebuilt in `src/libgcc/config`; VM Labs' floating-point and division assembly in `src/libgcc/asm` |
+| libgcc | all 77 members | gcc 2.95.3, with target headers rebuilt in `src/libgcc/config`; VM Labs' floating-point and division assembly in `src/libgcc/asm`. The May 2001 SDK's C++ runtime (setjmp exceptions, `src/libgcc/config-may2001`) too, but for `tinfo`, `tinfo2` and `exception` |
 | libio, libiostream, libstdc++ | every member but four, whose functions all match | gcc 2.95.3 |
 | libm3dl | 34 of 42 members: all 33 assembly members (7 of them `flag`, below) and the version | `src/libm3dl`, written from SDK release 2's objects; the C members (mbm, setup, scrmode, rendobj, aabb) were compiled in 2000 by a compiler we don't have (it calls through registers); they start from the older version 3.02 that VM Labs' Linux SDK shipped, and `setup.c` from 3.05's code |
 | libnise | NISEcommbus; NISElib's code but one function (46 of 47 have the same instructions; the one that differs shifts the cache padding after it) | `src/libnise`, decompiled here (and the games' version 1.54, 44 of 46 functions byte for byte, in `src/libnise-may2001`) |
@@ -87,8 +87,11 @@ from a compiler not found yet).
   `llama` encoded `dec rc0` together with an `addr #0,rx`, which the later
   `llama` only does when the source says so, and its C library has newlib
   1.7.0's `memset` where SDK release 2 took `memset` and `bsearch` from a
-  later newlib. Its compiler adds a `nop` before `rts` in leaf functions
-  (`tools/fixup-leafnop.py`); in other ways (16-bit loads, stack layout,
+  later newlib, and its libgcc's C++ runtime unwinds exceptions with
+  setjmp and longjmp (`-fsjlj-exceptions`, no DWARF 2 frame information)
+  where SDK release 2's uses DWARF 2. Its compiler adds a `nop` before
+  `rts` in leaf functions (`tools/fixup-leafnop.py`); in other ways
+  (16-bit loads, stack layout,
   scheduling) it differs from every compiler we have, so the C it built
   that those differences touch can't be rebuilt yet. The code a game's
   developers compiled themselves is from yet another: Space Invaders XL's

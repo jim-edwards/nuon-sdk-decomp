@@ -68,9 +68,12 @@ from FILE (differences between our tools and the ones that built a
 program), and assembles it as mgcc would. --archive-dir DIR writes the
 members rebuilt from each configuration as DIR/<library>, an archive
 nuon-sigscan can search programs for. --variant NAME searches DIR-NAME
-before each source directory DIR that has one: the sources as another SDK
-release had them (src/libgcc/asm-may2001: the release of May 2001 that
-Space Invaders XL and Iron Soldier 3 were built with).
+before each source or include directory DIR that has one: the sources as
+another SDK release had them (src/libgcc/asm-may2001: the release of May
+2001 that Space Invaders XL and Iron Soldier 3 were built with), and adds
+the configuration's variant_cflags for NAME:
+
+    variant_cflags = { may2001 = ["-fsjlj-exceptions"] }
 
 With --keep DIR, each member that doesn't match is saved as
 DIR/<library>/<member>.rebuilt.o and .orig.o. With --show MEMBER, only that
@@ -186,6 +189,10 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
         for stem, paths in find_sources(r).items():
             sources.setdefault(stem, paths)
     incs = [resolve(d, sdk, base) for d in cfg.get("include", [])]
+    if variant:
+        incs = [d for i in incs for d in (i.rstrip("/") + "-" + variant, i)
+                if d == i or os.path.isdir(d)]
+    variant_flags = cfg.get("variant_cflags", {}).get(variant, [])
     dirs = sorted(((resolve(d, sdk, base), v)
                    for d, v in cfg.get("dirs", {}).items()),
                   key=lambda dv: -len(dv[0]))
@@ -232,6 +239,7 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
                            group.get("asflags", cfg.get("asflags", [])))
         tc = force or over.get("toolchain", group.get(
             "toolchain", cfg.get("toolchain", toolchain)))
+        cflags = cflags + variant_flags
         # A flag may name a file in a tree ("-include", "sdk:include/x.h").
         cflags = [resolve(f, sdk, base) if f.startswith(
             ("sdk:", "tools:", "upstream:")) else f for f in cflags]

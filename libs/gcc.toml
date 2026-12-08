@@ -6,12 +6,16 @@
 # src/libgcc/asm is written from the SDK's objects (tools/nuon-asmsrc.py),
 # with the May 2001 SDK's revisions in src/libgcc/asm-may2001. The C++
 # runtime builds from gcc's cp/*.cc, as gcc's cp/Make-lang.in does.
+# SDK release 2's unwinds exceptions with DWARF 2 frame information; the
+# May 2001 SDK's (and the developer SDK of June 2001's) with setjmp and
+# longjmp, the target headers in src/libgcc/config-may2001 saying so.
 archive = "lib/libgcc.a"
 toolchain = "win32"
 source = ["../src/libgcc/asm", "upstream:gcc-2.95.3/gcc"]
 include = ["../src/libgcc/config", "upstream:gcc-2.95.3/gcc", "upstream:gcc-2.95.3/include"]
 cflags = ["-O2", "-DIN_GCC", "-g1", "-DIN_LIBGCC2", "-D__GCC_FLOAT_NOT_NEEDED"]
 asflags = ["-fcoff", "-nologo", "-c", "-g"]
+variant_cflags = { may2001 = ["-fsjlj-exceptions"] }
 
 [[groups]]
 source = "upstream:gcc-2.95.3/gcc/libgcc2.c"
