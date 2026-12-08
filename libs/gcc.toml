@@ -1,3 +1,78 @@
-# gcc 2.95.3 runtime support (libgcc2.c and VM Labs' assembly). No source yet.
+# gcc 2.95.3's runtime support library. The C parts build from gcc's own
+# libgcc2.c (once per function, with -DL<name>, as gcc's Makefile does) and
+# frame.c, with the target headers in src/libgcc/config, which stand in for
+# VM Labs' unreleased gcc port. The floating-point routines, the 32-bit
+# divisions and _writebyte/_writehalf are VM Labs assembly, with no source
+# yet. The C++ runtime builds from gcc's cp/*.cc, as gcc's cp/Make-lang.in
+# does.
 archive = "lib/libgcc.a"
 toolchain = "win32"
+source = "upstream:gcc-2.95.3/gcc"
+include = ["../src/libgcc/config", "upstream:gcc-2.95.3/gcc", "upstream:gcc-2.95.3/include"]
+cflags = ["-O2", "-DIN_GCC", "-g1", "-DIN_LIBGCC2", "-D__GCC_FLOAT_NOT_NEEDED"]
+
+[[groups]]
+source = "upstream:gcc-2.95.3/gcc/libgcc2.c"
+define = "-DL{stem}"
+members = [
+    "__dummy.o", "__gcc_bcmp.o", "__main.o", "_ashldi3.o", "_ashrdi3.o",
+    "_bb.o", "_clear_cache.o", "_cmpdi2.o", "_ctors.o", "_divdi3.o",
+    "_eh.o", "_eprintf.o", "_exit.o", "_ffsdi2.o", "_fixdfdi.o",
+    "_fixsfdi.o", "_fixtfdi.o", "_fixunsdfdi.o", "_fixunsdfsi.o", "_fixunssfdi.o",
+    "_fixunssfsi.o", "_fixunstfdi.o", "_fixunsxfdi.o", "_fixunsxfsi.o", "_fixxfdi.o",
+    "_floatdidf.o", "_floatdisf.o", "_floatditf.o", "_floatdixf.o", "_lshrdi3.o",
+    "_moddi3.o", "_muldi3.o", "_negdi2.o", "_pure.o", "_shtab.o",
+    "_trampoline.o", "_ucmpdi2.o", "_udiv_w_sdiv.o", "_udivdi3.o", "_udivmoddi4.o",
+    "_umoddi3.o", "_varargs.o",
+]
+
+[members."frame.o"]
+source = "upstream:gcc-2.95.3/gcc/frame.c"
+
+[members."_eh.o"]
+cflags = ["-O2", "-DIN_GCC", "-g1", "-DIN_LIBGCC2", "-D__GCC_FLOAT_NOT_NEEDED", "-fexceptions"]
+note = "gcc's Makefile builds _eh with -fexceptions"
+
+[[groups]]
+source = "upstream:gcc-2.95.3/gcc/cp/new1.cc"
+members = ["opnew.o", "opnewnt.o"]
+cflags = ["-O2", "-DIN_GCC", "-g1", "-DIN_LIBGCC2", "-D__GCC_FLOAT_NOT_NEEDED", "-g", "-O2"]
+
+[[groups]]
+source = "upstream:gcc-2.95.3/gcc/cp/new2.cc"
+members = ["opvnew.o", "opvnewnt.o", "opdel.o", "opdelnt.o", "opvdel.o", "opvdelnt.o"]
+cflags = ["-O2", "-DIN_GCC", "-g1", "-DIN_LIBGCC2", "-D__GCC_FLOAT_NOT_NEEDED", "-g", "-O2"]
+
+[members."tinfo.o"]
+source = "upstream:gcc-2.95.3/gcc/cp/tinfo.cc"
+cflags = ["-O2", "-DIN_GCC", "-g1", "-DIN_LIBGCC2", "-D__GCC_FLOAT_NOT_NEEDED", "-g", "-O2"]
+
+[members."tinfo2.o"]
+source = "upstream:gcc-2.95.3/gcc/cp/tinfo2.cc"
+cflags = ["-O2", "-DIN_GCC", "-g1", "-DIN_LIBGCC2", "-D__GCC_FLOAT_NOT_NEEDED", "-g", "-O2"]
+
+[members."exception.o"]
+source = "upstream:gcc-2.95.3/gcc/cp/exception.cc"
+cflags = ["-O2", "-DIN_GCC", "-g1", "-DIN_LIBGCC2", "-D__GCC_FLOAT_NOT_NEEDED", "-g", "-O2"]
+
+[members."new.o"]
+source = "upstream:gcc-2.95.3/gcc/cp/new.cc"
+cflags = ["-O2", "-DIN_GCC", "-g1", "-DIN_LIBGCC2", "-D__GCC_FLOAT_NOT_NEEDED", "-g", "-O2"]
+
+# The define that selects each operator in new1.cc and new2.cc.
+[members."opnew.o"]
+define = "-DL_op_new"
+[members."opnewnt.o"]
+define = "-DL_op_newnt"
+[members."opvnew.o"]
+define = "-DL_op_vnew"
+[members."opvnewnt.o"]
+define = "-DL_op_vnewnt"
+[members."opdel.o"]
+define = "-DL_op_delete"
+[members."opdelnt.o"]
+define = "-DL_op_delnt"
+[members."opvdel.o"]
+define = "-DL_op_vdel"
+[members."opvdelnt.o"]
+define = "-DL_op_vdelnt"

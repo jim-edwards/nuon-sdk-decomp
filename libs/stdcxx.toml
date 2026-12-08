@@ -1,3 +1,61 @@
-# gcc 2.95.3 libstdc++. No source yet.
+# gcc 2.95.3's libstdc++ (with libio's objects, as gcc builds it), plus
+# three libiberty functions. C++ is built with libio's LIBCXXFLAGS (-g -O2
+# -fno-implicit-templates). The string and complex instantiations are built
+# from sinst.cc and cinst.cc with the define lists of libstdc++'s Makefile.
 archive = "lib/libstdc++.a"
 toolchain = "win32"
+source = ["upstream:gcc-2.95.3/libstdc++", "upstream:gcc-2.95.3/libio"]
+include = ["upstream:gcc-2.95.3/libstdc++", "upstream:gcc-2.95.3/libstdc++/stl", "upstream:gcc-2.95.3/libio"]
+cflags = ["-O2", "-g", "-fno-implicit-templates"]
+
+[members."cstrmain.o"]
+source = "upstream:gcc-2.95.3/libstdc++/sinst.cc"
+cflags = ["-O2", "-g", "-fno-implicit-templates", "-DC", "-DREP", "-DMAIN", "-DTRAITS", "-DADDSS", "-DADDPS", "-DADDCS", "-DADDSP", "-DADDSC", "-DEQSS", "-DEQPS", "-DEQSP", "-DNESS", "-DNEPS", "-DNESP", "-DLTSS", "-DLTPS", "-DLTSP", "-DGTSS", "-DGTPS", "-DGTSP", "-DLESS", "-DLEPS", "-DLESP", "-DGESS", "-DGEPS", "-DGESP"]
+
+[members."cstrio.o"]
+source = "upstream:gcc-2.95.3/libstdc++/sinst.cc"
+cflags = ["-O2", "-g", "-fno-implicit-templates", "-DC", "-DEXTRACT", "-DINSERT", "-DGETLINE"]
+
+[members."fcomplex.o"]
+source = "upstream:gcc-2.95.3/libstdc++/cinst.cc"
+cflags = ["-O2", "-g", "-fno-implicit-templates", "-DF", "-DMAIN", "-DADDCC", "-DADDCF", "-DADDFC", "-DSUBCC", "-DSUBCF", "-DSUBFC", "-DMULCC", "-DMULCF", "-DMULFC", "-DDIVCC", "-DDIVCF", "-DDIVFC", "-DPLUS", "-DMINUS", "-DEQCC", "-DEQCF", "-DEQFC", "-DNECC", "-DNECF", "-DNEFC", "-DABS", "-DARG", "-DPOLAR", "-DCONJ", "-DNORM", "-DCOS", "-DCOSH", "-DEXP", "-DLOG", "-DPOWCC", "-DPOWCF", "-DPOWCI", "-DPOWFC", "-DSIN", "-DSINH", "-DSQRT"]
+
+[members."fcomio.o"]
+source = "upstream:gcc-2.95.3/libstdc++/cinst.cc"
+cflags = ["-O2", "-g", "-fno-implicit-templates", "-DF", "-DEXTRACT", "-DINSERT"]
+
+[members."dcomplex.o"]
+source = "upstream:gcc-2.95.3/libstdc++/cinst.cc"
+cflags = ["-O2", "-g", "-fno-implicit-templates", "-DD", "-DMAIN", "-DADDCC", "-DADDCF", "-DADDFC", "-DSUBCC", "-DSUBCF", "-DSUBFC", "-DMULCC", "-DMULCF", "-DMULFC", "-DDIVCC", "-DDIVCF", "-DDIVFC", "-DPLUS", "-DMINUS", "-DEQCC", "-DEQCF", "-DEQFC", "-DNECC", "-DNECF", "-DNEFC", "-DABS", "-DARG", "-DPOLAR", "-DCONJ", "-DNORM", "-DCOS", "-DCOSH", "-DEXP", "-DLOG", "-DPOWCC", "-DPOWCF", "-DPOWCI", "-DPOWFC", "-DSIN", "-DSINH", "-DSQRT"]
+
+[members."dcomio.o"]
+source = "upstream:gcc-2.95.3/libstdc++/cinst.cc"
+cflags = ["-O2", "-g", "-fno-implicit-templates", "-DD", "-DEXTRACT", "-DINSERT"]
+
+[members."ldcomplex.o"]
+source = "upstream:gcc-2.95.3/libstdc++/cinst.cc"
+cflags = ["-O2", "-g", "-fno-implicit-templates", "-DLD", "-DMAIN", "-DADDCC", "-DADDCF", "-DADDFC", "-DSUBCC", "-DSUBCF", "-DSUBFC", "-DMULCC", "-DMULCF", "-DMULFC", "-DDIVCC", "-DDIVCF", "-DDIVFC", "-DPLUS", "-DMINUS", "-DEQCC", "-DEQCF", "-DEQFC", "-DNECC", "-DNECF", "-DNEFC", "-DABS", "-DARG", "-DPOLAR", "-DCONJ", "-DNORM", "-DCOS", "-DCOSH", "-DEXP", "-DLOG", "-DPOWCC", "-DPOWCF", "-DPOWCI", "-DPOWFC", "-DSIN", "-DSINH", "-DSQRT"]
+
+[members."ldcomio.o"]
+source = "upstream:gcc-2.95.3/libstdc++/cinst.cc"
+cflags = ["-O2", "-g", "-fno-implicit-templates", "-DLD", "-DEXTRACT", "-DINSERT"]
+
+[members."strerror.o"]
+note = "the error message table is 200 bytes longer than the original: the SDK release 2 headers define more errno values than the build saw"
+source = "upstream:gcc-2.95.3/libiberty/strerror.c"
+cflags = ["-O2", "-g", "-DHAVE_CONFIG_H"]
+include = ["../src/libiberty", "upstream:gcc-2.95.3/include"]
+
+[members."vfork.o"]
+source = "upstream:gcc-2.95.3/libiberty/vfork.c"
+cflags = ["-O2", "-g"]
+
+[members."waitpid.o"]
+source = "upstream:gcc-2.95.3/libiberty/waitpid.c"
+cflags = ["-O2", "-g"]
+
+[members."builtinbuf.o"]
+note = "every function matches; the frame-info symbol's name has a time-based suffix (see libiostream)"
+
+[members."cstringi.o"]
+note = "no code; the frame-info symbol's name has a time-based suffix (see libiostream)"

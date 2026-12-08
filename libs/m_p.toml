@@ -1,3 +1,5 @@
-# libm built for profiling (-pg); same source as libm. No source yet.
+# libm built for profiling: libm's source and flags, with -pg.
 archive = "lib/libm_p.a"
 toolchain = "win32"
+source = "upstream:newlib-1.7.0/newlib/libm/math"
+cflags = ["-O2", "-mreopt", "-fno-builtin", "-pg"]

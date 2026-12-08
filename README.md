@@ -18,9 +18,16 @@ library and whether it rebuilds exactly. In short (December 2026):
 |---|---|---|
 | libjpeg, libmgl, libmml2d, libmml3d, libmutil | every member | the source VM Labs shipped with the SDK |
 | libmltxt | the 4 members that have source | the source VM Labs shipped |
+| libm, libm_p | every member | newlib 1.7.0, unchanged |
+| libc, libc_p | 177 of the 196 members newlib has source for | newlib 1.7.0; the other 19 are VM Labs changes (malloc, memcpy, printf...) |
+| libgcc | all 55 C and C++ members | gcc 2.95.3, with target headers rebuilt in `src/libgcc/config` |
+| libio, libiostream, libstdc++ | every member but four, whose functions all match | gcc 2.95.3 |
 | libm3dl | 10 of 42 members | the source shipped with VM Labs' Linux SDK, an older version |
-| libc, libm, libgcc, libio, libiostream, libstdc++ | not yet | newlib 1.7.0 and gcc 2.95.3, to be reconstructed |
 | libAGL, libnise, libpe, librombios, libsprite, libsynth, libterm, libmovie | not yet | no source: to be decompiled |
+
+What is left without source is VM Labs' own code: the C library's system
+calls, setjmp, sockets, profiling and allocator, libgcc's floating-point and
+division assembly, and the libraries in the last row.
 
 "Exactly" allows one difference: the VM Labs tools pad sections with whatever
 was in memory, so a few padding bytes hold junk that changes from build to
@@ -49,11 +56,18 @@ with.
   Linux tools (libjpeg 46 of 47 members, its `jidctint.o` being built from
   the C version; libmgl 20 of 23, the rest differing in version strings and
   one function).
+- **The C runtime is stock upstream code with VM Labs' flags.** newlib was
+  built with `-O2 -mreopt -fno-builtin -DMISSING_SYSCALL_NAMES` (no `-g`,
+  which changes the packets `llama` makes); gcc's libgcc with its usual
+  flags but without `-DCROSS_COMPILE`, and a target that uses collect2,
+  DWARF 2 unwinding, 32 registers and a downward stack; libio and libstdc++
+  with `-g -O2` (and `-fno-implicit-templates` for libstdc++).
 - **Games use different SDK releases.** Ballistic, Crayon Shin-chan 3, Merlin
-  Racing and Space Invaders XL link SDK release 2's libm3dl. Tempest 3000,
-  Freefall 3050 A.D. and the Next Tetris sampler link MML2D and MGL code that
-  matches neither SDK release 2 nor the Linux SDK: an older release, which
-  will be needed to rebuild them exactly.
+  Racing and Space Invaders XL link the libm3dl that both SDK release 2 and
+  VM Labs' developer SDK of June 2001 have; Space Invaders XL's libgcc is the
+  developer SDK's. Tempest 3000, Freefall 3050 A.D. and the Next Tetris
+  sampler link MML2D and MGL code older than either, from a release nobody
+  has published.
 
 ## Setting up
 
@@ -69,11 +83,17 @@ You need:
   disassembly diffs).
 
 Then make the reference trees the tools compare against (checked against
-`tools/ref.sha1`):
+`tools/ref.sha1`), and fetch newlib 1.7.0 and gcc 2.95.3:
 
 ```sh
 make ref NUON_SDK=../nuon-sdk
+make upstream
 ```
+
+For the game scan, the libraries of VM Labs' developer SDK of June 2001 can
+be added: download `NUON_Tech_Data.zip` from the "NUON Tech Data" link on
+[nuon-dome.com](https://www.nuon-dome.com/download.html) and run
+`make ref NUON_SDK=../nuon-sdk OFFICIAL_ZIP=path/to/NUON_Tech_Data.zip`.
 
 ## Checking
 
@@ -99,10 +119,11 @@ make games GAMES="path/to/game1.run path/to/game2.run"
 
 - `libs/<name>.toml`: one per SDK library: the archive, where its source is,
   the toolchain and flags (see `nuon-libmatch.py` for the format).
-- `src/<library>/`: source written here, for libraries VM Labs didn't ship
-  source for (none yet).
-- `tools/setup-ref.sh`, `tools/ref.sha1`: making and checking the reference
-  trees.
+- `src/<library>/`: source written here: so far the stand-ins for files
+  that gcc's and libiberty's configure scripts generated for VM Labs' port
+  (`src/libgcc/config`, `src/libiberty/config.h`).
+- `tools/setup-ref.sh`, `tools/ref.sha1`, `tools/official.sha1`: making and
+  checking the reference trees; `tools/fetch-upstream.sh`: newlib and gcc.
 - `docs/`: the generated reports.
 
 ## License

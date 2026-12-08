@@ -1,3 +1,25 @@
-# libc built for profiling (-pg); same source as libc. No source yet.
+# libc built for profiling: libc's source and flags, with -pg.
 archive = "lib/libc_p.a"
 toolchain = "win32"
+source = [
+    "upstream:newlib-1.7.0/newlib/libc/ctype",
+    "upstream:newlib-1.7.0/newlib/libc/errno",
+    "upstream:newlib-1.7.0/newlib/libc/locale",
+    "upstream:newlib-1.7.0/newlib/libc/misc",
+    "upstream:newlib-1.7.0/newlib/libc/reent",
+    "upstream:newlib-1.7.0/newlib/libc/signal",
+    "upstream:newlib-1.7.0/newlib/libc/stdio",
+    "upstream:newlib-1.7.0/newlib/libc/stdlib",
+    "upstream:newlib-1.7.0/newlib/libc/string",
+    "upstream:newlib-1.7.0/newlib/libc/time",
+    "upstream:newlib-1.7.0/newlib/libc/posix",
+    "upstream:newlib-1.7.0/newlib/libc/syscalls",
+    "upstream:newlib-1.7.0/newlib/libc/unix",
+    "upstream:newlib-1.7.0/newlib/libm/math",
+]
+cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-pg"]
+
+[members."vfiprintf.o"]
+source = "upstream:newlib-1.7.0/newlib/libc/stdio/vfprintf.c"
+cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DINTEGER_ONLY", "-pg"]
+note = "newlib builds it from vfprintf.c"

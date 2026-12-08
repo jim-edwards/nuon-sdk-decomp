@@ -1,3 +1,5 @@
-# Maths library: newlib's libm (fdlibm). No source yet.
+# Maths library: newlib 1.7.0's libm (fdlibm).
 archive = "lib/libm.a"
 toolchain = "win32"
+source = "upstream:newlib-1.7.0/newlib/libm/math"
+cflags = ["-O2", "-mreopt", "-fno-builtin"]
