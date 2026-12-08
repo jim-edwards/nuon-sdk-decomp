@@ -26,7 +26,8 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libnise | NISEcommbus; NISElib's code but one function (46 of 47 have the same instructions; the one that differs shifts the cache padding after it) | `src/libnise`, decompiled here (and the games' version 1.54, 44 of 46 functions byte for byte, in `src/libnise-may2001`) |
 | librombios | every member | `src/librombios`: the BIOS entry points (`hooks.s`) and the C that works around older BIOS versions; the May 2001 SDK's `hooks.s` and `setvec.c` in `src/librombios-may2001` |
 | crt0, gcrt0, crt0p, gcrt0p, crtend | every object | `src/crt/crt0.s`: the start-up code and the patches it applies to the player's BIOS, one source for all four start-up objects (`-DPROFILE`, `-DNO_PATCHES`), assembly written from the objects (its C part, `c_patches.c`, as compiled code); the May 2001 SDK's `crt0.o` in `src/crt-may2001` |
-| libAGL, libpe, libsprite, libsynth, libterm, libmovie | not yet | no source: to be decompiled |
+| libpe, libsprite, libsynth | their assembly: libpe's API table, `GetBitField` and DMA buffers, libsprite's comm handler, libsynth's comm handler and PCM calls | `src/libpe`, `src/libsprite`, `src/libsynth`, written from the objects; their C, the MPE programs (`spriteX`, `synth.cof`) and the data (the synth's wavetable) not yet |
+| libAGL, libterm, libmovie | not yet | no source: to be decompiled (libterm's other member is a bitmap font) |
 
 What is left without source is VM Labs' own code: the C library's
 profiling (`gmon`, their version of BSD's, and `profil2`, from an older

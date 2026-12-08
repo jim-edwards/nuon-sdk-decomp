@@ -1,3 +1,9 @@
-# Sprite library. No source yet.
+# Sprite library. The comm bus handler is in src/libsprite, written from the
+# object, and the priority queues (queue.c, all but one function); the rest
+# of the C and the sprite MPE code (spriteX: no section symbols, so another
+# tool made it) have no source yet.
 archive = "lib/libsprite.a"
 toolchain = "win32"
+source = "../src/libsprite"
+asflags = ["-fcoff", "-nologo", "-c", "-g"]
+cflags = ["-O2"]

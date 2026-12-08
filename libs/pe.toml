@@ -1,3 +1,7 @@
-# Presentation engine library. No source yet.
+# Presentation engine library (the DVD player's API and stream parsing). Its
+# assembly (the API table, GetBitField, the shared DMA buffers) is in
+# src/libpe, written from the objects; its C has no source yet.
 archive = "lib/libpe.a"
 toolchain = "win32"
+source = "../src/libpe"
+asflags = ["-fcoff", "-nologo", "-c", "-g"]

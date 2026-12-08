@@ -25,11 +25,11 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | libmutil.a | 15 | 14 | 1 | 0 | 0 | 0 | 0 | 42/42 |
 | libnise.a | 4 | 0 | 1 | 0 | 1 | 2 | 0 | 18/48 |
 | libNuonAGL.a | 6 | 0 | 0 | 0 | 0 | 6 | 0 | 0/138 |
-| libpe.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/88 |
+| libpe.a | 17 | 3 | 0 | 0 | 0 | 14 | 0 | 1/88 |
 | librombios.a | 6 | 2 | 4 | 0 | 0 | 0 | 0 | 8/8 |
-| libsprite.a | 5 | 0 | 0 | 0 | 0 | 5 | 0 | 0/34 |
+| libsprite.a | 5 | 1 | 0 | 0 | 1 | 3 | 0 | 2/34 |
 | libstdc++.a | 74 | 68 | 3 | 0 | 3 | 0 | 0 | 1138/1139 |
-| libsynth.a | 6 | 0 | 0 | 0 | 0 | 6 | 0 | 0/76 |
+| libsynth.a | 6 | 1 | 1 | 0 | 0 | 4 | 0 | 14/76 |
 | libterm.a | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 0/11 |
 
 Members marked match or nosrc aren't listed below.
@@ -149,6 +149,12 @@ Members marked match or nosrc aren't listed below.
 | cachecfg.o | pad | 3/3 | text: padding differs |
 | memloadcoff.o | pad | 2/2 | text: padding differs |
 
+## libsprite.a
+
+| Member | Status | Functions | Notes |
+|---|---|---:|---|
+| queue.o | diff | 1/7 | text: size 372, original 368; symbols differ |
+
 ## libstdc++.a
 
 | Member | Status | Functions | Notes |
@@ -159,3 +165,9 @@ Members marked match or nosrc aren't listed below.
 | osform.o | pad | 3/3 | rodata: padding differs |
 | editbuf.o | pad | 47/47 | rodata: padding differs |
 | strerror.o | diff | 3/4 | text: relocations differ; text: padding differs; rodata: relocations differ; rodata: size 3636, original 3436; the error message table is 200 bytes longer than the original: the SDK release 2 headers define more errno values than the build saw |
+
+## libsynth.a
+
+| Member | Status | Functions | Notes |
+|---|---|---:|---|
+| commisr.o | pad | 2/2 | text: padding differs |
