@@ -42,8 +42,8 @@ Games have repositories of their own:
 (rebuilds byte for byte from generated assembly; its compiler is still
 missing) and
 [nuon-iron-soldier-3](https://github.com/jim-edwards/nuon-iron-soldier-3)
-(rebuilds byte for byte; built with a compiler close to the SDK's March
-2001 one, and its first C function matches).
+(rebuilds byte for byte; its library code is named, and some of its sound
+library decompiled; its game code is also from a compiler not found yet).
 
 ## What was learned
 
@@ -132,6 +132,10 @@ make games GAMES="path/to/game1.run path/to/game2.run"
   (`src/libgcc/config`, `src/libiberty/config.h`).
 - `tools/setup-ref.sh`, `tools/ref.sha1`, `tools/official.sha1`: making and
   checking the reference trees; `tools/fetch-upstream.sh`: newlib and gcc.
+- `tools/nuon-cmatch.py`: compiles decompiled C with the SDK's `mgcc` (with
+  a project's fixups for compiler differences), assembles each function at
+  its place in a cache line as `llama -c` would have, and compares it with
+  the program's code at its address. The game repositories use it.
 - `docs/`: the generated reports.
 
 ## License
