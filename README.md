@@ -135,7 +135,11 @@ make games GAMES="path/to/game1.run path/to/game2.run"
 - The matching tools, used here and by the game repositories (each
   explains itself with `--help`):
   - `tools/nuon-libmatch.py`: rebuilds library members with the SDK's tools
-    and compares them with the originals (`make status`).
+    and compares them with the originals (`make status`); with
+    `--force-toolchain`, `--fixup` and `--archive-dir` it also builds the
+    libraries the way a game's were built, as archives to search games for.
+  - `tools/nuon-libcover.py`: reports which library functions named in a
+    program rebuild exactly from source.
   - `tools/nuon-sigscan.py`: finds library functions in programs and writes
     symbol files of them (`make games`).
   - `tools/nuon-split.py`, `tools/nuon-relink.py`: turn a program's code

@@ -78,29 +78,37 @@ def main():
                 text = fix(text)
             # llama -c pads packets so they don't cross 32-byte cache
             # lines, so a function assembles the same only at the same
-            # place in a line: the file is assembled shifted by each even
-            # number of bytes until every function lands where the program
-            # has it.
-            funcs, failed = [], False
-            wanted = {n for n in addresses}
-            for shift in range(0, 32, 2):
-                got = assemble(sdk, args.toolchain, text, shift, work)
-                if isinstance(got, str):
-                    print("%s: %s" % (src, got))
-                    failed = True
-                    break
-                for fn in got:
-                    if fn.name in wanted and \
-                            fn.start % 32 == addresses[fn.name] % 32:
-                        funcs.append(fn)
-                        wanted.discard(fn.name)
-                if not any(fn.name in wanted for fn in got):
-                    break
-            if failed:
+            # place in a line: each function is assembled with filler bytes
+            # just before it that put it where the program has it.
+            got = assemble(sdk, args.toolchain, text, None, 0, work)
+            if isinstance(got, str):
+                print("%s: %s" % (src, got))
                 continue
+            funcs = []
+            for fn0 in got:
+                if fn0.name not in addresses:
+                    continue
+                fill = (addresses[fn0.name] - fn0.start) % 32
+                placed = got if not fill else assemble(
+                    sdk, args.toolchain, text, fn0.name, fill, work)
+                if isinstance(placed, str):
+                    print("%s: %s" % (src, placed))
+                    continue
+                fn = [f for f in placed if f.name == fn0.name]
+                if fn and fn[0].start % 32 == addresses[fn0.name] % 32:
+                    funcs.append(fn[0])
+                else:
+                    total += 1
+                    print("%-8s %08x %-32s could not be placed" % (
+                        "DIFFERS", addresses[fn0.name], fn0.name[1:]))
             for fn in funcs:
                 total += 1
                 body, mask = nd.masked(fn.body(), fn.relocs(), fn.start)
+                # Zero padding after a function's last packet is alignment,
+                # not code (the program has the next function there).
+                while len(body) > 2 and body.endswith(b"\0\0") and \
+                        mask.endswith(b"\xff\xff"):
+                    body, mask = body[:-2], mask[:-2]
                 want = program_bytes(coff, addresses[fn.name], len(body))
                 ok = want is not None and all(
                     (w & m) == b for w, m, b in zip(want, mask, body))
@@ -112,14 +120,18 @@ def main():
     sys.exit(0 if total and matched == total else 1)
 
 
-def assemble(sdk, toolchain, text, shift, work):
-    """Assembles text, shifted by shift bytes in its code section; returns
-    its functions, or the error."""
-    if shift:
-        text = text.replace("\t.text\n", "\t.text\n\t.dc.b %s\n" % ",".join(
-            ["0"] * shift), 1)
-    asm = os.path.join(work, "shifted.s")
-    obj = os.path.join(work, "shifted.o")
+def assemble(sdk, toolchain, text, before, fill, work):
+    """Assembles text, with fill zero bytes just before the function called
+    before (its .alignlog line); returns its functions, or the error."""
+    if before and fill:
+        lines = text.split("\n")
+        at = lines.index(before + ":")
+        while at > 0 and not lines[at].strip().startswith(".alignlog"):
+            at -= 1
+        lines.insert(at, "\t.dc.b " + ",".join(["0"] * fill))
+        text = "\n".join(lines)
+    asm = os.path.join(work, "placed.s")
+    obj = os.path.join(work, "placed.o")
     with open(asm, "w") as f:
         f.write(text)
     rc, log = sdk.assemble(asm, obj, ["-nologo", "-compiled", "-fcoff", "-c"],
@@ -127,7 +139,7 @@ def assemble(sdk, toolchain, text, shift, work):
     if rc:
         return log.strip()
     with open(obj, "rb") as f:
-        return nd.functions(nd.Coff("shifted", f.read()))
+        return nd.functions(nd.Coff("placed", f.read()))
 
 
 def compile_to_asm(sdk, toolchain, name, out, flags, cwd):

@@ -57,6 +57,13 @@ The toolchain is the build of the SDK tools to use: "linux" (VM Labs' Linux
 SDK, cc1 of March 2001) or "win32" (SDK release 2, cc1 of August 2001, run
 with Wine). The default is --toolchain, itself "linux" by default.
 
+--force-toolchain uses that toolchain whatever the configurations say.
+--fixup FILE compiles C to assembly, passes it through fix(text) -> text
+from FILE (differences between our tools and the ones that built a
+program), and assembles it as mgcc would. --archive-dir DIR writes the
+members rebuilt from each configuration as DIR/<library>, an archive
+nuon-sigscan can search programs for.
+
 With --keep DIR, each member that doesn't match is saved as
 DIR/<library>/<member>.rebuilt.o and .orig.o. With --show MEMBER, only that
 member is rebuilt and the difference between the two disassemblies is
@@ -131,6 +138,9 @@ def search_flags(base):
         yield keep + [opt] + fp + reopt
 
 
+FIX = None
+
+
 def build(sdk, src, out, cflags, asflags, incs, toolchain):
     # Build from the source's directory with its bare name, as the SDK
     # makefiles did: the name ends up in the object (__FILE__ in assert()).
@@ -139,12 +149,15 @@ def build(sdk, src, out, cflags, asflags, incs, toolchain):
     if ext.lower() == ".s":
         return sdk.assemble(name, out, asflags, cwd, toolchain)
     # gcc compiles .C (upper case) as C++.
-    return sdk.compile_c(name, out, cflags + ["-I" + d for d in incs], cwd,
-                         cxx=ext in (".cpp", ".cc", ".C"), toolchain=toolchain)
+    flags = cflags + ["-I" + d for d in incs]
+    cxx = ext in (".cpp", ".cc", ".C")
+    if FIX:
+        return sdk.compile_c_fixup(name, out, flags, cwd, FIX, cxx, toolchain)
+    return sdk.compile_c(name, out, flags, cwd, cxx=cxx, toolchain=toolchain)
 
 
 def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
-                  toolchain="linux"):
+                  toolchain="linux", force=None, rebuilt=None):
     with open(cfg_path, "rb") as f:
         cfg = tomllib.load(f)
     base = os.path.dirname(os.path.abspath(cfg_path))
@@ -201,8 +214,8 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
         cflags = over.get("cflags", group.get("cflags", cfg.get("cflags", [])))
         asflags = over.get("asflags",
                            group.get("asflags", cfg.get("asflags", [])))
-        tc = over.get("toolchain", group.get("toolchain",
-                                             cfg.get("toolchain", toolchain)))
+        tc = force or over.get("toolchain", group.get(
+            "toolchain", cfg.get("toolchain", toolchain)))
         if "define" in over:
             cflags = cflags + [over["define"].format(
                 stem=os.path.splitext(name)[0])]
@@ -219,7 +232,10 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
                                 log.strip().splitlines()[-1] or "failed")
             continue
         with open(out, "rb") as f:
-            status, notes, funcs = nd.compare(nd.Coff(name, f.read()), orig)
+            built = f.read()
+        if rebuilt is not None:
+            rebuilt.append((name, built))
+        status, notes, funcs = nd.compare(nd.Coff(name, built), orig)
         res.update(status=status, notes=notes, functions=funcs, toolchain=tc,
                    flags=cflags if not src.lower().endswith(".s") else asflags)
         if keep and status != nd.MATCH:
@@ -320,18 +336,34 @@ def main():
     ap.add_argument("--tools")
     ap.add_argument("--toolchain", choices=["linux", "win32"],
                     default="linux")
+    ap.add_argument("--force-toolchain", choices=["linux", "win32"])
+    ap.add_argument("--fixup")
+    ap.add_argument("--archive-dir")
     ap.add_argument("configs", nargs="+")
     args = ap.parse_args()
     if args.show and not args.tools:
         ap.error("--show needs --tools")
     sdk = nd.Sdk(os.path.abspath(args.sdk), os.path.abspath(args.ref))
     sdk.upstream = args.upstream and os.path.abspath(args.upstream)
+    global FIX
+    if args.fixup:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("fixup", args.fixup)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        FIX = mod.fix
     libs = []
     with tempfile.TemporaryDirectory(prefix="libmatch-") as tmp:
         for cfg in args.configs:
+            rebuilt = [] if args.archive_dir else None
             lib = match_library(sdk, cfg, args.search, tmp,
                                 keep=args.keep or (args.show and tmp),
-                                only=args.show, toolchain=args.toolchain)
+                                only=args.show, toolchain=args.toolchain,
+                                force=args.force_toolchain, rebuilt=rebuilt)
+            if rebuilt:
+                os.makedirs(args.archive_dir, exist_ok=True)
+                nd.write_archive(os.path.join(args.archive_dir,
+                                              lib["library"]), rebuilt)
             libs.append(lib)
             if args.show:
                 for m in lib["members"]:

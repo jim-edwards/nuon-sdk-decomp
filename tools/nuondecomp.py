@@ -170,6 +170,17 @@ def read_archive(data):
     return members
 
 
+def write_archive(path, members):
+    """Writes [(member name, bytes)] as a Unix ar archive (names of up to
+    15 characters)."""
+    with open(path, "wb") as f:
+        f.write(b"!<arch>\n")
+        for name, data in members:
+            f.write(("%-16s%-12d%-6d%-6d%-8s%-10d`\n" % (
+                name + "/", 0, 0, 0, "644", len(data))).encode())
+            f.write(data + (b"\n" if len(data) & 1 else b""))
+
+
 class Function:
     def __init__(self, name, section, start, end, glob):
         self.name = name
@@ -390,7 +401,10 @@ class Sdk:
                            capture_output=True, text=True, errors="replace")
         return r.returncode, r.stdout + r.stderr
 
-    def compile_c(self, src, out, flags, cwd, cxx=False, toolchain="linux"):
+    def compile_c(self, src, out, flags, cwd, cxx=False, toolchain="linux",
+                  stage="-c"):
+        """mgcc (or mg++) stage src to out: -c for an object, -S for
+        assembly."""
         if toolchain == "win32":
             # What mgcc.bat does: the specs file, prefixed with vmlabsdir.
             if self._wine_specs is None:
@@ -404,11 +418,30 @@ class Sdk:
             return self.run(self._tool(toolchain, "mg++-real" if cxx
                                        else "mgcc-real")
                             + ["-specs=" + win_path(self._wine_specs)]
-                            + flags + ["-c", src, "-o", win_path(out)],
+                            + flags + [stage, src, "-o", win_path(out)],
                             cwd, toolchain)
         return self.run([os.path.join(self.bindir(toolchain),
                                       "mg++" if cxx else "mgcc")]
-                        + flags + ["-c", src, "-o", out], cwd, toolchain)
+                        + flags + [stage, src, "-o", out], cwd, toolchain)
+
+    def compile_c_fixup(self, src, out, flags, cwd, fix, cxx=False,
+                        toolchain="linux"):
+        """compile_c through assembly passed through fix(text) -> text,
+        assembled with llama as mgcc runs it."""
+        asm = out + ".s"
+        rc, log = self.compile_c(src, asm, flags, cwd, cxx, toolchain, "-S")
+        if rc:
+            return rc, log
+        with open(asm) as f:
+            text = fix(f.read())
+        with open(asm, "w") as f:
+            f.write(text)
+        asflags = ["-nologo", "-compiled", "-fcoff", "-c"]
+        if "-mreopt" in flags:
+            asflags.append("-O")
+        if "-mreopt-more" in flags:
+            asflags.append("-O2")
+        return self.assemble(asm, out, asflags, cwd, toolchain)
 
     def assemble(self, src, out, flags, cwd, toolchain="linux"):
         if toolchain == "win32":
