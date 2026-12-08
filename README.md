@@ -39,8 +39,9 @@ with.
 
 Games have repositories of their own:
 [nuon-space-invaders-xl](https://github.com/jim-edwards/nuon-space-invaders-xl)
-(rebuilds byte for byte from generated assembly; its compiler is still
-missing) and
+(rebuilds byte for byte by linking its own objects, as generated assembly,
+with the libraries: 95 of its 139 objects are library members, 37 of them
+rebuilt from source here; its compiler is still missing) and
 [nuon-iron-soldier-3](https://github.com/jim-edwards/nuon-iron-soldier-3)
 (rebuilds byte for byte; its library code is named, and some of its sound
 library decompiled; its game code is also from a compiler not found yet).
@@ -145,6 +146,12 @@ make games GAMES="path/to/game1.run path/to/game2.run"
   - `tools/nuon-split.py`, `tools/nuon-relink.py`: turn a program's code
     into assembly (labelled with its symbols and the library's) and its
     data into files, and put them back together.
+  - `tools/nuon-objsplit.py`, `tools/nuon-objlink.py`: for a program that
+    kept its symbol table, the same object by object: each object the
+    linker read becomes relocatable assembly, or, when a library (rebuilt
+    here, or the SDK's) has it, a reference to that archive member; then
+    the objects are linked again with nuon-llvm's `nuon-ld` in the
+    original order and checked against the program.
   - `tools/nuon-cmatch.py`: compiles decompiled C with the SDK's `mgcc`
     (with a project's fixups for compiler differences), assembles each
     function at its place in a cache line as `llama -c` would have, and
