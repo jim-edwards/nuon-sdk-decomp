@@ -1,0 +1,14 @@
+# MML2D: built from Mlsource, with the mrplib objects added to the same
+# archive. VM Labs shipped its source with the SDK. Both makefiles add -O1
+# (llama's packet optimiser) to the assembler's flags.
+archive = "lib/libmml2d.a"
+toolchain = "win32"
+source = ["sdk:lib/src/MML2D/src/Mlsource", "sdk:lib/src/MML2D/src/mrplib"]
+include = ["sdk:lib/src/MML2D/nuon"]
+asflags = ["-fcoff", "-nologo", "-c", "-g", "-DARIES", "-O1"]
+
+[dirs."sdk:lib/src/MML2D/src/Mlsource"]
+cflags = ["-Os", "-mreopt", "-Wall", "-g", "-DARIES"]
+
+[dirs."sdk:lib/src/MML2D/src/mrplib"]
+cflags = ["-O3", "-mreopt", "-Wall", "-DARIES", "-g"]

@@ -1,0 +1,3 @@
+# Sprite library. No source yet.
+archive = "lib/libsprite.a"
+toolchain = "win32"

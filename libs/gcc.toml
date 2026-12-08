@@ -1,0 +1,3 @@
+# gcc 2.95.3 runtime support (libgcc2.c and VM Labs' assembly). No source yet.
+archive = "lib/libgcc.a"
+toolchain = "win32"

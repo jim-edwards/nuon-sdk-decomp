@@ -1,0 +1,3 @@
+# NUON AGL glue. No source yet.
+archive = "lib/libNuonAGL.a"
+toolchain = "win32"

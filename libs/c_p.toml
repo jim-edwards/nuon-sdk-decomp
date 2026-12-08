@@ -1,0 +1,3 @@
+# libc built for profiling (-pg); same source as libc. No source yet.
+archive = "lib/libc_p.a"
+toolchain = "win32"

@@ -1,0 +1,6 @@
+# MGL graphics library. VM Labs shipped its source with the SDK.
+archive = "lib/libmgl.a"
+toolchain = "win32"
+source = "sdk:lib/src/mgl"
+cflags = ["-O2"]
+asflags = ["-fcoff", "-nologo", "-c", "-g"]

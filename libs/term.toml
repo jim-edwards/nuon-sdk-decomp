@@ -1,0 +1,3 @@
+# Terminal library. No source yet.
+archive = "lib/libterm.a"
+toolchain = "win32"

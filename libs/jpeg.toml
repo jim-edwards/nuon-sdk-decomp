@@ -1,0 +1,14 @@
+# IJG JPEG library, ported by VM Labs. Source shipped with the SDK.
+archive = "lib/libjpeg.a"
+toolchain = "win32"
+source = "sdk:lib/src/jpeg"
+cflags = ["-Wall", "-O2", "-mrom", "-mpe3"]
+asflags = ["-fcoff", "-nologo", "-c", "-g"]
+
+[members."jdcoefct.o"]
+cflags = ["-Wall", "-O1"]
+note = "the makefile builds it at -O1 to avoid a compiler bug"
+
+[members."jidctint.o"]
+source = "jidctint.s"
+note = "the NUON assembly version replaces jidctint.c"

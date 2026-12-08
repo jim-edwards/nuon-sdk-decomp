@@ -1,0 +1,3 @@
+# libm built for profiling (-pg); same source as libm. No source yet.
+archive = "lib/libm_p.a"
+toolchain = "win32"

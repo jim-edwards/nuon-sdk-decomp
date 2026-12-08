@@ -1,0 +1,3 @@
+# Presentation engine library. No source yet.
+archive = "lib/libpe.a"
+toolchain = "win32"

@@ -1,0 +1,15 @@
+This repository contains only original work: build configuration, tools,
+documentation, and source code written to reproduce the behaviour of the
+NUON SDK libraries.
+
+It contains no part of the NUON SDK (no VM Labs source code, headers,
+libraries or tools) and no part of any game (no code, data or assets). The
+build reads the SDK from a copy you supply, and checks it against the
+checksums in tools/ref.sha1.
+
+The CC0 dedication in LICENSE covers the contributors' own work in this
+repository. It grants no rights in the NUON SDK, in VM Labs' software, or in
+any game, which belong to their owners.
+
+NUON is a trademark of its owner. This project is not affiliated with or
+endorsed by VM Labs, Genesis Microchip, or any rights holder.

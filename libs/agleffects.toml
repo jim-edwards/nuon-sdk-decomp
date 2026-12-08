@@ -1,0 +1,3 @@
+# AGL effects library. No source yet.
+archive = "lib/libAGLEffects.a"
+toolchain = "win32"

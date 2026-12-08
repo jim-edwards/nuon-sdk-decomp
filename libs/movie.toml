@@ -1,0 +1,3 @@
+# Movie playback library. No source yet.
+archive = "lib/libmovie.a"
+toolchain = "win32"

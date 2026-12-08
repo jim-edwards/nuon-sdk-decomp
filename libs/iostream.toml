@@ -1,0 +1,3 @@
+# gcc 2.95.3 libio's iostream classes. No source yet.
+archive = "lib/libiostream.a"
+toolchain = "win32"

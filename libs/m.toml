@@ -1,0 +1,3 @@
+# Maths library: newlib's libm (fdlibm). No source yet.
+archive = "lib/libm.a"
+toolchain = "win32"

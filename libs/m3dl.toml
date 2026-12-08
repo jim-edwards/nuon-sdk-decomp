@@ -1,0 +1,59 @@
+# M3DL. Its source is not in the SDK2 install; it came with VM Labs' Linux
+# SDK in the repackaged SDK (cubanismo/nuon-sdk), and is older than SDK2's
+# libm3dl.a: most members differ whichever toolchain and flags are used, so
+# they are decompilation targets that start from this source.
+archive = "lib/libm3dl.a"
+toolchain = "win32"
+source = "tools:lib/src/m3dl"
+include = ["tools:lib/src/m3dl/M3DL"]
+cflags = ["-Wall", "-O3", "-mreopt", "-fomit-frame-pointer"]
+asflags = ["-fcoff", "-nologo", "-c", "-g"]
+
+[members."mpr.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."mprscrbf.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."mprscrcv.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."mprxtrcl.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."mprtmode.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."mprtile.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."mprimg.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."mprsprc.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."mprsprca.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."mprsprcs.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."mprsprb.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."mprtri.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."mprtria.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."mprtris.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."mprinltb.o"]
+asflags = ["-fcoff", "-nologo", "-v"]
+
+[members."aabb.o"]
+cflags = ["-x", "c", "-Wall", "-O3", "-mreopt", "-fomit-frame-pointer"]
+note = "AABB.C is C: the makefile names it aabb.c, which Windows finds"

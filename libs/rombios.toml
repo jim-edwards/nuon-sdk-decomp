@@ -1,0 +1,3 @@
+# BIOS call stubs. No source yet.
+archive = "lib/librombios.a"
+toolchain = "win32"

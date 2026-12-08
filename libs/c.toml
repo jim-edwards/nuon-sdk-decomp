@@ -1,0 +1,4 @@
+# C library: newlib 1.7.0 ("nuon version 13") ported by VM Labs.
+# libg.a is the same file. No source yet.
+archive = "lib/libc.a"
+toolchain = "win32"

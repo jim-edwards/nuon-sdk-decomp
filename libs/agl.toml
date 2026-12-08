@@ -1,0 +1,3 @@
+# AGL graphics library. No source yet.
+archive = "lib/libAGL.a"
+toolchain = "win32"

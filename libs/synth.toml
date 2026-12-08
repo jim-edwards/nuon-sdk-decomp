@@ -1,0 +1,3 @@
+# Synthesiser (audio) library. No source yet.
+archive = "lib/libsynth.a"
+toolchain = "win32"

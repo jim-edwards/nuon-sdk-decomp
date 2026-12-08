@@ -1,0 +1,3 @@
+# gcc 2.95.3 libio. No source yet.
+archive = "lib/libio.a"
+toolchain = "win32"
