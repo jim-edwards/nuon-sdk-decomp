@@ -20,7 +20,7 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libmltxt | the 4 members that have source | the source VM Labs shipped |
 | libm, libm_p | every member | newlib 1.7.0, unchanged |
 | libc, libc_p | 215 of 244 members: all but the 27 network and profiling stubs, `vfprintf` and `vfiprintf` | newlib 1.7.0 with VM Labs' flags, and VM Labs' own C and assembly in `src/libc` (bget, rand, the system calls, memcpy, setjmp...) |
-| libgcc | all 77 members | gcc 2.95.3, with target headers rebuilt in `src/libgcc/config`; VM Labs' floating-point and division assembly in `src/libgcc/asm`. The May 2001 SDK's C++ runtime (setjmp exceptions, `src/libgcc/config-may2001`) too, but for `tinfo`, `tinfo2` and `exception` |
+| libgcc | all 77 members | gcc 2.95.3, with target headers rebuilt in `src/libgcc/config`; VM Labs' floating-point and division assembly in `src/libgcc/asm`. The May 2001 SDK's C++ runtime (setjmp exceptions, `src/libgcc/config-may2001`, and gcc 2.95.2's `exception.cc`) too, but for `tinfo` and `tinfo2` |
 | libio, libiostream, libstdc++ | every member but four, whose functions all match | gcc 2.95.3 |
 | libm3dl | 34 of 42 members: all 33 assembly members (7 of them `flag`, below) and the version | `src/libm3dl`, written from SDK release 2's objects; the C members (mbm, setup, scrmode, rendobj, aabb) were compiled in 2000 by a compiler we don't have (it calls through registers); they start from the older version 3.02 that VM Labs' Linux SDK shipped, and `setup.c` from 3.05's code |
 | libnise | NISEcommbus; NISElib's code but one function (46 of 47 have the same instructions; the one that differs shifts the cache padding after it) | `src/libnise`, decompiled here (and the games' version 1.54, 44 of 46 functions byte for byte, in `src/libnise-may2001`) |
@@ -89,13 +89,22 @@ from a compiler not found yet).
   1.7.0's `memset` where SDK release 2 took `memset` and `bsearch` from a
   later newlib, and its libgcc's C++ runtime unwinds exceptions with
   setjmp and longjmp (`-fsjlj-exceptions`, no DWARF 2 frame information)
-  where SDK release 2's uses DWARF 2. Its compiler adds a `nop` before
-  `rts` in leaf functions, and loads a signed halfword as a word it masks
-  (`tools/fixup-may2001.py` does both to our compiler's output, the second
-  where the registers allow); in other ways (16-bit loads it can't
-  rewrite, instruction combining, stack layout,
-  scheduling) it differs from every compiler we have, so the C it built
-  that those differences touch can't be rebuilt yet. The code a game's
+  where SDK release 2's uses DWARF 2, and has gcc 2.95.2's `exception.cc`
+  (which passes a cleanup the adjusted pointer, not the original). Its
+  compiler lacks the pattern that ors a shifted register into another
+  (`or r1,>>#-16,r10`: it shifts, then ors, and schedules what's around
+  them accordingly), which `tools/nuon-ccpatch.py` removes from copies of
+  our compilers; it adds a `nop` before `rts` in leaf functions, and loads
+  a signed halfword as a word it masks, in the address register, copying
+  the address first if it's needed after (`tools/fixup-may2001.py` does
+  both to our compiler's output, the second where the code allows). In
+  other ways (register allocation, stack layout, which instructions fill
+  delay slots) it differs from every compiler we have, so the C it built
+  that those differences touch (`tinfo`, `tinfo2`, `vfprintf`,
+  `vfiprintf`, `dtoa`, `mprec`) can't be rebuilt yet. The developer SDK of
+  June 2001 has a C library built with the Linux tools: its `vfprintf` and
+  `vfiprintf` are newlib 1.7.0's as they come out of them, where SDK
+  release 2's have VM Labs' changes. The code a game's
   developers compiled themselves is from yet another: Space Invaders XL's
   own build of libmutil's `vidset` comes out byte for byte from SDK
   release 2's Windows `mgcc` with `fixup-may2001.py` (and the older
@@ -191,11 +200,14 @@ make games GAMES="path/to/game1.run path/to/game2.run"
   2001 those games were built with, among them NISE 1.54
   (`src/libnise-may2001/NISElib.c`, which each game's `make match` checks
   against the game).
-- `tools/fixup-may2001.py`: the differences between the SDK's `mgcc` and
-  the compiler that built those games' NISE and some of their C library,
-  applied to `mgcc`'s output (`--fixup`).
+- `tools/nuon-ccpatch.py`, `tools/fixup-may2001.py`: the differences
+  between the SDK's `mgcc` and the compiler that built those games' NISE
+  and some of their C library: copies of the compilers without the
+  instruction patterns that one lacked (an SDK tree to pass as `--sdk`),
+  and changes to `mgcc`'s output (`--fixup`).
 - `tools/setup-ref.sh`, `tools/ref.sha1`, `tools/official.sha1`: making and
-  checking the reference trees; `tools/fetch-upstream.sh`: newlib and gcc.
+  checking the reference trees; `tools/fetch-upstream.sh`: newlib and gcc
+  (2.95.3, and 2.95.2 for the May 2001 SDK's C++ runtime).
 - The matching tools, used here and by the game repositories (each
   explains itself with `--help`):
   - `tools/nuon-libmatch.py`: rebuilds library members with the SDK's tools

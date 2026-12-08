@@ -60,6 +60,8 @@ cflags = ["-O2", "-DIN_GCC", "-g1", "-DIN_LIBGCC2", "-D__GCC_FLOAT_NOT_NEEDED", 
 [members."exception.o"]
 source = "upstream:gcc-2.95.3/gcc/cp/exception.cc"
 cflags = ["-O2", "-DIN_GCC", "-g1", "-DIN_LIBGCC2", "-D__GCC_FLOAT_NOT_NEEDED", "-g", "-O2"]
+variants.may2001.source = "upstream:gcc-2.95.2/gcc/cp/exception.cc"
+variants.may2001.note = "the May 2001 SDK's is gcc 2.95.2's, which passes the cleanup the adjusted value"
 
 [members."new.o"]
 source = "upstream:gcc-2.95.3/gcc/cp/new.cc"

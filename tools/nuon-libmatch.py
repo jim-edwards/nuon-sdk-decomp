@@ -71,9 +71,14 @@ nuon-sigscan can search programs for. --variant NAME searches DIR-NAME
 before each source or include directory DIR that has one: the sources as
 another SDK release had them (src/libgcc/asm-may2001: the release of May
 2001 that Space Invaders XL and Iron Soldier 3 were built with), and adds
-the configuration's variant_cflags for NAME:
+the configuration's variant_cflags for NAME, and a member's settings for
+NAME replace its others:
 
     variant_cflags = { may2001 = ["-fsjlj-exceptions"] }
+
+    [members."exception.o"]
+    source = "upstream:gcc-2.95.3/gcc/cp/exception.cc"
+    variants.may2001.source = "upstream:gcc-2.95.2/gcc/cp/exception.cc"
 
 With --keep DIR, each member that doesn't match is saved as
 DIR/<library>/<member>.rebuilt.o and .orig.o. With --show MEMBER, only that
@@ -212,6 +217,8 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
             continue
         over = dict(grouped.get(name, {}))
         over.update(overrides.get(name, {}))
+        # A member's settings for a variant ([members.x.variants.may2001]).
+        over.update(over.pop("variants", {}).get(variant, {}))
         res = dict(member=name, status=None, source=None, notes=[],
                    functions={}, flags=None, note=over.get("note"))
         results.append(res)
