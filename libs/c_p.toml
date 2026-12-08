@@ -2,6 +2,7 @@
 archive = "lib/libc_p.a"
 toolchain = "win32"
 source = [
+    "../src/libc",
     "upstream:newlib-1.7.0/newlib/libc/ctype",
     "upstream:newlib-1.7.0/newlib/libc/errno",
     "upstream:newlib-1.7.0/newlib/libc/locale",
@@ -17,9 +18,15 @@ source = [
     "upstream:newlib-1.7.0/newlib/libc/unix",
     "upstream:newlib-1.7.0/newlib/libm/math",
 ]
-cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-pg"]
+cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED", "-pg"]
+asflags = ["-fcoff", "-nologo", "-c", "-g"]
 
 [members."vfiprintf.o"]
 source = "upstream:newlib-1.7.0/newlib/libc/stdio/vfprintf.c"
-cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DINTEGER_ONLY", "-pg"]
+cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED", "-DINTEGER_ONLY", "-pg"]
 note = "newlib builds it from vfprintf.c"
+
+[members."filer.o"]
+source = "upstream:newlib-1.7.0/newlib/libc/reent/filer.c"
+cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED", "-include", "sdk:include/fcntl.h", "-pg"]
+note = "VM Labs built it with <fcntl.h>'s prototype of open in scope"

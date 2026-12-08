@@ -6,8 +6,10 @@ Each OBJDIR/NNN-*.s is assembled with llvm-mc (-I DATADIR for the data its
 .incbin reads), taken first from the --src directories if one of them has a
 file of that name, so a project can replace objects one by one. Objects
 link.json names LABEL/<archive>(<member>) or LABEL/<file>.o are library
-objects, taken from the directory --libs LABEL=DIR gives. The objects are
-linked in their order in
+objects, taken from the directory --libs LABEL=DIR gives; an entry
+{"lib": ..., "pad": {SECTION: [OFFSET, HEX]}} is such an object with the
+end padding of its sections replaced (the VM Labs tools padded with
+whatever was in memory). The objects are linked in their order in
 link.json, each section placed at its original load and run address, and
 each section of the result is compared with the original's. The sections
 then replace the contents of a copy of the original program, written to
@@ -51,6 +53,9 @@ def main():
     os.makedirs(work, exist_ok=True)
     inputs, failed = [], 0
     for k, name in enumerate(layout["objects"]):
+        pad = {}
+        if isinstance(name, dict):
+            name, pad = name["lib"], name["pad"]
         if not name.endswith(".s"):
             label, _, rest = name.partition("/")
             if label not in libs:
@@ -63,6 +68,18 @@ def main():
                 data = archives[path][rest.split("(")[1].rstrip(")")]
                 path = os.path.join(work, "%03d-lib-%s" % (
                     k, rest.split("(")[1].rstrip(")")))
+            elif pad:
+                with open(path, "rb") as f:
+                    data = f.read()
+                path = os.path.join(work, "%03d-lib-%s" % (
+                    k, os.path.basename(path)))
+            if "(" in rest or pad:
+                data = bytearray(data)
+                coff = nd.Coff(name, bytes(data))
+                for sname, (off, hexb) in pad.items():
+                    sec = coff.section(sname)
+                    at = sec.offset + off
+                    data[at:at + len(hexb) // 2] = bytes.fromhex(hexb)
                 with open(path, "wb") as f:
                     f.write(data)
             inputs.append(os.path.abspath(path))

@@ -9,13 +9,15 @@ the program was built with), assembled with llama as mgcc would, and every
 function in the object that is named in --symbols (lines "address name") is
 compared with the program's bytes at that address, the fields its
 relocations fill in left out. A function matches when everything else is
-identical.
+identical. With --show, the disassembly of each function that differs is
+printed against the program's (--tools: nuon-llvm's bin directory).
 
 usage: nuon-cmatch.py --sdk SDK --ref REF --program PROGRAM --symbols FILE
                       [--toolchain linux|win32] [--cflags "..."]
-                      [--fixup FILE] SOURCE.c...
+                      [--fixup FILE] [--show --tools DIR] SOURCE.c...
 """
 import argparse
+import difflib
 import importlib.util
 import os
 import shlex
@@ -45,8 +47,12 @@ def main():
     ap.add_argument("--toolchain", default="linux")
     ap.add_argument("--cflags", default="-O2")
     ap.add_argument("--fixup")
+    ap.add_argument("--show", action="store_true")
+    ap.add_argument("--tools")
     ap.add_argument("sources", nargs="+")
     args = ap.parse_args()
+    if args.show and not args.tools:
+        ap.error("--show needs --tools")
     sdk = nd.Sdk(os.path.abspath(args.sdk), os.path.abspath(args.ref))
     with open(args.program, "rb") as f:
         coff = nd.Coff(args.program, f.read())
@@ -116,8 +122,21 @@ def main():
                 print("%-8s %08x %-32s %d bytes" % (
                     "match" if ok else "DIFFERS", addresses[fn.name],
                     fn.name[1:], len(body)))
+                if args.show and not ok:
+                    show(os.path.abspath(args.tools), addresses[fn.name],
+                         want or b"", fn.body()[:len(body)], work)
     print("%d of %d functions match" % (matched, total))
     sys.exit(0 if total and matched == total else 1)
+
+
+def show(tools, address, want, got, work):
+    """Prints the disassembly of got against want's (the program's)."""
+    def lines(raw):
+        return [l for _, _, t in nd.disassemble(tools, raw, address, work)
+                for l in (t or "?").split("\n")]
+    sys.stdout.writelines(difflib.unified_diff(
+        [l + "\n" for l in lines(want)], [l + "\n" for l in lines(got)],
+        "program", "rebuilt", n=3))
 
 
 def assemble(sdk, toolchain, text, before, fill, work):

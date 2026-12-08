@@ -385,13 +385,21 @@ class Members:
                                           if g))
 
     def find(self, ob, coff):
-        """The member that object ob of coff is, or None."""
+        """The member that object ob of coff is, or None, and the padding
+        the object has where the member differs: {section: (offset, hex
+        bytes)}, or None.
+
+        The VM Labs tools padded a section's end with whatever was in
+        memory, so a member that differs from the object only there, one of
+        the two holding zeros, is the same build."""
         key = tuple(sorted((sname, ln) for (_, sname), (_, ln)
                            in ob["parts"].items()))
         glob = frozenset(n for n, _, _, g in ob["symbols"] if g)
+        padded = None
         for ref, g, c in self.index.get(key, []):
             if g != glob:
                 continue
+            pads = {}
             for (secnum, sname), (st, ln) in ob["parts"].items():
                 sec = coff.sections[secnum - 1]
                 mine = c.section(sname)
@@ -401,11 +409,20 @@ class Members:
                     break
                 _, mask = nd.masked(mine.data, mine.relocs, 0)
                 got = sec.data[st - sec.vaddr:st - sec.vaddr + ln]
-                if any((a ^ b) & m for a, b, m in zip(got, mine.data, mask)):
+                diffs = [i for i, (a, b, m) in enumerate(
+                    zip(got, mine.data, mask)) if (a ^ b) & m]
+                if not diffs:
+                    continue
+                lo = diffs[0]
+                if lo < ln - 16 or not (not any(got[lo:])
+                                        or not any(mine.data[lo:])):
                     break
+                pads[sname] = (lo, got[lo:].hex())
             else:
-                return ref
-        return None
+                if not pads:
+                    return ref, None
+                padded = padded or (ref, pads)
+        return padded or (None, None)
 
 
 def main():
@@ -422,8 +439,10 @@ def main():
     coff = nd.Coff(args.program, data)
     objects, orphans = read_objects(data)
     members = Members([spec.split("=", 1) for spec in args.libs])
-    libs = {k: members.find(ob, coff) for k, ob in enumerate(objects)
-            if ob["parts"]}
+    found = {k: members.find(ob, coff) for k, ob in enumerate(objects)
+             if ob["parts"]}
+    libs = {k: ref for k, (ref, _) in found.items()}
+    pads = {k: pad for k, (_, pad) in found.items() if pad}
     # vmld rounds a section without contents (bss...) up to 16 bytes: the
     # last part of one takes the rest.
     for sec in coff.sections:
@@ -458,7 +477,8 @@ def main():
     while True:
         namer = Namer(objects, coff.sections, absolute,
                       [k for k, v in libs.items() if v])
-        write_objects(args, tools, coff, objects, orphans, libs, namer)
+        write_objects(args, tools, coff, objects, orphans, libs, pads,
+                      namer)
         if not namer.needed:
             break
         for k in namer.needed:
@@ -466,10 +486,10 @@ def main():
                   % libs[k])
             libs[k] = None
     if args.markdown:
-        write_markdown(args, objects, libs, members)
+        write_markdown(args, objects, libs, pads, members)
 
 
-def write_markdown(args, objects, libs, members):
+def write_markdown(args, objects, libs, pads, members):
     rows = []
     for k, ob in enumerate(objects):
         if not ob["parts"]:
@@ -477,6 +497,10 @@ def write_markdown(args, objects, libs, members):
         size = sum(ln for _, ln in ob["parts"].values())
         if libs[k]:
             where, note = "`%s`" % libs[k], ""
+            if k in pads:
+                note = "end padding: %s" % ", ".join(
+                    "%s `%s`" % (sname, hexb)
+                    for sname, (_, hexb) in sorted(pads[k].items()))
         else:
             where = "source"
             like = members.like(ob)
@@ -495,12 +519,16 @@ def write_markdown(args, objects, libs, members):
         f.write("\n".join(rows) + "\n")
 
 
-def write_objects(args, tools, coff, objects, orphans, libs, namer):
+def write_objects(args, tools, coff, objects, orphans, libs, pads,
+                      namer):
     os.makedirs(args.outdir, exist_ok=True)
     names = []
     with tempfile.TemporaryDirectory() as work:
         for k, ob in enumerate(objects):
             if not ob["parts"]:
+                continue
+            if libs[k] and k in pads:
+                names.append({"lib": libs[k], "pad": pads[k]})
                 continue
             if libs[k]:
                 names.append(libs[k])

@@ -1,10 +1,13 @@
 # C library: newlib 1.7.0 ("nuon version 13") ported by VM Labs. libg.a is
-# the same file. The portable parts build from newlib's own source; the
-# system calls, setjmp, sockets, profiling and VM Labs' additions (bget,
-# cache, stack, params, version) have no source yet.
+# the same file. The portable parts build from newlib's own source. VM Labs'
+# own C (rand) is in src/libc, and their assembly (memcpy, setjmp, sbrk,
+# system call stubs...) in src/libc/asm, written from the SDK's objects
+# (tools/nuon-asmsrc.py). The other system calls, sockets, profiling and VM
+# Labs' additions (bget, cache, stack, params, version) have no source yet.
 archive = "lib/libc.a"
 toolchain = "win32"
 source = [
+    "../src/libc",
     "upstream:newlib-1.7.0/newlib/libc/ctype",
     "upstream:newlib-1.7.0/newlib/libc/errno",
     "upstream:newlib-1.7.0/newlib/libc/locale",
@@ -20,9 +23,15 @@ source = [
     "upstream:newlib-1.7.0/newlib/libc/unix",
     "upstream:newlib-1.7.0/newlib/libm/math",
 ]
-cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES"]
+cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED"]
+asflags = ["-fcoff", "-nologo", "-c", "-g"]
 
 [members."vfiprintf.o"]
 source = "upstream:newlib-1.7.0/newlib/libc/stdio/vfprintf.c"
-cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DINTEGER_ONLY"]
+cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED", "-DINTEGER_ONLY"]
 note = "newlib builds it from vfprintf.c"
+
+[members."filer.o"]
+source = "upstream:newlib-1.7.0/newlib/libc/reent/filer.c"
+cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED", "-include", "sdk:include/fcntl.h"]
+note = "VM Labs built it with <fcntl.h>'s prototype of open in scope"

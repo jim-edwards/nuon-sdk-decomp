@@ -88,6 +88,7 @@ class Coff:
             body = data[scnptr:scnptr + size] if scnptr else None
             self.sections.append(Section(i + 1, sname, paddr, vaddr, size,
                                          flags, body))
+            self.sections[-1].offset = scnptr
             rel.append((relptr, nreloc))
             off += 44
         self.symbols = []           # defined and undefined, no debug ones
@@ -298,6 +299,10 @@ def compare(rebuilt, original):
         if [r.key() for r in sa.relocs] != [r.key() for r in sb.relocs]:
             notes.append("%s: relocations differ" % sa.name)
             status = DIFF
+        if sa.flags != sb.flags:
+            notes.append("%s: flags %x, original %x"
+                         % (sa.name, sa.flags, sb.flags))
+            status = DIFF
         if sa.size != sb.size:
             notes.append("%s: size %d, original %d"
                          % (sa.name, sa.size, sb.size))
@@ -464,6 +469,8 @@ def win_path(path):
 def win_flag(flag):
     if flag.startswith("-I") and flag[2:].startswith("/"):
         return "-I" + win_path(flag[2:])
+    if flag.startswith("/"):
+        return win_path(flag)
     return flag
 
 

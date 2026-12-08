@@ -19,16 +19,17 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libjpeg, libmgl, libmml2d, libmml3d, libmutil | every member | the source VM Labs shipped with the SDK |
 | libmltxt | the 4 members that have source | the source VM Labs shipped |
 | libm, libm_p | every member | newlib 1.7.0, unchanged |
-| libc, libc_p | 177 of the 196 members newlib has source for | newlib 1.7.0; the other 19 are VM Labs changes (malloc, memcpy, printf...) |
-| libgcc | all 55 C and C++ members | gcc 2.95.3, with target headers rebuilt in `src/libgcc/config` |
+| libc, libc_p | 215 of 244 members: all but the 27 network and profiling stubs, `vfprintf` and `vfiprintf` | newlib 1.7.0 with VM Labs' flags, and VM Labs' own C and assembly in `src/libc` (bget, rand, the system calls, memcpy, setjmp...) |
+| libgcc | all 77 members | gcc 2.95.3, with target headers rebuilt in `src/libgcc/config`; VM Labs' floating-point and division assembly in `src/libgcc/asm` |
 | libio, libiostream, libstdc++ | every member but four, whose functions all match | gcc 2.95.3 |
 | libm3dl | 10 of 42 members | the source shipped with VM Labs' Linux SDK, an older version |
-| libnise | 16 functions of the version Iron Soldier 3 and Space Invaders XL link | `src/libnise`, decompiled here |
-| libAGL, libpe, librombios, libsprite, libsynth, libterm, libmovie | not yet | no source: to be decompiled |
+| libnise | NISEcommbus; NISElib's code but one function (46 of 47 have the same instructions; the one that differs shifts the cache padding after it) | `src/libnise`, decompiled here (and the games' version 1.54, 44 of 46 functions byte for byte, in `src/libnise-may2001`) |
+| librombios | `hooks.o` | `src/librombios/hooks.s` |
+| libAGL, libpe, libsprite, libsynth, libterm, libmovie, the rest of librombios | not yet | no source: to be decompiled |
 
-What is left without source is VM Labs' own code: the C library's system
-calls, setjmp, sockets, profiling and allocator, libgcc's floating-point and
-division assembly, and the libraries in the last row.
+What is left without source is VM Labs' own code: the C library's network
+and profiling stubs and its changed `vfprintf`, the rest of NISE (one
+function and the MPE code), and the libraries in the last row.
 
 "Exactly" allows one difference: the VM Labs tools pad sections with whatever
 was in memory, so a few padding bytes hold junk that changes from build to
@@ -41,11 +42,12 @@ with.
 Games have repositories of their own:
 [nuon-space-invaders-xl](https://github.com/jim-edwards/nuon-space-invaders-xl)
 (rebuilds byte for byte by linking its own objects, as generated assembly,
-with the libraries: 95 of its 139 objects are library members, 37 of them
-rebuilt from source here; its compiler is still missing) and
+with the libraries: 103 of its 139 objects are linked from libraries, 76 of
+them rebuilt from source here; its compiler is still missing) and
 [nuon-iron-soldier-3](https://github.com/jim-edwards/nuon-iron-soldier-3)
-(rebuilds byte for byte; its library code is named, and some of its sound
-library decompiled; its game code is also from a compiler not found yet).
+(rebuilds byte for byte; its library code is named, and its sound library,
+NISE 1.54, decompiled: 44 of its 46 functions match; its game code is also
+from a compiler not found yet).
 
 ## What was learned
 
@@ -72,6 +74,34 @@ library decompiled; its game code is also from a compiler not found yet).
   flags but without `-DCROSS_COMPILE`, and a target that uses collect2,
   DWARF 2 unwinding, 32 registers and a downward stack; libio and libstdc++
   with `-g -O2` (and `-fno-implicit-templates` for libstdc++).
+- **Space Invaders XL and Iron Soldier 3 were built with an SDK of May 2001,**
+  older than both SDKs we have: their programs carry `crtcore.s` 1.24 and
+  `c_patches.c` 1.12.2.5 (May 2001), and NISE 1.54; their `VidDisplay` is
+  the 36-byte one that SDK 0.86.2 (14 June 2001) grew to 40 bytes. Its
+  sources differ from SDK release 2's in places, kept here as variants
+  (`src/<library>-may2001`, `nuon-libmatch.py --variant may2001`): its
+  `llama` encoded `dec rc0` together with an `addr #0,rx`, which the later
+  `llama` only does when the source says so, and its C library has newlib
+  1.7.0's `memset` where SDK release 2 took `memset` and `bsearch` from a
+  later newlib. Its compiler adds a `nop` before `rts` in leaf functions
+  (`tools/fixup-leafnop.py`); in other ways (16-bit loads, stack layout,
+  scheduling) it differs from every compiler we have, so the C it built
+  that those differences touch can't be rebuilt yet.
+- **NISE was built with `-Os`,** both SDK release 2's 1.552 and the games'
+  1.54 (with the May 2001 compiler's `nop` before `rts`). Its source
+  addresses the parameter block through a `long *` indexed with
+  `<nuon/nise.h>`'s enums (`localBuffer[kNISEFilterType]`), so the compiler
+  reloads the pointer after every store; 1.54's `PCMSetFilter` and
+  `PCMSetLFO` still used the header's structures, which it doesn't.
+- **VM Labs' assembly rebuilds from its disassembly.** `tools/nuon-asmsrc.py`
+  writes `llama` source for an object: labels and `.module` names from its
+  symbols, equates from its absolute symbols, local labels for other branch
+  targets, relocated operands as the symbols they name, `bra t,` for the
+  long form of an unconditional branch, `.origin` for code with a run
+  address, the section's alignment, and `.ds` for sections that only
+  reserve space. libgcc's and libc's assembly and librombios's `hooks.o`
+  rebuild from it exactly; of libm3dl's 33 assembly members (the MPE
+  renderers, made of overlays), 16 so far.
 - **Games use different SDK releases.** Ballistic, Crayon Shin-chan 3, Merlin
   Racing and Space Invaders XL link the libm3dl that both SDK release 2 and
   VM Labs' developer SDK of June 2001 have; Space Invaders XL's libgcc is the
@@ -129,12 +159,18 @@ make games GAMES="path/to/game1.run path/to/game2.run"
 
 - `libs/<name>.toml`: one per SDK library: the archive, where its source is,
   the toolchain and flags (see `nuon-libmatch.py` for the format).
-- `src/<library>/`: source written here: the stand-ins for files that
-  gcc's and libiberty's configure scripts generated for VM Labs' port
-  (`src/libgcc/config`, `src/libiberty/config.h`), and libraries
-  decompiled from games: `src/libnise/nise.c`, NISE as Iron Soldier 3 and
-  Space Invaders XL link it (each game's `make match` checks it against
-  the game).
+- `src/<library>/`: source written here, found before the upstream source
+  of the same name: VM Labs' own C and assembly (`src/libc`: bget, rand,
+  the system calls...; `src/libgcc/asm`: the floating-point and division
+  routines; `src/librombios/hooks.s`; `src/libnise/NISEcommbus.s`), the
+  stand-ins for files that gcc's and libiberty's configure scripts
+  generated for VM Labs' port (`src/libgcc/config`,
+  `src/libiberty/config.h`), and decompiled libraries: `src/libnise`, NISE
+  1.552 as SDK release 2 has it.
+- `src/<library>-may2001/`: the files that differ in the SDK release of May
+  2001 those games were built with, among them NISE 1.54
+  (`src/libnise-may2001/NISElib.c`, which each game's `make match` checks
+  against the game).
 - `tools/fixup-leafnop.py`: the difference between the SDK's `mgcc` and
   the compiler that built those games' NISE and some of their C library,
   applied to `mgcc`'s output (`--fixup`).
@@ -158,7 +194,11 @@ make games GAMES="path/to/game1.run path/to/game2.run"
     linker read becomes relocatable assembly, or, when a library (rebuilt
     here, or the SDK's) has it, a reference to that archive member; then
     the objects are linked again with nuon-llvm's `nuon-ld` in the
-    original order and checked against the program.
+    original order and checked against the program. A member that differs
+    only in the junk the VM Labs tools left in its end padding is still
+    that member; the padding is recorded and put back.
+  - `tools/nuon-asmsrc.py`: writes `llama` source for an assembly object
+    with no source.
   - `tools/nuon-cmatch.py`: compiles decompiled C with the SDK's `mgcc`
     (with a project's fixups for compiler differences), assembles each
     function at its place in a cache line as `llama -c` would have, and

@@ -1,3 +1,9 @@
-# NISE sound library. No source yet.
+# NISE sound library (libnise version 1.552). NISElib.c and NISEcommbus.s
+# are in src/libnise, with the May 2001 SDK's version (1.54) in
+# src/libnise-may2001; the MPE code (NISEcore0.cof, NISEcoreX.cof) has no
+# source yet.
 archive = "lib/libnise.a"
 toolchain = "win32"
+source = "../src/libnise"
+cflags = ["-Os"]
+asflags = ["-fcoff", "-nologo", "-c"]

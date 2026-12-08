@@ -34,6 +34,9 @@ Each library is described by a TOML file:
     toolchain = "linux"
     note = "why it differs"
 
+A flag can name a file with the same prefixes as source ("-include",
+"sdk:include/fcntl.h").
+
 A member's source is the file in the source directories (searched
 recursively) with the member's name and a .c, .cpp, .cc or .s extension, in
 any case. When several directories have one, the first listed wins, so
@@ -62,7 +65,10 @@ with Wine). The default is --toolchain, itself "linux" by default.
 from FILE (differences between our tools and the ones that built a
 program), and assembles it as mgcc would. --archive-dir DIR writes the
 members rebuilt from each configuration as DIR/<library>, an archive
-nuon-sigscan can search programs for.
+nuon-sigscan can search programs for. --variant NAME searches DIR-NAME
+before each source directory DIR that has one: the sources as another SDK
+release had them (src/libgcc/asm-may2001: the release of May 2001 that
+Space Invaders XL and Iron Soldier 3 were built with).
 
 With --keep DIR, each member that doesn't match is saved as
 DIR/<library>/<member>.rebuilt.o and .orig.o. With --show MEMBER, only that
@@ -72,7 +78,9 @@ printed (needs --tools, the nuon-llvm bin directory).
 usage: nuon-libmatch.py --sdk SDK --ref REF [--upstream DIR] [--search]
                         [--json OUT]
                         [--markdown OUT] [--keep DIR]
-                        [--show MEMBER --tools DIR] library.toml...
+                        [--show MEMBER --tools DIR] [--toolchain T]
+                        [--force-toolchain T] [--fixup FILE]
+                        [--archive-dir DIR] [--variant NAME] library.toml...
 
 SDK is a nuon-sdk checkout with Linux tools (cubanismo/nuon-sdk); REF is the
 reference SDK tree whose libraries and headers are matched (the vmlabs
@@ -157,7 +165,7 @@ def build(sdk, src, out, cflags, asflags, incs, toolchain):
 
 
 def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
-                  toolchain="linux", force=None, rebuilt=None):
+                  toolchain="linux", force=None, rebuilt=None, variant=None):
     with open(cfg_path, "rb") as f:
         cfg = tomllib.load(f)
     base = os.path.dirname(os.path.abspath(cfg_path))
@@ -168,6 +176,9 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
     roots = [resolve(r, sdk, base)
              for r in ([roots] if isinstance(roots, str) else roots)]
     srcroot = roots[0] if roots else None
+    if variant:
+        roots = [d for r in roots for d in (r.rstrip("/") + "-" + variant, r)
+                 if d == r or os.path.isdir(d)]
     sources = {}
     for r in roots:
         for stem, paths in find_sources(r).items():
@@ -216,6 +227,9 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
                            group.get("asflags", cfg.get("asflags", [])))
         tc = force or over.get("toolchain", group.get(
             "toolchain", cfg.get("toolchain", toolchain)))
+        # A flag may name a file in a tree ("-include", "sdk:include/x.h").
+        cflags = [resolve(f, sdk, base) if f.startswith(
+            ("sdk:", "tools:", "upstream:")) else f for f in cflags]
         if "define" in over:
             cflags = cflags + [over["define"].format(
                 stem=os.path.splitext(name)[0])]
@@ -339,6 +353,7 @@ def main():
     ap.add_argument("--force-toolchain", choices=["linux", "win32"])
     ap.add_argument("--fixup")
     ap.add_argument("--archive-dir")
+    ap.add_argument("--variant")
     ap.add_argument("configs", nargs="+")
     args = ap.parse_args()
     if args.show and not args.tools:
@@ -359,7 +374,8 @@ def main():
             lib = match_library(sdk, cfg, args.search, tmp,
                                 keep=args.keep or (args.show and tmp),
                                 only=args.show, toolchain=args.toolchain,
-                                force=args.force_toolchain, rebuilt=rebuilt)
+                                force=args.force_toolchain, rebuilt=rebuilt,
+                                variant=args.variant)
             if rebuilt:
                 os.makedirs(args.archive_dir, exist_ok=True)
                 nd.write_archive(os.path.join(args.archive_dir,
