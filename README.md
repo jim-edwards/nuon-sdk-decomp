@@ -39,7 +39,11 @@ with.
 
 Games have repositories of their own:
 [nuon-space-invaders-xl](https://github.com/jim-edwards/nuon-space-invaders-xl)
-(the whole program rebuilds byte for byte from generated assembly).
+(rebuilds byte for byte from generated assembly; its compiler is still
+missing) and
+[nuon-iron-soldier-3](https://github.com/jim-edwards/nuon-iron-soldier-3)
+(rebuilds byte for byte; built with a compiler close to the SDK's March
+2001 one, and its first C function matches).
 
 ## What was learned
 
