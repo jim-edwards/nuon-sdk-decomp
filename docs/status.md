@@ -6,10 +6,10 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
 | libAGL.a | 105 | 0 | 0 | 0 | 0 | 105 | 0 | 0/1989 |
-| libc_p.a | 244 | 213 | 2 | 0 | 2 | 27 | 0 | 313/347 |
+| libc_p.a | 244 | 238 | 2 | 0 | 3 | 1 | 0 | 339/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
-| libc.a | 244 | 213 | 2 | 0 | 2 | 27 | 0 | 313/347 |
+| libc.a | 244 | 238 | 2 | 0 | 3 | 1 | 0 | 339/347 |
 | libgcc.a | 77 | 77 | 0 | 0 | 0 | 0 | 0 | 296/296 |
 | libiostream.a | 57 | 53 | 3 | 0 | 1 | 0 | 0 | 725/725 |
 | libio.a | 49 | 47 | 2 | 0 | 0 | 0 | 0 | 145/145 |
@@ -38,6 +38,7 @@ Members marked match or nosrc aren't listed below.
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
+| profil2.o | diff | 0/2 | sections ['text', 'data'], original ['text']; text: relocations differ; text: size 264, original 148; symbols differ |
 | puts.o | pad | 2/2 | rodata: padding differs |
 | tmpnam.o | pad | 5/5 | rodata: padding differs |
 | vfiprintf.o | diff | 3/4 | text: relocations differ; text: size 4448, original 4800; rodata: relocations differ; newlib builds it from vfprintf.c |
@@ -55,6 +56,7 @@ Members marked match or nosrc aren't listed below.
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
+| profil2.o | diff | 0/2 | text: relocations differ; text: size 144, original 148; symbols differ |
 | puts.o | pad | 2/2 | rodata: padding differs |
 | tmpnam.o | pad | 5/5 | rodata: padding differs |
 | vfiprintf.o | diff | 3/4 | text: relocations differ; text: size 4256, original 4608; rodata: relocations differ; newlib builds it from vfprintf.c |

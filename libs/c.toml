@@ -1,9 +1,11 @@
 # C library: newlib 1.7.0 ("nuon version 13") ported by VM Labs. libg.a is
 # the same file. The portable parts build from newlib's own source. VM Labs'
-# own C (rand) is in src/libc, and their assembly (memcpy, setjmp, sbrk,
-# system call stubs...) in src/libc/asm, written from the SDK's objects
-# (tools/nuon-asmsrc.py). The other system calls, sockets, profiling and VM
-# Labs' additions (bget, cache, stack, params, version) have no source yet.
+# own C is in src/libc (the allocator, rand, the system calls on the BIOS's
+# file and network calls, including accept's fix for BIOS 1.0.31, and their
+# additions), and their assembly (memcpy, setjmp, sbrk, system call
+# stubs...) in src/libc/asm, written from the SDK's objects
+# (tools/nuon-asmsrc.py). The profiling (gmon, profil2) has no source that
+# matches yet.
 archive = "lib/libc.a"
 toolchain = "win32"
 source = [
