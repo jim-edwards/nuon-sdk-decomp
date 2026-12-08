@@ -37,6 +37,10 @@ build (status `pad`).
 scanned so far is SDK library code, and which library builds it was linked
 with.
 
+Games have repositories of their own:
+[nuon-space-invaders-xl](https://github.com/jim-edwards/nuon-space-invaders-xl)
+(the whole program rebuilds byte for byte from generated assembly).
+
 ## What was learned
 
 - **SDK release 2's libraries were built with its Windows tools** (`cc1` of
