@@ -5,7 +5,9 @@ compare each with the original object.
 Each library is described by a TOML file:
 
     archive = "lib/libmutil.a"          # in the reference SDK tree (or
-                                        # "tools:lib/..." in the tools SDK)
+                                        # "tools:lib/..." in the tools SDK);
+                                        # an object (lib/crtend.o) is its
+                                        # own only member
     source = "sdk:lib/src/mutil"        # "sdk:" = in the reference tree,
                                         # "tools:" = in the tools SDK's
                                         # vmlabs, "upstream:" = in the
@@ -194,7 +196,10 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
             grouped[m] = g
     results = []
     with open(archive, "rb") as f:
-        members = nd.read_archive(f.read())
+        data = f.read()
+    # An object (crt0.o, crtend.o) is its own only member.
+    members = ([(os.path.basename(archive), data)] if archive.endswith(".o")
+               else nd.read_archive(data))
     for name, data in members:
         if only and name != only:
             continue
@@ -294,16 +299,21 @@ def summary(lib):
 def markdown(libs):
     lines = ["# Library rebuild status", "",
              "Written by nuon-libmatch.py. match: identical; pad: identical "
-             "but for junk in alignment padding; diff: differs; nosrc: no "
-             "source yet; error: the source didn't build.", "",
-             "| Library | Members | match | pad | diff | nosrc | error "
-             "| Functions matching |", "|---|---:|---:|---:|---:|---:|---:|---:|"]
+             "but for junk in alignment padding; flag: identical but for "
+             "the flag that says code also holds data (the source writes "
+             "packets the llama we have encodes differently as words); "
+             "diff: differs; nosrc: no source yet; error: the source "
+             "didn't build.", "",
+             "| Library | Members | match | pad | flag | diff | nosrc "
+             "| error | Functions matching |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for lib in libs:
         c, nf, mf = summary(lib)
         lines.append("| %s | %d | %s | %d/%d |" % (
             lib["library"], len(lib["members"]),
             " | ".join(str(c.get(k, 0)) for k in
-                       ("match", "pad", "diff", "nosrc", "error")), mf, nf))
+                       ("match", "pad", "flag", "diff", "nosrc", "error")),
+            mf, nf))
     lines += ["", "Members marked match or nosrc aren't listed below."]
     for lib in libs:
         rows = [m for m in lib["members"]
@@ -378,8 +388,12 @@ def main():
                                 variant=args.variant)
             if rebuilt:
                 os.makedirs(args.archive_dir, exist_ok=True)
-                nd.write_archive(os.path.join(args.archive_dir,
-                                              lib["library"]), rebuilt)
+                path = os.path.join(args.archive_dir, lib["library"])
+                if path.endswith(".o"):
+                    with open(path, "wb") as f:
+                        f.write(rebuilt[0][1])
+                else:
+                    nd.write_archive(path, rebuilt)
             libs.append(lib)
             if args.show:
                 for m in lib["members"]:

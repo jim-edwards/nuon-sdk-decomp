@@ -12,6 +12,7 @@ import struct
 import subprocess
 
 STYP_TEXT = 0x20
+STYP_DATA = 0x40
 C_EXT, C_STAT, C_LABEL = 2, 3, 6
 N_UNDEF, N_ABS, N_DEBUG = 0, -1, -2
 
@@ -237,6 +238,8 @@ def masked(body, relocs, start):
 
 MATCH = "match"
 PAD = "pad"          # only alignment padding at a section's end differs
+FLAG = "flag"        # also code that llama marked as holding data (the
+                     # source writes packets as .dc.w words)
 DIFF = "diff"
 
 
@@ -267,6 +270,10 @@ def _pad_only(a, b):
         zeros = (all(x == 0 for x in a.data[start:end])
                  or all(x == 0 for x in b.data[start:end]))
         if start >= a.size - 16 and zeros:
+            continue
+        # Code ends on a word: the halfword after its last instruction is
+        # padding, and llama fills it with junk too.
+        if a.is_text and start >= a.size - 2:
             continue
         # A gap after a string: zeros (or junk) from just after a zero byte
         # up to the next 4-byte boundary.
@@ -299,7 +306,13 @@ def compare(rebuilt, original):
         if [r.key() for r in sa.relocs] != [r.key() for r in sb.relocs]:
             notes.append("%s: relocations differ" % sa.name)
             status = DIFF
-        if sa.flags != sb.flags:
+        if sa.flags != sb.flags and sa.flags ^ sb.flags == STYP_DATA \
+                and sb.flags & STYP_TEXT:
+            notes.append("%s: marked as holding data (words in the code)"
+                         % sa.name)
+            if status in (MATCH, PAD):
+                status = FLAG
+        elif sa.flags != sb.flags:
             notes.append("%s: flags %x, original %x"
                          % (sa.name, sa.flags, sb.flags))
             status = DIFF

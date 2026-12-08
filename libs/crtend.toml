@@ -1,0 +1,6 @@
+# The object the SDK links last into every program: assembly, written from
+# SDK release 2's object (src/crt).
+archive = "lib/crtend.o"
+toolchain = "win32"
+source = "../src/crt"
+asflags = ["-fcoff", "-nologo", "-c", "-g"]

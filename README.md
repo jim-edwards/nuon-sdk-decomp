@@ -22,10 +22,10 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libc, libc_p | 215 of 244 members: all but the 27 network and profiling stubs, `vfprintf` and `vfiprintf` | newlib 1.7.0 with VM Labs' flags, and VM Labs' own C and assembly in `src/libc` (bget, rand, the system calls, memcpy, setjmp...) |
 | libgcc | all 77 members | gcc 2.95.3, with target headers rebuilt in `src/libgcc/config`; VM Labs' floating-point and division assembly in `src/libgcc/asm` |
 | libio, libiostream, libstdc++ | every member but four, whose functions all match | gcc 2.95.3 |
-| libm3dl | 10 of 42 members | the source shipped with VM Labs' Linux SDK, an older version |
+| libm3dl | 34 of 42 members: all 33 assembly members (7 of them `flag`, below) and the version | `src/libm3dl`, written from SDK release 2's objects; the C members (mbm, setup, scrmode, rendobj, aabb) were compiled in 2000 by a compiler we don't have (it calls through registers); they start from the older version 3.02 that VM Labs' Linux SDK shipped, and `setup.c` from 3.05's code |
 | libnise | NISEcommbus; NISElib's code but one function (46 of 47 have the same instructions; the one that differs shifts the cache padding after it) | `src/libnise`, decompiled here (and the games' version 1.54, 44 of 46 functions byte for byte, in `src/libnise-may2001`) |
-| librombios | `hooks.o` | `src/librombios/hooks.s` |
-| libAGL, libpe, libsprite, libsynth, libterm, libmovie, the rest of librombios | not yet | no source: to be decompiled |
+| librombios | every member | `src/librombios`: the BIOS entry points (`hooks.s`) and the C that works around older BIOS versions; the May 2001 SDK's `hooks.s` and `setvec.c` in `src/librombios-may2001` |
+| libAGL, libpe, libsprite, libsynth, libterm, libmovie | not yet | no source: to be decompiled |
 
 What is left without source is VM Labs' own code: the C library's network
 and profiling stubs and its changed `vfprintf`, the rest of NISE (one
@@ -33,7 +33,11 @@ function and the MPE code), and the libraries in the last row.
 
 "Exactly" allows one difference: the VM Labs tools pad sections with whatever
 was in memory, so a few padding bytes hold junk that changes from build to
-build (status `pad`).
+build (status `pad`). Status `flag` marks members identical but for one bit
+of a section header: their source writes a few instruction packets as
+`.dc.w` words, because the llama we have encodes them differently from the
+one that built them, and llama then marks the code as also holding data.
+Linking ignores that bit.
 
 [docs/games.md](docs/games.md) shows how much of each game on the discs
 scanned so far is SDK library code, and which library builds it was linked
@@ -86,7 +90,12 @@ from a compiler not found yet).
   later newlib. Its compiler adds a `nop` before `rts` in leaf functions
   (`tools/fixup-leafnop.py`); in other ways (16-bit loads, stack layout,
   scheduling) it differs from every compiler we have, so the C it built
-  that those differences touch can't be rebuilt yet.
+  that those differences touch can't be rebuilt yet. The code a game's
+  developers compiled themselves is from yet another: Space Invaders XL's
+  own build of libmutil's `vidset` comes out byte for byte from SDK
+  release 2's Windows `mgcc` with `fixup-leafnop.py` (and the older
+  36-byte `VidDisplay`), but its C++ saves `rz` in leaf functions and
+  doesn't fold shifts into adds, which no compiler we have does.
 - **NISE was built with `-Os`,** both SDK release 2's 1.552 and the games'
   1.54 (with the May 2001 compiler's `nop` before `rts`). Its source
   addresses the parameter block through a `long *` indexed with
@@ -99,9 +108,14 @@ from a compiler not found yet).
   targets, relocated operands as the symbols they name, `bra t,` for the
   long form of an unconditional branch, `.origin` for code with a run
   address, the section's alignment, and `.ds` for sections that only
-  reserve space. libgcc's and libc's assembly and librombios's `hooks.o`
-  rebuild from it exactly; of libm3dl's 33 assembly members (the MPE
-  renderers, made of overlays), 16 so far.
+  reserve space; `add` and `sub` with a long immediate in their
+  three-operand form, which llama doesn't shorten. libgcc's and libc's
+  assembly and librombios's `hooks.o` rebuild from it exactly, and with
+  `--verify` all 33 of libm3dl's (the MPE renderers, made of overlays):
+  libm3dl was assembled in 2000 with a llama older than SDK 0.84's, which
+  started choosing shorter forms for some immediates (`eor #5,<>#-5`
+  for `eor #160`, `sub #1` for `add #-1`), so `--verify` writes the
+  packets ours encodes differently as the original's words.
 - **Games use different SDK releases.** Ballistic, Crayon Shin-chan 3, Merlin
   Racing and Space Invaders XL link the libm3dl that both SDK release 2 and
   VM Labs' developer SDK of June 2001 have; Space Invaders XL's libgcc is the
@@ -162,7 +176,8 @@ make games GAMES="path/to/game1.run path/to/game2.run"
 - `src/<library>/`: source written here, found before the upstream source
   of the same name: VM Labs' own C and assembly (`src/libc`: bget, rand,
   the system calls...; `src/libgcc/asm`: the floating-point and division
-  routines; `src/librombios/hooks.s`; `src/libnise/NISEcommbus.s`), the
+  routines; `src/librombios`; `src/libm3dl`: the renderers' assembly;
+  `src/libnise/NISEcommbus.s`; `src/crt/crtend.s`), the
   stand-ins for files that gcc's and libiberty's configure scripts
   generated for VM Labs' port (`src/libgcc/config`,
   `src/libiberty/config.h`), and decompiled libraries: `src/libnise`, NISE

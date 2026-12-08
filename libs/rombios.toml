@@ -1,7 +1,8 @@
-# BIOS call stubs. hooks.s, written from the SDK's object
-# (tools/nuon-asmsrc.py), is in src/librombios, with the May 2001 SDK's in
-# src/librombios-may2001; the C members have no source yet.
+# BIOS calls: the entry points (hooks.s, written from the SDK's object with
+# tools/nuon-asmsrc.py) and the C that works around older BIOS versions, in
+# src/librombios; the May 2001 SDK's versions in src/librombios-may2001.
 archive = "lib/librombios.a"
 toolchain = "win32"
 source = "../src/librombios"
+cflags = ["-Os", "-fomit-frame-pointer"]
 asflags = ["-fcoff", "-nologo", "-c", "-g"]

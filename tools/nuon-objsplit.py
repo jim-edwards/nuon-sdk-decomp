@@ -395,7 +395,6 @@ class Members:
         key = tuple(sorted((sname, ln) for (_, sname), (_, ln)
                            in ob["parts"].items()))
         glob = frozenset(n for n, _, _, g in ob["symbols"] if g)
-        padded = None
         for ref, g, c in self.index.get(key, []):
             if g != glob:
                 continue
@@ -414,15 +413,18 @@ class Members:
                 if not diffs:
                     continue
                 lo = diffs[0]
+                # (or junk in code's last halfword, where llama leaves junk
+                # too)
                 if lo < ln - 16 or not (not any(got[lo:])
-                                        or not any(mine.data[lo:])):
+                                        or not any(mine.data[lo:])
+                                        or mine.is_text and lo >= ln - 2):
                     break
                 pads[sname] = (lo, got[lo:].hex())
             else:
-                if not pads:
-                    return ref, None
-                padded = padded or (ref, pads)
-        return padded or (None, None)
+                # The libraries in the order given: a rebuilt one before the
+                # SDK's own, even if it differs in end padding.
+                return ref, pads or None
+        return None, None
 
 
 def main():

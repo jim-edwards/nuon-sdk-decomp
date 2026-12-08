@@ -16,11 +16,18 @@ braces; the cache padding llama -c adds (pad, and the zeros that end a
 code section) is left out, since llama adds it again. The flags to
 assemble with are the original's: -c for cache-padded code.
 
-usage: nuon-asmsrc.py --tools DIR OBJECT|ARCHIVE(MEMBER) [-o OUT]
+With --verify LLAMA, the source is assembled (--flags) and compared with
+the object; a packet the llama we have encodes differently (it shortens
+some immediates the original kept long) is written as the original's
+words, its instruction in a comment, until the code is the same.
+
+usage: nuon-asmsrc.py --tools DIR [--verify LLAMA [--flags "..."]]
+                      OBJECT|ARCHIVE(MEMBER) [-o OUT]
 """
 import argparse
 import os
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -46,7 +53,7 @@ def hexval(v):
     return "$%x" % v if v > 9 else str(v)
 
 
-def source(coff, tools):
+def source(coff, tools, raw=()):
     out = []
     names = {}                  # (section, offset) -> [symbol]
     equates = []
@@ -83,6 +90,7 @@ def source(coff, tools):
         for n in names.get((secnum, off), []):
             return n.split("%")[-1]
         return None
+    label.names = names
 
     with tempfile.TemporaryDirectory() as work:
         for sec in coff.sections:
@@ -115,8 +123,12 @@ def source(coff, tools):
                      if sec.is_text
                      else [(o, 4, None) for o in range(0, sec.size, 4)])
             # The cache padding at the end.
-            while sec.is_text and items and \
-                    not any(sec.data[items[-1][0]:]) and \
+            # (and junk in the last word that is no instruction: the VM
+            # Labs tools padded with whatever was in memory).
+            while sec.is_text and items and (
+                    not any(sec.data[items[-1][0]:])
+                    or items[-1][2] is None
+                    and items[-1][0] >= len(sec.data) - 4) and \
                     items[-1][0] >= len(sec.data) - 31:
                 items.pop()
             locals_ = {}
@@ -141,13 +153,26 @@ def source(coff, tools):
                     out.append(data_line(sec, off, min(size, sec.size - off),
                                          relocs, coff, label))
                     continue
+                if (sec.index, off) in raw and not relocs:
+                    # Written as the original's words: the llama we have
+                    # encodes this packet differently.
+                    words = sec.data[off:off + size]
+                    out.append("\t.dc.w\t" + ",".join(
+                        "$%04x" % int.from_bytes(words[i:i + 2], "big")
+                        for i in range(0, len(words), 2)))
+                    out += ["\t; " + l.strip() for l in text.split("\n")
+                            if l.strip() not in ("", "}", "{")]
+                    continue
                 out += packet(text, relocs, sec, coff, label, locals_, base)
             # Labels at the end of the section.
             end = items[-1][0] + items[-1][1] if items else 0
             for off in sorted({o for (n, o) in names if n == sec.index
-                               and o >= end}):
+                               and o >= end} | {o for o in locals_
+                                                 if o >= end}):
                 out += ["%s:" % n.split("%")[-1]
-                        for n in names[(sec.index, off)]]
+                        for n in names.get((sec.index, off), [])]
+                if off in locals_:
+                    out.append("%s:" % locals_[off])
     return "\n".join(merge_data(out)) + "\n"
 
 
@@ -180,13 +205,26 @@ def merge_data(lines, per_line=8):
     return res
 
 
+def offset(n):
+    return "" if not n else "+%s" % hexval(n) if n > 0 else "-%s" % hexval(-n)
+
+
 def target_name(r, coff, label):
     if r.target.startswith("<"):
+        # A label of that section: the one at the address, or the nearest,
+        # plus the difference (llama refers to labels of the same file by
+        # section either way).
         secnum = next(s.index for s in coff.sections
                       if "<%s>" % s.name == r.target)
         name = label(secnum, r.addend)
-        return name or "%s+%s" % (r.target.strip("<>"), hexval(r.addend))
-    return r.target + ("+%s" % hexval(r.addend) if r.addend else "")
+        if name:
+            return name
+        marks = sorted(o for (n, o) in label.names if n == secnum)
+        if marks:
+            near = min(marks, key=lambda o: (abs(r.addend - o), o))
+            return label(secnum, near) + offset(r.addend - near)
+        return "%s%s" % (r.target.strip("<>"), offset(r.addend))
+    return r.target + offset(r.addend)
 
 
 def data_line(sec, off, size, relocs, coff, label):
@@ -220,6 +258,24 @@ def operand_class(line):
     return None
 
 
+def long_immediate(line):
+    """add and sub with a 32-bit immediate written so llama keeps it: llama
+    gives the two-operand form the shortest encoding, the three-operand
+    form (same register twice) the long one. The disassembly shows the long
+    form as .x, or as a value no shorter form holds (0 to 1023 does)."""
+    m = re.match(r"^(add|sub)(\.x)?\s+#(\$?-?[0-9a-f]+),(r\d+)$", line)
+    if not m:
+        return line
+    v = m.group(3)
+    try:
+        n = int(v[1:], 16) if v.startswith("$") else int(v)
+    except ValueError:
+        return line
+    if m.group(2) or not 0 <= n <= 1023:
+        return "%s\t#%s,%s,%s" % (m.group(1), v, m.group(4), m.group(4))
+    return line
+
+
 def packet(text, relocs, sec, coff, label, locals_, base=0):
     lines = [l.strip().lstrip("{").strip() for l in text.split("\n")]
     lines = [l for l in lines if l and l != "}" and l != "pad"]
@@ -236,6 +292,7 @@ def packet(text, relocs, sec, coff, label, locals_, base=0):
     res = []
     for i, line in enumerate(lines):
         kind = operand_class(line)
+        line = long_immediate(line)
         line = re.sub(r"^(\w+)\.x\b", r"\1", line)
         r = owner.get(i)
         if r is not None:
@@ -261,13 +318,81 @@ def packet(text, relocs, sec, coff, label, locals_, base=0):
     return ["{\t" + res[0]] + ["\t" + l for l in res[1:]] + ["}"]
 
 
+def first_difference(built, orig, tools, work):
+    """(section number, packet offset) of the original's first packet that
+    the built code encodes differently: the first whose size differs (later
+    differences, such as branch displacements, follow from it), else the
+    first whose bytes differ (relocated fields left out). None if none."""
+    for sb in orig.sections:
+        sa = built.section(sb.name)
+        if not sb.is_text or sb.data is None or sa is None or sa.data is None:
+            continue
+        base = sb.vaddr if sb.vaddr != sb.paddr else 0
+        pa = nd.disassemble(tools, sa.data, base, work)
+        pb = nd.disassemble(tools, sb.data, base, work)
+        for (oa, za, _), (ob, zb, _) in zip(pa, pb):
+            if oa != ob:
+                break
+            if za != zb:
+                return sb.index, ob
+        _, mask = nd.masked(sb.data, sb.relocs, 0)
+        for off, size, _ in pb:
+            a = sa.data[off:off + size]
+            b = sb.data[off:off + size]
+            m = mask[off:off + size]
+            if len(a) != len(b) or any((x ^ y) & z for x, y, z in
+                                       zip(a, b, m)):
+                return sb.index, off
+    return None
+
+
+def verify(coff, tools, llama, flags, tries=64):
+    """Source for coff that llama (with flags) assembles to the same code:
+    packets it encodes differently are written as the original's words."""
+    raw = set()
+    with tempfile.TemporaryDirectory() as work:
+        for _ in range(tries):
+            text = source(coff, tools, raw)
+            src = os.path.join(work, "v.s")
+            obj = os.path.join(work, "v.o")
+            with open(src, "w") as f:
+                f.write(text)
+            if os.path.exists(obj):
+                os.unlink(obj)
+            r = subprocess.run([llama] + flags + ["-o", obj, src], cwd=work,
+                               capture_output=True, text=True)
+            if r.returncode or not os.path.exists(obj):
+                return text, "does not assemble"
+            with open(obj, "rb") as f:
+                built = nd.Coff("v", f.read())
+            status = nd.compare(built, coff)[0]
+            if status in (nd.MATCH, nd.PAD, nd.FLAG):
+                return text, status
+            at = first_difference(built, coff, tools, work)
+            if at is None or at in raw:
+                return text, status
+            raw.add(at)
+        return text, "differs"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--tools", required=True)
+    ap.add_argument("--verify", metavar="LLAMA",
+                    help="check the source with this llama, writing packets "
+                         "it encodes differently as the original's words")
+    ap.add_argument("--flags", default="-fcoff -nologo -c -g",
+                    help="llama's flags for --verify")
     ap.add_argument("-o", dest="out")
     ap.add_argument("object")
     args = ap.parse_args()
-    text = source(load(args.object), os.path.abspath(args.tools))
+    coff = load(args.object)
+    tools = os.path.abspath(args.tools)
+    if args.verify:
+        text, status = verify(coff, tools, args.verify, args.flags.split())
+        print("%s: %s" % (args.object, status), file=sys.stderr)
+    else:
+        text = source(coff, tools)
     if args.out:
         with open(args.out, "w") as f:
             f.write(text)
