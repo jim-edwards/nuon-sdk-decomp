@@ -1,6 +1,7 @@
 # BIOS calls: the entry points (hooks.s, written from the SDK's object with
 # tools/nuon-asmsrc.py) and the C that works around older BIOS versions, in
-# src/librombios; the May 2001 SDK's versions in src/librombios-may2001.
+# src/librombios; the May 2001 SDK's versions in src/librombios-may2001,
+# and release 1's in src/librombios-release1.
 archive = "lib/librombios.a"
 toolchain = "win32"
 source = "../src/librombios"

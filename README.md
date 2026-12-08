@@ -141,6 +141,16 @@ from a compiler not found yet).
   splits code at its labels, writes stretches that are no code (bytes that
   don't decode, a word relocation where a packet would start, all zeros)
   as words, and with `--verify` writes packets llama rejects as words too.
+- **SDK release 1 is release 2 with older libraries.** They have the same
+  compilers, and the same C library, libgcc, C++ libraries, libm3dl and
+  start-up objects; release 2 reassembled the rest with llama 2.84 and
+  moved librombios, libpe (3.0.0.87 to .88), libmml2d (2.27 to 2.28) and
+  libsynth on. Against release 1 the same sources rebuild the same members
+  (librombios with `src/librombios-release1`), but for the libraries whose
+  source it shipped: its libmml2d, libmltxt, libmml3d and libmutil were
+  built from slightly older files than the ones in its `lib/src` (the line
+  numbers in `assert` calls and the copyright years in the version strings
+  differ), so 11 of their members don't match.
 - **Games use different SDK releases.** Ballistic, Crayon Shin-chan 3, Merlin
   Racing and Space Invaders XL link the libm3dl that both SDK release 2 and
   VM Labs' developer SDK of June 2001 have; Space Invaders XL's libgcc is the
@@ -173,6 +183,12 @@ For the game scan, the libraries of VM Labs' developer SDK of June 2001 can
 be added: download `NUON_Tech_Data.zip` from the "NUON Tech Data" link on
 [nuon-dome.com](https://www.nuon-dome.com/download.html) and run
 `make ref NUON_SDK=../nuon-sdk OFFICIAL_ZIP=path/to/NUON_Tech_Data.zip`.
+
+SDK release 1 (29 October 2001) can be added too, from its installer
+`NUON_SDK.exe` (`tools/nuon-isx.py` unpacks it without running it; it
+needs `7z`): `make ref ... RELEASE1_EXE=path/to/NUON_SDK.exe`, then
+`make status-release1` rebuilds every library against it, with its llama
+(2.83), and writes `docs/status-release1.md`.
 
 ## Checking
 
@@ -216,7 +232,8 @@ make games GAMES="path/to/game1.run path/to/game2.run"
   and some of their C library: copies of the compilers without the
   instruction patterns that one lacked (an SDK tree to pass as `--sdk`),
   and changes to `mgcc`'s output (`--fixup`).
-- `tools/setup-ref.sh`, `tools/ref.sha1`, `tools/official.sha1`: making and
+- `tools/setup-ref.sh`, `tools/ref.sha1`, `tools/official.sha1`,
+  `tools/release1.sha1`, `tools/nuon-isx.py` (InstallShield 6): making and
   checking the reference trees; `tools/fetch-upstream.sh`: newlib and gcc
   (2.95.3, and 2.95.2 for the May 2001 SDK's C++ runtime).
 - The matching tools, used here and by the game repositories (each
