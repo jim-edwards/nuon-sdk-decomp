@@ -1,9 +1,14 @@
 # Sprite library. The comm bus handler is in src/libsprite, written from the
-# object, and the priority queues (queue.c, all but one function); the rest
-# of the C and the sprite MPE code (spriteX: no section symbols, so another
-# tool made it) have no source yet.
+# object, and the priority queues (queue.c, all but one function) and the
+# Targa reader (tga2.c); the rest of the C and the sprite MPE code (spriteX:
+# no section symbols, so another tool made it) have no source yet.
 archive = "lib/libsprite.a"
 toolchain = "win32"
 source = "../src/libsprite"
 asflags = ["-fcoff", "-nologo", "-c", "-g"]
 cflags = ["-O2"]
+
+[members."tga2.o"]
+cflags = ["-Os"]
+ccpatch = ["-f", "align32"]
+note = "built -Os by a compiler with BIGGEST_ALIGNMENT 32 (as the May 2001 SDK's) but per-comparison double libcalls; ReadTGA allocates base and xoff the other way round"

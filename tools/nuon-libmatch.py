@@ -35,6 +35,11 @@ Each library is described by a TOML file:
     cflags = ["-O2"]
     include = ["../src/libiberty"]      # extra -I directories, first
     toolchain = "linux"
+    ccpatch = ["-f", "align32"]         # built with the Linux tools of a
+                                        # copy of the SDK that
+                                        # nuon-ccpatch.py made with these
+                                        # options (a compiler we don't
+                                        # have, emulated)
     note = "why it differs"
 
 A flag can name a file with the same prefixes as source ("-include",
@@ -175,6 +180,26 @@ def build(sdk, src, out, cflags, asflags, incs, toolchain):
     return sdk.compile_c(name, out, flags, cwd, cxx=cxx, toolchain=toolchain)
 
 
+OVERLAYS = {}
+
+
+def overlay(sdk, opts, tmp):
+    """An Sdk for a copy of sdk's tools made by nuon-ccpatch.py with opts
+    (made once per run)."""
+    key = tuple(opts)
+    if key not in OVERLAYS:
+        out = os.path.join(tmp, "ccpatch-%d" % len(OVERLAYS))
+        here = os.path.dirname(os.path.abspath(__file__))
+        subprocess.run([sys.executable, os.path.join(here, "nuon-ccpatch.py")]
+                       + list(opts)
+                       + [os.path.dirname(sdk.tools_vmlabs), out],
+                       check=True, stdout=subprocess.DEVNULL)
+        o = nd.Sdk(out, sdk.ref)
+        o.upstream = sdk.upstream
+        OVERLAYS[key] = o
+    return OVERLAYS[key]
+
+
 def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
                   toolchain="linux", force=None, rebuilt=None, variant=None):
     with open(cfg_path, "rb") as f:
@@ -250,6 +275,10 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
                            group.get("asflags", cfg.get("asflags", [])))
         tc = force or over.get("toolchain", group.get(
             "toolchain", cfg.get("toolchain", toolchain)))
+        cc = over.get("ccpatch", group.get("ccpatch", cfg.get("ccpatch")))
+        msdk = sdk
+        if cc:
+            msdk, tc = overlay(sdk, cc, tmp), "linux"
         cflags = cflags + variant_flags
         # A flag may name a file in a tree ("-include", "sdk:include/x.h").
         cflags = [resolve(f, sdk, base) if f.startswith(
@@ -263,7 +292,7 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
         out = os.path.join(tmp, "rebuilt.o")
         if os.path.exists(out):
             os.unlink(out)
-        rc, log = build(sdk, src, out, cflags, asflags, idirs, tc)
+        rc, log = build(msdk, src, out, cflags, asflags, idirs, tc)
         if rc or not os.path.exists(out):
             res["status"] = "error"
             res["notes"].append(log.strip().splitlines()[-1:] and

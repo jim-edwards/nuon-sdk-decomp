@@ -1,8 +1,10 @@
 # Synthesiser (audio) library. Its comm interrupt handler and PCM voice
-# calls are in src/libsynth, written from the objects; the C, the synth's
-# MPE program (synth.cof) and the wavetable (pcmrun2, 1.5 MB of samples)
-# have no source yet.
+# calls are in src/libsynth, written from the objects, and its C (the synth
+# calls in synthapi.c, starting and stopping it in audioapi1.c, built -O);
+# the synth's MPE program (synth.cof) and the wavetable (pcmrun2, 1.5 MB of
+# samples, with the assembly that feeds it) have no source yet.
 archive = "lib/libsynth.a"
 toolchain = "win32"
 source = "../src/libsynth"
 asflags = ["-fcoff", "-nologo", "-c", "-g"]
+cflags = ["-O"]
