@@ -1,7 +1,11 @@
 # Presentation engine library (the DVD player's API and stream parsing). Its
 # assembly (the API table, GetBitField, the shared DMA buffers) is in
-# src/libpe, written from the objects; its C has no source yet.
+# src/libpe, written from the objects, and the first of its C++ (built -Os,
+# with dvd.h for the classes, whose header the SDK doesn't have):
+# DVDEntity.cpp, ozBitStream.cpp, HLI.cpp. TM.o and the stream printers
+# call through registers as T2K's code does, from a compiler we don't have.
 archive = "lib/libpe.a"
 toolchain = "win32"
 source = "../src/libpe"
 asflags = ["-fcoff", "-nologo", "-c", "-g"]
+cflags = ["-Os"]
