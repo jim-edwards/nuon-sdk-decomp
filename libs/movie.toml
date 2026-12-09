@@ -1,3 +1,7 @@
-# Movie playback library. No source yet.
+# Movie playback library: playClip.c in src/libmovie, written from the
+# object (C built with llama's optimizer, -mreopt); its code doesn't match
+# yet.
 archive = "lib/libmovie.a"
 toolchain = "win32"
+source = "../src/libmovie"
+cflags = ["-O2", "-mreopt"]
