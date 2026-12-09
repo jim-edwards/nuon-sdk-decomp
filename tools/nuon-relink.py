@@ -4,13 +4,16 @@
 Each code section is assembled from <section>.s (taken from the first
 --src directory that has it, else from the split directory) with llvm-mc in
 exact-encoding mode, and each data section is read from <section>.bin the
-same way. The results replace the sections' contents in a copy of the
+same way. Pieces of kind "object" (nuon-split.py --objects) are library
+objects, linked where --objects FILE (nuon-libplace.py's) says from the
+archives in the --libs LABEL=DIR directories. The results replace the
+sections' contents in a copy of the
 original program, which is written to OUT; the headers come from the
 original. Every section is compared with the original and the first
 difference reported. The exit status is 1 if anything differs.
 
 usage: nuon-relink.py --tools DIR --orig PROGRAM --split DIR [--src DIR]...
-                      -o OUT
+                      [--objects FILE --libs LABEL=DIR...] -o OUT
 """
 import argparse
 import json
@@ -36,6 +39,8 @@ def main():
     ap.add_argument("--orig", required=True)
     ap.add_argument("--split", required=True)
     ap.add_argument("--src", action="append", default=[])
+    ap.add_argument("--objects")
+    ap.add_argument("--libs", action="append", default=[])
     ap.add_argument("-o", dest="out", required=True)
     args = ap.parse_args()
     tools = os.path.abspath(args.tools)
@@ -47,6 +52,33 @@ def main():
     out = bytearray(orig)
     dirs = args.src + [args.split]
     bad = 0
+    objects = {}
+    if args.objects:
+        with open(args.objects) as f:
+            objects = {o["lib"]: o for o in json.load(f)["objects"]}
+    libs = dict(spec.split("=", 1) for spec in args.libs)
+    linked = {}
+
+    def object_section(lib, section, work):
+        """lib's section, linked where nuon-libplace.py found it."""
+        if lib not in linked:
+            ob = objects[lib]
+            label, _, rest = lib.partition("/")
+            archive, member = rest.rstrip(")").split("(")
+            with open(os.path.join(libs[label], archive), "rb") as f:
+                data = dict(nd.read_archive(f.read()))[member]
+            path = os.path.join(work, "%d.o" % len(linked))
+            with open(path, "wb") as f:
+                f.write(data)
+            linked[lib] = nd.link_at(
+                tools, work, path,
+                {n: a for n, (a, _) in ob["sections"].items()},
+                ob["symbols"], "object%d" % len(linked))
+            if linked[lib] is None:
+                raise RuntimeError("%s did not link" % lib)
+        sec = linked[lib].section(section)
+        return sec.data if sec.data is not None else bytes(sec.size)
+
     with tempfile.TemporaryDirectory() as work:
         for sec in layout:
             if sec["kind"] == "nobits":
@@ -54,6 +86,15 @@ def main():
             if sec["kind"] == "pieces":
                 got, missing = b"", []
                 for pc in sec["pieces"]:
+                    if pc["kind"] == "object":
+                        try:
+                            # (nuon-ld rounds some sections up)
+                            got += object_section(pc["lib"], pc["section"],
+                                                  work)[:pc["size"]]
+                        except (RuntimeError, KeyError) as e:
+                            print("%-10s %s" % (pc["lib"], e))
+                            missing.append(pc["lib"])
+                        continue
                     path = find(pc["file"], dirs)
                     if path is None:
                         missing.append(pc["file"])

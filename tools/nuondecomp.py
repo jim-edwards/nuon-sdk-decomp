@@ -617,3 +617,64 @@ def code_ranges(items, data, min_size=512, min_returns=2, max_gap=64):
             merged.append(r)
     return [(b, e) for b, e, n in merged
             if e - b >= min_size and n >= min_returns]
+
+
+# Linking a library object at given addresses (nuon-libplace.py,
+# nuon-relink.py).
+
+def link_at(tools, work, obj, places, symbols, name="link"):
+    """obj linked by nuon-ld with each section at places[section] and each
+    symbol it imports at symbols[symbol]; the linked Coff, or None."""
+    asm = os.path.join(work, name + "-syms.s")
+    with open(asm, "w") as f:
+        for s, a in symbols.items():
+            f.write("\t.globl %s\n%s = 0x%x\n" % (s, s, a))
+    syms = os.path.join(work, name + "-syms.o")
+    run_tool([os.path.join(tools, "llvm-mc"), "-triple=nuon",
+              "-filetype=obj", "-o", syms, asm])
+    out = os.path.join(work, name + ".cof")
+    cmd = [os.path.join(tools, "nuon-ld"), "-o", out]
+    for s, a in places.items():
+        cmd += ["-T", "%s=0x%x" % (s, a)]
+    r = subprocess.run(cmd + [obj, syms], capture_output=True, text=True,
+                       cwd=work)
+    if r.returncode:
+        return None
+    with open(out, "rb") as f:
+        return Coff(name, f.read())
+
+
+def object_pieces(pieces, sec, objects):
+    """pieces of sec (nuon-split.py's) with the stretches where the
+    placed objects (nuon-libplace.py's) have their sections cut out as
+    pieces of their own: {"kind": "object", "lib": ..., "section": ...}.
+    What's left of a piece keeps its kind."""
+    cuts = []
+    for ob in objects:
+        for name, (addr, size) in ob["sections"].items():
+            start = addr - sec.vaddr
+            if size and 0 <= start and start + size <= sec.size:
+                cuts.append((start, start + size, ob["lib"], name))
+    cuts.sort()
+    out = []
+    for pc in pieces:
+        at, end = pc["offset"], pc["offset"] + pc["size"]
+        for cs, ce, lib, name in cuts:
+            if ce <= at or cs >= end:
+                continue
+            if cs > at:
+                out.append(dict(pc, offset=at, size=cs - at,
+                                file=piece_file(sec, pc, at)))
+            if cs >= pc["offset"]:
+                out.append(dict(kind="object", offset=cs, size=ce - cs,
+                                lib=lib, section=name))
+            at = max(at, ce)
+        if at < end:
+            out.append(dict(pc, offset=at, size=end - at,
+                            file=piece_file(sec, pc, at)))
+    return out
+
+
+def piece_file(sec, pc, offset):
+    return "%s-%06x.%s" % (sec.name, offset,
+                           "s" if pc["kind"] == "code" else "bin")

@@ -13,6 +13,10 @@ For each section with contents, writes to OUTDIR:
     layout.json     the sections, in file order: name, kind (code, data or
                     nobits), run address, size and file.
 
+With --objects FILE (nuon-libplace.py's), the stretches where library
+objects were found are pieces of their own, which nuon-relink.py links from
+the objects; nothing is written for them.
+
 With --code-ranges, sections are instead cut into pieces, the stretches
 that look like code (nuondecomp.code_ranges) written as <section>-<offset>.s
 and the rest as <section>-<offset>.bin: for programs that keep data in their
@@ -144,6 +148,7 @@ def main():
     ap.add_argument("--code-ranges", action="store_true")
     ap.add_argument("--pieces")
     ap.add_argument("--symbols", action="append", default=[])
+    ap.add_argument("--objects")
     ap.add_argument("program")
     ap.add_argument("outdir")
     args = ap.parse_args()
@@ -178,12 +183,18 @@ def main():
         pieces = given.get(sec.name)
         if sec.data is not None and pieces is None and args.code_ranges:
             pieces = auto_pieces(tools, sec)
+        if pieces is not None and args.objects:
+            with open(args.objects) as f:
+                pieces = nd.object_pieces(pieces, sec,
+                                          json.load(f)["objects"])
         if sec.data is None:
             entry["kind"] = "nobits"
         elif pieces is not None:
             entry["kind"] = "pieces"
             entry["pieces"] = pieces
             for pc in pieces:
+                if pc["kind"] == "object":
+                    continue
                 path = os.path.join(args.outdir, pc["file"])
                 if pc["kind"] == "code":
                     if not args.data_only:
