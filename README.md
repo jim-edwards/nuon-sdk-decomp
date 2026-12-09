@@ -98,14 +98,26 @@ from a compiler not found yet).
   compiler lacks the pattern that ors a shifted register into another
   (`or r1,>>#-16,r10`: it shifts, then ors, and schedules what's around
   them accordingly), which `tools/nuon-ccpatch.py` removes from copies of
-  our compilers; it adds a `nop` before `rts` in leaf functions, and loads
-  a signed halfword as a word it masks, in the address register, copying
-  the address first if it's needed after (`tools/fixup-may2001.py` does
-  both to our compiler's output, the second where the code allows). In
-  other ways (register allocation, stack layout, which instructions fill
-  delay slots) it differs from every compiler we have, so the C it built
-  that those differences touch (`tinfo`, `tinfo2`, `vfprintf`,
-  `vfiprintf`, `dtoa`, `mprec`) can't be rebuilt yet. The developer SDK of
+  our compilers. Its `BIGGEST_ALIGNMENT` was 32 bits where ours is 128
+  (for `ld_v` and `st_v`): arrays and structures on the stack, switch
+  tables and doubles are aligned to 4 bytes, not 16 and 8, and which unions
+  and structures fit in registers follows (with `MAX_FIXED_MODE_SIZE` 64,
+  gcc's default, where ours has 128). And it called `__nedf2` for every
+  comparison of doubles (fp-bit's comparisons all return the same
+  three-way result), as the games' own code does. `nuon-ccpatch.py` makes
+  our Linux `cc1` and `cc1plus` do both, in their machine code. It adds a
+  `nop` before `rts` in leaf functions, and loads a signed halfword as a
+  word it masks, in the address register, copying the address first if
+  it's needed after (`tools/fixup-may2001.py` does both to our compiler's
+  output, the second where the code allows). The developer SDK of June 2001
+  has some of the same: its libgcc's C++ operators (`new.o`, `opnew.o` and
+  the rest) come out of the 32-bit alignment, but its `_fixunsdfsi` calls
+  `__gedf2`. In other ways (register allocation, which instructions fill
+  delay slots) the May 2001 compiler differs from every compiler we have,
+  so the C it built that those differences touch (`tinfo`, `tinfo2`,
+  `dtoa`, `mprec`) can't be rebuilt yet; `vfprintf` differs only where its
+  `llama` (2.74, before 2.75 stopped the optimizer picking a shorter form
+  with side effects) moved an `add` that ours turns into an `addm`. The developer SDK of
   June 2001 has a C library built with the Linux tools: its `vfprintf` and
   `vfiprintf` are newlib 1.7.0's as they come out of them, where SDK
   release 2's have VM Labs' changes. The code a game's
@@ -230,8 +242,9 @@ make games GAMES="path/to/game1.run path/to/game2.run"
 - `tools/nuon-ccpatch.py`, `tools/fixup-may2001.py`: the differences
   between the SDK's `mgcc` and the compiler that built those games' NISE
   and some of their C library: copies of the compilers without the
-  instruction patterns that one lacked (an SDK tree to pass as `--sdk`),
-  and changes to `mgcc`'s output (`--fixup`).
+  instruction patterns that one lacked, with its 32-bit
+  `BIGGEST_ALIGNMENT` and its `__nedf2` comparisons (an SDK tree to pass as
+  `--sdk`), and changes to `mgcc`'s output (`--fixup`).
 - `tools/setup-ref.sh`, `tools/ref.sha1`, `tools/official.sha1`,
   `tools/release1.sha1`, `tools/nuon-isx.py` (InstallShield 6): making and
   checking the reference trees; `tools/fetch-upstream.sh`: newlib and gcc

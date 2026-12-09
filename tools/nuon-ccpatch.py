@@ -1,27 +1,46 @@
 #!/usr/bin/env python3
-"""Make a copy of an SDK tree whose compilers lack some instruction patterns,
-for building code as an older VM Labs compiler did.
+"""Make a copy of an SDK tree whose compilers are made to work as the May 2001
+SDK's did, for building code as that older VM Labs compiler did.
 
 The compilers we have (cc1 and cc1plus of March 2001 for Linux, of August
-2001 for Windows) know instruction patterns the May 2001 SDK's didn't. With
--p NAME (a pattern name as -dp prints it), recog, which matches an
-instruction against the patterns, never matches NAME: combine then can't
-form that instruction, and the compiler does what one without the pattern
-would. The rest of the compiler is unchanged.
+2001 for Windows) differ from the May 2001 SDK's in three ways that this
+undoes, each in the machine code, the rest of the compiler unchanged:
 
-By default it removes *iorshft_li, which ors a shifted register into
-another (or r1,>>#-16,r10): the May 2001 compiler shifts first and ors
-after (asl #16,r1; or r1,r10), which also changes how it schedules what's
-around them.
+ - They know instruction patterns the May 2001 SDK's didn't. With -p NAME
+   (a pattern name as -dp prints it), recog, which matches an instruction
+   against the patterns, never matches NAME: combine then can't form that
+   instruction, and the compiler does what one without the pattern would.
+   By default it removes *iorshft_li, which ors a shifted register into
+   another (or r1,>>#-16,r10): the May 2001 compiler shifts first and ors
+   after (asl #16,r1; or r1,r10), which also changes how it schedules what's
+   around them. This is done to all four compilers.
+
+ - Their BIGGEST_ALIGNMENT is 128 bits (for ld_v and st_v); the May 2001
+   compiler's was 32. It shows wherever the target's largest alignment
+   counts: arrays and structures on the stack, the alignment of switch
+   tables and of doubles (4 bytes, not 16 and 8), and which unions and
+   structures fit in registers (and, with MAX_FIXED_MODE_SIZE 64 as it
+   then was, that no 16-byte one does). -f align32 makes it 32 in the Linux
+   compilers (in cc1plus at the same places as in cc1, found by the code
+   around them).
+
+ - They call __eqdf2, __ltdf2 and so on to compare doubles; the May 2001
+   compiler called __nedf2 for every comparison (fp-bit's comparison
+   functions all return the same three-way result). -f nedf2 renames the
+   other five in the Linux compilers, each still its own symbol as before
+   (otherwise CSE would merge calls it didn't).
+
+By default all of this is done; with -p or -f, only what they name.
 
 OUT is made of links to SDK, with real copies of the compilers in
 vmlabs/bin/linux and vmlabs/bin/win32. Give it to nuon-libmatch.py and
 nuon-cmatch.py as --sdk.
 
-usage: nuon-ccpatch.py [-p NAME]... SDK OUT
+usage: nuon-ccpatch.py [-p NAME]... [-f align32|nedf2]... SDK OUT
 """
 import argparse
 import collections
+import hashlib
 import os
 import shutil
 import struct
@@ -29,6 +48,107 @@ import sys
 
 COMPILERS = {"linux": ["cc1", "cc1plus"], "win32": ["cc1.exe", "cc1plus.exe"]}
 DEFAULT = ["*iorshft_li"]
+FIXES = ["align32", "nedf2"]
+
+# The Linux cc1 (sha1 below) with BIGGEST_ALIGNMENT 32: each instruction
+# that has 128 (or 127, 16 and the like, the host compiler having folded
+# them) for it, as address, bytes, new bytes. They are, from gcc 2.95's
+# sources: GET_MODE_ALIGNMENT, MIN (BIGGEST_ALIGNMENT, unit size), at each
+# of its uses, with the code the host compiler specialised for its being
+# 128; function.c's alignment of BLKmode stack slots and its check of it;
+# stor-layout.c's tests for whether an array, record or union gets an
+# integer mode, get_best_mode, and FILE_TYPE; get_inner_reference's
+# starting alignment; final.c's alignment of jump tables and the profiling
+# block. One use is a test, MIN (BIGGEST_ALIGNMENT, x) > 32, that is never
+# true now: its two jumps (7f xx) go where false went. And the first,
+# mode_for_size's MAX_FIXED_MODE_SIZE, is 64, gcc's default, for 128 (TImode
+# came with the 128-bit alignment: structures of 16 bytes, now aligned
+# enough for an integer mode, would otherwise get one the port can't move).
+CC1_SHA1 = "a07b8034078a5992aa7c6d68241f6becde42fd51"
+ALIGN32 = """  # address old new
+805439b 81f980000000 81f940000000
+80546b3 81fa80000000 81fa20000000
+80546d5 a87f a81f
+80546f4 81fa80000000 81fa20000000
+8054710 83f97f 83f91f
+8054729 81fa80000000 81fa20000000
+8054740 ba80000000 ba20000000
+80550ab 83fa7f 83fa1f
+80551d1 83fa7f 83fa1f
+8055244 83f87f 83f81f
+8055369 c7412480000000 c7412420000000
+80553c0 3d80000000 3d20000000
+80553d2 b880000000 b820000000
+80557f9 81f980000000 81f920000000
+8055801 be80000000 be20000000
+805588d 81fb80000000 81fb20000000
+8055895 c745e480000000 c745e420000000
+805ef8f 3d80000000 3d20000000
+805efa3 bb80000000 bb20000000
+805efae bb80000000 bb20000000
+805efd5 bb10000000 bb04000000
+805efda 83c60f 83c603
+805efdd 83e6f0 83e6fc
+805f0b2 3d80000000 3d20000000
+805f0c6 bb80000000 bb20000000
+805f0d0 bb80000000 bb20000000
+805f0f5 bb10000000 bb04000000
+805f0fa 83c60f 83c603
+805f0fd 83e6f0 83e6fc
+805f1ec 3d80000000 3d20000000
+805f203 c745fc80000000 c745fc20000000
+805f210 c745fc80000000 c745fc20000000
+805f397 837dfc7f 837dfc1f
+8063688 7f0f 7f16
+8063691 7f06 7f0d
+806c3d4 3d80000000 3d20000000
+806c3e6 b880000000 b820000000
+806c470 3d80000000 3d20000000
+806c487 bb0c000000 bb00000000
+806c49e 3d80000000 3d20000000
+806c4b0 83c310 83c304
+806ed37 81fe80000000 81fe20000000
+806ed60 83fa7f 83fa1f
+806ed7f 81fe80000000 81fe20000000
+806ed96 f6c278 f6c218
+806f0c8 81fe80000000 81fe20000000
+806f0e6 83fa7f 83fa1f
+806f102 81fb80000000 81fb20000000
+806f120 f6c278 f6c218
+80709e9 81fa80000000 81fa20000000
+8070a0a a87f a81f
+8070a2a 81ff80000000 81ff20000000
+8070a47 81fa80000000 81fa20000000
+80726e3 3d80000000 3d20000000
+8072700 83fa7f 83fa1f
+8072a73 c745f080000000 c745f020000000
+8074ced 3d80000000 3d20000000
+8074d10 f6c17f f6c11f
+8074d31 81fb80000000 81fb20000000
+8074d50 81f980000000 81f920000000
+8074f4c 81fe80000000 81fe20000000
+8074f70 83bd40ffffff7f 83bd40ffffff1f
+8074f87 81f980000000 81f920000000
+8074fb0 f645e47f f645e41f
+80797e3 81f980000000 81f920000000
+8079800 c745f010000000 c745f004000000
+80799ab 81f980000000 81f920000000
+80799d0 c745f010000000 c745f004000000
+8079aae 81f980000000 81f920000000
+8079ad0 c745f410000000 c745f404000000
+8079cb4 81f980000000 81f920000000
+8079cd0 c745e410000000 c745e404000000
+8079f65 81ff80000000 81ff20000000
+8079f80 bf10000000 bf04000000
+8080451 3d80000000 3d20000000
+8080464 b810000000 b804000000
+8086e7a 3d80000000 3d20000000
+8086e90 bb80000000 bb20000000
+80db4d3 3d80000000 3d20000000
+80db4f0 f7c77f000000 f7c71f000000
+8114f5b 6a10 6a04
+8116686 6a10 6a04
+"""
 
 
 def sections(d):
@@ -117,6 +237,87 @@ def patch(d, drop):
     return done
 
 
+def text_range(d):
+    a, o, n = sections(d)[".text"]
+    return a, o, n
+
+
+def masked_window(d, o, before=24, after=24):
+    """The bytes around file offset o, and a mask that leaves out what
+    differs between two builds of the same code: absolute addresses, and
+    call and jump displacements."""
+    lo, hi = 0x08048000, 0x08400000
+    # (looked at with 5 bytes more each side, for what crosses the edges)
+    w = bytes(d[o - before - 5:o + after + 5])
+    mask = bytearray(b"\xff" * len(w))
+    for i in range(len(w)):
+        if i + 4 <= len(w) and lo <= struct.unpack_from("<I", w, i)[0] < hi:
+            mask[i:i + 4] = b"\0\0\0\0"
+        if w[i] in (0xe8, 0xe9) or (w[i] == 0x0f and i + 1 < len(w)
+                                    and 0x80 <= w[i + 1] <= 0x8f):
+            j = i + (2 if w[i] == 0x0f else 1)
+            mask[j:j + 4] = b"\0" * len(mask[j:j + 4])
+    return w[5:-5], bytes(mask[5:-5])
+
+
+def locate(ref, o, d):
+    """The file offset in d of the code at file offset o of ref."""
+    _, to, tn = text_range(d)
+    for before, after in ((24, 24), (48, 48), (96, 96)):
+        w, mask = masked_window(ref, o, before, after)
+        # Search for the longest run of bytes kept, then check the rest.
+        runs, i = [], 0
+        while i < len(w):
+            j = i
+            while j < len(w) and mask[j]:
+                j += 1
+            runs.append((j - i, i))
+            i = j + 1
+        n, k = max(runs)
+        hits = []
+        p = to
+        while (p := d.find(w[k:k + n], p, to + tn)) >= 0:
+            s = p - k
+            if all(d[s + i] == w[i] for i in range(len(w)) if mask[i]):
+                hits.append(s + before)
+            p += 1
+        if len(hits) == 1:
+            return hits[0]
+    raise SystemExit("no unique match for the code at %x" % o)
+
+
+def align32(d, ref=None):
+    """Patches the compiler image d to have BIGGEST_ALIGNMENT 32: the Linux
+    cc1 the table is for, or with ref that cc1, the cc1plus beside it."""
+    if ref is None:
+        ref = d
+    if hashlib.sha1(ref).hexdigest() != CC1_SHA1:
+        raise SystemExit("align32: not the cc1 of 28 Mar 2001")
+    ra, ro, _ = text_range(ref)
+    sites = []
+    for line in ALIGN32.split("\n")[1:]:
+        if line:
+            va, old, new = line.split()
+            o = int(va, 16) - ra + ro
+            old, new = bytes.fromhex(old), bytes.fromhex(new)
+            assert ref[o:o + len(old)] == old, va
+            # (all found before any is changed)
+            sites.append((o if d is ref else locate(ref, o, d), old, new))
+    for t, old, new in sites:
+        if d[t:t + len(old)] != old:
+            raise SystemExit("align32: unexpected code at %x" % t)
+        d[t:t + len(new)] = new
+    return ["BIGGEST_ALIGNMENT 32 (%d instructions)" % len(sites)]
+
+
+def nedf2(d):
+    """Names every DFmode comparison libcall __nedf2."""
+    for name in (b"eq", b"gt", b"ge", b"lt", b"le"):
+        o = d.index(b"\0__" + name + b"df2\0") + 3
+        d[o:o + 2] = b"ne"
+    return ["__eqdf2, __gtdf2, __gedf2, __ltdf2, __ledf2: __nedf2"]
+
+
 def link_tree(src, dst, keep):
     """dst mirrors src with symbolic links, except the directories on the
     way to the paths in keep, which are made for real."""
@@ -133,23 +334,38 @@ def link_tree(src, dst, keep):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("-p", dest="drop", action="append")
+    ap.add_argument("-f", dest="fixes", action="append", choices=FIXES)
     ap.add_argument("sdk")
     ap.add_argument("out")
     args = ap.parse_args()
-    drop = args.drop or DEFAULT
+    if args.drop or args.fixes:
+        drop, fixes = args.drop or [], args.fixes or []
+    else:
+        drop, fixes = DEFAULT, FIXES
     args.sdk = os.path.abspath(args.sdk)
     bins = {tc: os.path.join(args.sdk, "vmlabs", "bin", tc)
             for tc in COMPILERS}
     if os.path.lexists(args.out):
         shutil.rmtree(args.out)
     link_tree(args.sdk, args.out, list(bins.values()))
+    with open(os.path.join(bins["linux"], "cc1"), "rb") as f:
+        ref = bytes(f.read())
     for tc, files in COMPILERS.items():
         for name in files:
             src = os.path.join(bins[tc], name)
             dst = os.path.join(args.out, "vmlabs", "bin", tc, name)
             with open(src, "rb") as f:
                 d = bytearray(f.read())
-            for line in patch(d, drop):
+            done = []
+            if tc == "linux":
+                # (before recog's patch, which changes the code around a
+                # few of the sites the table finds in cc1plus)
+                if "align32" in fixes:
+                    done += align32(d, ref if name == "cc1plus" else None)
+                if "nedf2" in fixes:
+                    done += nedf2(d)
+            done += patch(d, drop)
+            for line in done:
                 print("%s/%s: %s" % (tc, name, line))
             os.unlink(dst)
             with open(dst, "wb") as f:
