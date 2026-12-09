@@ -13,7 +13,12 @@ undoes, each in the machine code, the rest of the compiler unchanged:
    By default it removes *iorshft_li, which ors a shifted register into
    another (or r1,>>#-16,r10): the May 2001 compiler shifts first and ors
    after (asl #16,r1; or r1,r10), which also changes how it schedules what's
-   around them. This is done to all four compilers.
+   around them. This is done to all four compilers. (-p '*call_direct'
+   -p '*call_value_direct' makes every call go through a register, as
+   the compiler of libm3dl 3.05's C and T2K did: gcc puts each callee's
+   address in a register and combine folds it back into a direct call only
+   where a pattern takes one. That alone doesn't make their code: their
+   register allocation differs too.)
 
  - Their BIGGEST_ALIGNMENT is 128 bits (for ld_v and st_v); the May 2001
    compiler's was 32. It shows wherever the target's largest alignment
@@ -242,6 +247,11 @@ def patch(d, drop):
             raise SystemExit("no pattern %s" % name)
         code = names.index(name)
         hits = [(r, o) for r in recog for c, o in sites[r] if c == code]
+        if not hits:
+            # (some patterns, the calls among them, are matched by one of
+            # recog's smaller helpers)
+            hits = [(r, o) for r, s in sites.items() for c, o in s
+                    if c == code]
         if not hits:
             raise SystemExit("recog never returns %s (%d)" % (name, code))
         for r, o in hits:
