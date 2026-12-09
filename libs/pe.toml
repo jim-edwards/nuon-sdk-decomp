@@ -8,4 +8,4 @@ archive = "lib/libpe.a"
 toolchain = "win32"
 source = "../src/libpe"
 asflags = ["-fcoff", "-nologo", "-c", "-g"]
-cflags = ["-Os"]
+cflags = ["-Os", "-fno-exceptions"]
