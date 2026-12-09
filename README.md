@@ -26,8 +26,11 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libnise | NISEcommbus; NISElib's code but one function (46 of 47 have the same instructions; the one that differs shifts the cache padding after it) | `src/libnise`, decompiled here (and the games' version 1.54, 44 of 46 functions byte for byte, in `src/libnise-may2001`) |
 | librombios | every member | `src/librombios`: the BIOS entry points (`hooks.s`) and the C that works around older BIOS versions; the May 2001 SDK's `hooks.s` and `setvec.c` in `src/librombios-may2001` |
 | crt0, gcrt0, crt0p, gcrt0p, crtend | every object | `src/crt/crt0.s`: the start-up code and the patches it applies to the player's BIOS, one source for all four start-up objects (`-DPROFILE`, `-DNO_PATCHES`), assembly written from the objects (its C part, `c_patches.c`, as compiled code); the May 2001 SDK's `crt0.o` in `src/crt-may2001` |
-| libpe, libsprite, libsynth | their assembly: libpe's API table, `GetBitField` and DMA buffers, libsprite's comm handler, libsynth's comm handler and PCM calls | `src/libpe`, `src/libsprite`, `src/libsynth`, written from the objects; their C, the MPE programs (`spriteX`, `synth.cof`) and the data (the synth's wavetable) not yet |
-| libAGL, libterm, libmovie | not yet | no source: to be decompiled (libterm's other member is a bitmap font) |
+| libsynth | its C (`synthapi.c`, `audioapi1.c`, built `-O`) and assembly (comm handler, PCM calls): 55 of 76 functions | `src/libsynth`, written from the objects; the synth's MPE program (`synth.cof`) and the object with the General MIDI wavetable not yet |
+| libpe | its assembly (API table, `GetBitField`, DMA buffers) and the first of its C++ (`DVDEntity`, built `-Os -fno-exceptions`; most of `ozBitStream`) | `src/libpe`, with `dvd.h` for the DVD classes the SDK has no header for; `TM` and the stream printers call through registers, like T2K below |
+| libsprite | its comm handler and most of its priority queues and Targa reader (`tga2.c`: `-Os`, by a compiler with the May 2001 SDK's 32-bit alignment) | `src/libsprite`; the sprite code and its MPE program not yet |
+| libterm, libmovie | not yet: first versions of `termemu.c` (`-Os`) and `playClip.c` (`-O2 -mreopt`) build, but register allocation still differs | `src/libterm`, `src/libmovie` |
+| libAGL (AlphaMask's 2D graphics, C++), and T2K, the font engine in libmltxt | barely started: AGL's `hsRefCnt` (the SDK has AGL's headers, `include/impulse`), T2K's `tsimem.c` | about 2,400 functions of AGL in libAGL, libAGLEffects and libNuonAGL, and 75 KB of T2K, which came from a compiler we don't have (every call through a register) |
 
 What is left without source is VM Labs' own code: the C library's
 profiling (`gmon`, their version of BSD's, and `profil2`, from an older
@@ -275,6 +278,12 @@ make games GAMES="path/to/game1.run path/to/game2.run"
     original order and checked against the program. A member that differs
     only in the junk the VM Labs tools left in its end padding is still
     that member; the padding is recorded and put back.
+  - `tools/nuon-libplace.py`: for a program that kept no symbol table, finds
+    where each library object `nuon-sigscan.py` named is (its code from its
+    functions, its data and imports from its relocations) and checks it
+    linked there byte for byte; `nuon-split.py --objects` and
+    `nuon-relink.py --objects` then link those objects from the libraries
+    in place of the program's own bytes (Iron Soldier 3's 328).
   - `tools/nuon-asmsrc.py`: writes `llama` source for an assembly object
     with no source.
   - `tools/nuon-cmatch.py`: compiles decompiled C with the SDK's `mgcc`
