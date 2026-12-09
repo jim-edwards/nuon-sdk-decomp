@@ -5,39 +5,46 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 0 | 0 | 0 | 0 | 105 | 0 | 0/1989 |
-| libc_p.a | 244 | 238 | 2 | 0 | 3 | 1 | 0 | 339/347 |
+| libAGL.a | 105 | 0 | 0 | 0 | 1 | 104 | 0 | 2/1989 |
+| libc_p.a | 244 | 237 | 3 | 0 | 3 | 1 | 0 | 339/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
-| libc.a | 244 | 238 | 2 | 0 | 3 | 1 | 0 | 339/347 |
+| libc.a | 244 | 234 | 6 | 0 | 3 | 1 | 0 | 339/347 |
 | libgcc.a | 77 | 77 | 0 | 0 | 0 | 0 | 0 | 296/296 |
 | libiostream.a | 57 | 53 | 3 | 0 | 1 | 0 | 0 | 725/725 |
 | libio.a | 49 | 47 | 2 | 0 | 0 | 0 | 0 | 145/145 |
 | libjpeg.a | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 340/340 |
 | libm3dl.a | 42 | 26 | 1 | 7 | 5 | 3 | 0 | 374/405 |
 | libmgl.a | 23 | 23 | 0 | 0 | 0 | 0 | 0 | 429/429 |
-| libmltxt.a | 19 | 3 | 1 | 0 | 0 | 15 | 0 | 29/190 |
-| libmml2d.a | 62 | 59 | 3 | 0 | 0 | 0 | 0 | 897/897 |
+| libmltxt.a | 19 | 4 | 0 | 0 | 1 | 14 | 0 | 29/190 |
+| libmml2d.a | 62 | 58 | 4 | 0 | 0 | 0 | 0 | 897/897 |
 | libmml3d.a | 11 | 7 | 4 | 0 | 0 | 0 | 0 | 159/159 |
-| libmovie.a | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0/8 |
+| libmovie.a | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 1/8 |
 | libm_p.a | 162 | 162 | 0 | 0 | 0 | 0 | 0 | 184/184 |
 | libm.a | 162 | 162 | 0 | 0 | 0 | 0 | 0 | 184/184 |
 | libmutil.a | 15 | 14 | 1 | 0 | 0 | 0 | 0 | 42/42 |
 | libnise.a | 4 | 0 | 1 | 0 | 1 | 2 | 0 | 18/48 |
 | libNuonAGL.a | 6 | 0 | 0 | 0 | 0 | 6 | 0 | 0/138 |
-| libpe.a | 17 | 3 | 0 | 0 | 0 | 14 | 0 | 1/88 |
+| libpe.a | 17 | 4 | 0 | 0 | 2 | 11 | 0 | 9/88 |
 | librombios.a | 6 | 2 | 4 | 0 | 0 | 0 | 0 | 8/8 |
-| libsprite.a | 5 | 1 | 0 | 0 | 1 | 3 | 0 | 2/34 |
+| libsprite.a | 5 | 1 | 0 | 0 | 2 | 2 | 0 | 5/34 |
 | libstdc++.a | 74 | 68 | 3 | 0 | 3 | 0 | 0 | 1138/1139 |
-| libsynth.a | 6 | 1 | 1 | 0 | 0 | 4 | 0 | 14/76 |
-| libterm.a | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 0/11 |
+| libsynth.a | 6 | 3 | 1 | 0 | 0 | 2 | 0 | 55/76 |
+| libterm.a | 2 | 0 | 0 | 0 | 1 | 1 | 0 | 1/11 |
 
 Members marked match or nosrc aren't listed below.
+
+## libAGL.a
+
+| Member | Status | Functions | Notes |
+|---|---|---:|---|
+| hsRefCnt.o | diff | 2/9 | text: relocations differ; text: size 464, original 616; data: relocations differ; data: size 288, original 360; symbols differ |
 
 ## libc_p.a
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
+| locale.o | pad | 4/4 | rodata: padding differs |
 | profil2.o | diff | 0/2 | sections ['text', 'data'], original ['text']; text: relocations differ; text: size 264, original 148; symbols differ |
 | puts.o | pad | 2/2 | rodata: padding differs |
 | tmpnam.o | pad | 5/5 | rodata: padding differs |
@@ -56,6 +63,10 @@ Members marked match or nosrc aren't listed below.
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
+| creat.o | pad | 1/1 | text: padding differs |
+| fgetc.o | pad | 1/1 | text: padding differs |
+| getc.o | pad | 1/1 | text: padding differs |
+| locale.o | pad | 4/4 | rodata: padding differs |
 | profil2.o | diff | 0/2 | text: relocations differ; text: size 144, original 148; symbols differ |
 | puts.o | pad | 2/2 | rodata: padding differs |
 | tmpnam.o | pad | 5/5 | rodata: padding differs |
@@ -102,13 +113,13 @@ Members marked match or nosrc aren't listed below.
 | math.o | flag | 13/13 | text: marked as holding data (words in the code) |
 | aabb.o | diff | 0/2 | text: relocations differ; text: size 468, original 520; symbols differ; AABB.C is C: the makefile names it aabb.c, which Windows finds |
 | scrmode.o | diff | 0/15 | text: relocations differ; text: size 6856, original 12348; symbols differ |
-| mprinltb.o | pad | 175/175 | inn061: padding differs; inn063: padding differs; inn1A1: padding differs |
+| mprinltb.o | pad | 175/175 | inn024: padding differs; inn064: padding differs; inn1A1: padding differs |
 
 ## libmltxt.a
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
-| m2txt.o | pad | 22/22 | rodata: padding differs |
+| tsimem.o | diff | 0/7 | text: relocations differ; text: size 1956, original 1756; symbols differ |
 
 ## libmml2d.a
 
@@ -116,6 +127,7 @@ Members marked match or nosrc aren't listed below.
 |---|---|---:|---|
 | rsqrt.o | pad | 1/1 | text: padding differs |
 | odma.o | pad | 1/1 | text: padding differs |
+| m2ddraw.o | pad | 13/13 | rodata: padding differs |
 | mlseq.o | pad | 6/6 | rodata: padding differs |
 
 ## libmml3d.a
@@ -126,6 +138,12 @@ Members marked match or nosrc aren't listed below.
 | m3djpeg.o | pad | 3/3 | rodata: padding differs |
 | m3dlite.o | pad | 2/2 | text: padding differs |
 | load3d.o | pad | 3/3 | rodata: padding differs |
+
+## libmovie.a
+
+| Member | Status | Functions | Notes |
+|---|---|---:|---|
+| playClip.o | diff | 1/8 | text: relocations differ; text: size 1144, original 1112; symbols differ |
 
 ## libmutil.a
 
@@ -140,6 +158,13 @@ Members marked match or nosrc aren't listed below.
 | NISEcommbus.o | pad | 1/1 | text: padding differs |
 | NISElib.o | diff | 17/47 | text: relocations differ; text: size 6140, original 6172; rodata: relocations differ; symbols differ |
 
+## libpe.a
+
+| Member | Status | Functions | Notes |
+|---|---|---:|---|
+| HLI.o | diff | 0/1 | text: relocations differ; text: size 80, original 84 |
+| ozBitStream.o | diff | 3/5 | text: size 480, original 484; symbols differ |
+
 ## librombios.a
 
 | Member | Status | Functions | Notes |
@@ -153,6 +178,7 @@ Members marked match or nosrc aren't listed below.
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
+| tga2.o | diff | 3/4 | text: contents differ; symbols differ; built -Os by a compiler with BIGGEST_ALIGNMENT 32 (as the May 2001 SDK's) but per-comparison double libcalls; ReadTGA allocates base and xoff the other way round |
 | queue.o | diff | 1/7 | text: size 372, original 368; symbols differ |
 
 ## libstdc++.a
@@ -171,3 +197,9 @@ Members marked match or nosrc aren't listed below.
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
 | commisr.o | pad | 2/2 | text: padding differs |
+
+## libterm.a
+
+| Member | Status | Functions | Notes |
+|---|---|---:|---|
+| termemu.o | diff | 1/11 | text: relocations differ; text: contents differ; symbols differ |
