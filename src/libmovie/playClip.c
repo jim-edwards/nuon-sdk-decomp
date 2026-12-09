@@ -35,11 +35,11 @@ extern void _BiosResume(long magic);
 extern int _gl_playvob_parms[5];
 
 /* What the PE is told the disc's video and audio are. */
-static unsigned short gP_CFG[2] = { 0x0200, 0 };
+static unsigned short gP_CFG = 0x0200;
 static unsigned short gV_atrP[2] = { 0x4300, 0 };
 static unsigned short gAST_ATR[4] = { 0x00c1, 0, 0, 0 };
-static unsigned short gP_AMXMD[2] = { 0x1c1c, 0 };
-static unsigned short gVTS_MU_AST_ATR[12];
+static unsigned short gP_AMXMD = 0x1c1c;
+static unsigned short gVTS_MU_AST_ATR[12] = { 0 };
 
 int gl_libmovie_status = 0;
 
@@ -68,9 +68,9 @@ setup_av_attributes(int audiotrack)
 	while (API_FindDiskType() == 0)
 		;
 	API_DVD();
-	API_VideoAttributes(gV_atrP, gP_CFG[0]);
+	API_VideoAttributes(gV_atrP, gP_CFG);
 	API_AUDIOStreamSelection(audiotrack, gAST_ATR, gVTS_MU_AST_ATR,
-				 gP_AMXMD[0]);
+				 gP_AMXMD);
 	API_ForwardSpeed(3, 2);
 }
 
