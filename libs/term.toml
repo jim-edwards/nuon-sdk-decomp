@@ -1,3 +1,7 @@
-# Terminal library. No source yet.
+# Terminal library: termemu.c in src/libterm, written from the object (built
+# -Os); its register allocation doesn't match yet in most functions. The
+# font (font.o) is data and has no source.
 archive = "lib/libterm.a"
 toolchain = "win32"
+source = "../src/libterm"
+cflags = ["-Os"]
