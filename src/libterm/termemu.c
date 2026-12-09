@@ -140,9 +140,9 @@ TermScrollUp(void)
 void
 DrawText(char *str, int XOrigin, int YOrigin, int fg, int bg)
 {
-	char c;
+	while (*str) {
+		char c = *str;
 
-	while ((c = *str) != 0) {
 		if (c > 31)
 			c -= 32;
 		else
