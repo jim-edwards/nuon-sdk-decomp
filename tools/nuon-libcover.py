@@ -93,6 +93,15 @@ def main():
                 name, total[1], total[0], " | ".join(
                     "%d/%d" % (by_lib[l][1], by_lib[l][0])
                     if l in by_lib else "-" for l in libs)))
+        gone = collections.defaultdict(set)
+        for _, _, _, missing in rows:
+            for lib, names in missing.items():
+                gone[lib].update(names)
+        if gone:
+            lines += ["", "Not rebuilt yet (in any program):", ""]
+            for lib in sorted(gone):
+                lines.append("- %s: %s" % (lib, ", ".join(
+                    "`%s`" % n for n in sorted(gone[lib]))))
         with open(args.markdown, "w") as f:
             f.write("\n".join(lines) + "\n")
 
