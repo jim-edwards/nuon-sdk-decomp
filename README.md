@@ -115,9 +115,13 @@ from a compiler not found yet).
   `__gedf2`. In other ways (register allocation, which instructions fill
   delay slots) the May 2001 compiler differs from every compiler we have,
   so the C it built that those differences touch (`tinfo`, `tinfo2`,
-  `dtoa`, `mprec`) can't be rebuilt yet; `vfprintf` differs only where its
-  `llama` (2.74, before 2.75 stopped the optimizer picking a shorter form
-  with side effects) moved an `add` that ours turns into an `addm`. The developer SDK of
+  `dtoa`, `mprec`) can't be rebuilt yet. Its `llama` was 2.74: where the
+  optimizer moves an `add` past a compare it makes it an `addm` (which
+  leaves the flags alone), and 2.74 then put back the shorter `add`
+  whatever that did to the flags, which 2.75 stopped ("alternate forms ...
+  which have side effects which are dangerous in that location");
+  `nuon-ccpatch.py` takes that test out of our `llama` 2.80, and
+  `vfprintf` then comes out as the games have it. The developer SDK of
   June 2001 has a C library built with the Linux tools: its `vfprintf` and
   `vfiprintf` are newlib 1.7.0's as they come out of them, where SDK
   release 2's have VM Labs' changes. The code a game's
@@ -243,8 +247,9 @@ make games GAMES="path/to/game1.run path/to/game2.run"
   between the SDK's `mgcc` and the compiler that built those games' NISE
   and some of their C library: copies of the compilers without the
   instruction patterns that one lacked, with its 32-bit
-  `BIGGEST_ALIGNMENT` and its `__nedf2` comparisons (an SDK tree to pass as
-  `--sdk`), and changes to `mgcc`'s output (`--fixup`).
+  `BIGGEST_ALIGNMENT` and its `__nedf2` comparisons, and a `llama` that
+  shortens instructions as 2.74 did (an SDK tree to pass as `--sdk`), and
+  changes to `mgcc`'s output (`--fixup`).
 - `tools/setup-ref.sh`, `tools/ref.sha1`, `tools/official.sha1`,
   `tools/release1.sha1`, `tools/nuon-isx.py` (InstallShield 6): making and
   checking the reference trees; `tools/fetch-upstream.sh`: newlib and gcc

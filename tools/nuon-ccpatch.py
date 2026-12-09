@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Make a copy of an SDK tree whose compilers are made to work as the May 2001
-SDK's did, for building code as that older VM Labs compiler did.
+"""Make a copy of an SDK tree whose compilers and assembler are made to work as
+the May 2001 SDK's did, for building code as those older VM Labs tools did.
 
 The compilers we have (cc1 and cc1plus of March 2001 for Linux, of August
 2001 for Windows) differ from the May 2001 SDK's in three ways that this
@@ -30,13 +30,22 @@ undoes, each in the machine code, the rest of the compiler unchanged:
    other five in the Linux compilers, each still its own symbol as before
    (otherwise CSE would merge calls it didn't).
 
+And its llama was 2.74, which llama 2.75 changed: "Fixed a bug in the
+optimizer where it would sometimes select alternate forms of instructions
+which are shorter but which have side effects which are dangerous in that
+location." Where llama moves an add past a compare it makes it an addm
+(which leaves the flags alone); its pass that then puts back shorter
+equivalent forms only does so, since 2.75, when the two write the same
+registers and flags, so the addm stays where 2.74 made it an add again.
+-f llama274 takes that test out of the Linux llama (llama 2.80).
+
 By default all of this is done; with -p or -f, only what they name.
 
 OUT is made of links to SDK, with real copies of the compilers in
 vmlabs/bin/linux and vmlabs/bin/win32. Give it to nuon-libmatch.py and
 nuon-cmatch.py as --sdk.
 
-usage: nuon-ccpatch.py [-p NAME]... [-f align32|nedf2]... SDK OUT
+usage: nuon-ccpatch.py [-p NAME]... [-f align32|nedf2|llama274]... SDK OUT
 """
 import argparse
 import collections
@@ -48,7 +57,13 @@ import sys
 
 COMPILERS = {"linux": ["cc1", "cc1plus"], "win32": ["cc1.exe", "cc1plus.exe"]}
 DEFAULT = ["*iorshft_li"]
-FIXES = ["align32", "nedf2"]
+FIXES = ["align32", "nedf2", "llama274"]
+
+# llama 2.80 for Linux (sha1 below): in the pass that replaces an instruction
+# by a shorter equivalent, the jne taken when the two's written registers
+# and flags differ.
+LLAMA_SHA1 = "d1cd158f271cdcb379b93398e6593ee6fc71f5dd"
+LLAMA_SAME_EFFECTS = 0x805e850
 
 # The Linux cc1 (sha1 below) with BIGGEST_ALIGNMENT 32: each instruction
 # that has 128 (or 127, 16 and the like, the host compiler having folded
@@ -318,6 +333,19 @@ def nedf2(d):
     return ["__eqdf2, __gtdf2, __gedf2, __ltdf2, __ledf2: __nedf2"]
 
 
+def llama274(d):
+    """Makes llama 2.80 replace instructions by shorter equivalents whatever
+    their side effects, as llama 2.74 did."""
+    if hashlib.sha1(d).hexdigest() != LLAMA_SHA1:
+        raise SystemExit("llama274: not llama 2.80 for Linux")
+    a, o, _ = text_range(d)
+    t = LLAMA_SAME_EFFECTS - a + o
+    if d[t] != 0x75:
+        raise SystemExit("llama274: unexpected code at %x" % t)
+    d[t:t + 2] = b"\x90\x90"
+    return ["shorter forms whatever their side effects (llama 2.74)"]
+
+
 def link_tree(src, dst, keep):
     """dst mirrors src with symbolic links, except the directories on the
     way to the paths in keep, which are made for real."""
@@ -371,6 +399,17 @@ def main():
             with open(dst, "wb") as f:
                 f.write(d)
             shutil.copymode(src, dst)
+    if "llama274" in fixes:
+        src = os.path.join(bins["linux"], "llama")
+        dst = os.path.join(args.out, "vmlabs", "bin", "linux", "llama")
+        with open(src, "rb") as f:
+            d = bytearray(f.read())
+        for line in llama274(d):
+            print("linux/llama: %s" % line)
+        os.unlink(dst)
+        with open(dst, "wb") as f:
+            f.write(d)
+        shutil.copymode(src, dst)
 
 
 if __name__ == "__main__":
