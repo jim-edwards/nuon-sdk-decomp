@@ -106,3 +106,6 @@ note = "7 of 9 functions have the original's instructions; hsCubic::DivideAtMax 
 
 [members."shapet.o"]
 note = "ComputeIntersection and tsi_SHAPET_BOLD_METRICS have the original's instructions; tsi_SHAPET_BOLD_GLYPH has the original's steps (offset each edge, meet the neighbours, collapse turned edges, average runs of one x, rewinding the index) but allocates registers and stack slots differently and comes out 8 instructions shorter"
+
+[members."HSScan_EdgeList.o"]
+note = "9 of 10 functions have the original's instructions (FillEdgeList_NoClip, _RectClip, _RgnClip, FillEdgeList, UpdateCurveEdge, the static ComputeEdgeListBounds and the type-info functions); PrepareEdgeList's heap sort has the original's steps with its element addresses computed another way, and gcc names its static buffer gEdgePtrStorage___843 where the original has ___867 (gcc numbers it from a label counter that headers advance; polyEdge's header, HSScan_EdgeList.h here, isn't in the SDK)"

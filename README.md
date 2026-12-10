@@ -123,6 +123,10 @@ Close, a detail not found yet:
   - `hsRegistry`: `ReanimateIndex` (the same steps in other registers,
     which moves the functions after it) and `FindElem` (two instructions
     in a delay slot the other way round).
+  - `HSScan_EdgeList`: `PrepareEdgeList`'s heap sort (the same size, the
+    original's steps with addresses computed another way), and the name
+    gcc gives its static buffer (`gEdgePtrStorage___843`, original
+    `___867`, numbered from a counter that headers advance).
   - `hsSfnt`: the 16-bit format 2 cmap lookup (the same size; ours tests
     the character against 256 where the original tests its high byte,
     which keeps one more copy of the character).
@@ -133,7 +137,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (37 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (36 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
