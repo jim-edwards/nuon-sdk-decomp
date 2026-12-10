@@ -1,12 +1,19 @@
 # MML2D text library. VM Labs shipped the source of its own part with the
 # SDK. The rest is the T2K font engine (Type Solutions), with no source; the
-# first of it, written from the objects, is in src/libmltxt (tsimem.c, the
-# memory handler). T2K was built by a compiler we don't have: every call goes
-# through a register (mv_s #_f,rN / jsr (rN)), as in libm3dl 3.05's C of
-# 2000, so it can't match yet.
+# first of it, written from the objects, is in src/t2k (tsimem.c, the
+# memory handler). This copy of T2K was built by a compiler we don't have:
+# every call goes through a register (mv_s #_f,rN / jsr (rN)), as in
+# libm3dl 3.05's C of 2000, so it can't match yet. libAGL has the same code built -Os by SDK
+# release 2's compiler, which src/t2k matches; built so here, with recog
+# made to miss the direct calls, it comes closest (the prologue and the
+# registers that hold the callees' addresses still differ).
 archive = "lib/libmltxt.a"
 toolchain = "win32"
-source = ["sdk:lib/src/MML2D/src/mltxt", "../src/libmltxt"]
+source = ["sdk:lib/src/MML2D/src/mltxt", "../src/t2k"]
 include = ["sdk:lib/src/MML2D/src/Fonts", "sdk:lib/src/MML2D/nuon"]
 cflags = ["-g", "-O3", "-mreopt", "-Wall"]
 asflags = ["-fcoff", "-nologo", "-c", "-g"]
+
+[members."tsimem.o"]
+cflags = ["-Os"]
+ccpatch = ["-p", "*call_direct", "-p", "*call_value_direct"]

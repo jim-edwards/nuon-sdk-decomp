@@ -1,11 +1,11 @@
 # AGL graphics library: AlphaMask's (later HeadSpin's) 2D graphics, in C++,
-# whose headers the SDK has (include/impulse). Built -O2 with SDK release 2's
-# compiler, with exceptions (DWARF 2 frame information); src/libAGL has the
-# first of it, written from the objects (hsRefCnt.cpp: the destructor
-# matches; the object also has type information functions for const char,
-# which the headers we have don't explain).
+# whose headers the SDK has (include/impulse), and the T2K font engine (Type
+# Solutions), in C. Both were built -Os with SDK release 2's compiler, with
+# exceptions (DWARF 2 frame information). src/libAGL has the first of AGL,
+# written from the objects; src/t2k has T2K's (shared with libmltxt, whose
+# copy of T2K another compiler built).
 archive = "lib/libAGL.a"
 toolchain = "win32"
-source = "../src/libAGL"
+source = ["../src/libAGL", "../src/t2k"]
 include = ["sdk:include/impulse"]
-cflags = ["-O2"]
+cflags = ["-Os"]

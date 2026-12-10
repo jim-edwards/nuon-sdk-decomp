@@ -143,45 +143,47 @@ void *tsi_AllocMem(tsiMemObject *t, size_t size)
 
 void *tsi_ReAllocMem(tsiMemObject *t, void *mem, size_t size)
 {
-	unsigned char *p;
 	long i, max;
+	unsigned char *p;
 	void **base;
 
-	if (mem == NULL)
-		return NULL;
-	p = (unsigned char *) mem - 8;
-	CHECK_BLOCK(t, p);
-	base = t->base;
-	max = t->maxPointers;
-	if (t->numPointers <= 0 || t->numPointers > max)
-		tsi_Error(t, ERR_BAD_POINTER_COUNT);
-	for (i = 0; i < max; i++)
-		if (base[i] == p) {
-			base[i] = p = (unsigned char *) realloc(p, size + 10);
-			if (p == NULL)
-				tsi_Error(t, ERR_REALLOC_FAILED);
-			if (((long *) p)[0] != PRE_STAMP)
-				tsi_Error(t, ERR_BAD_POINTER);
-			((long *) p)[1] = size;
-			p[8 + size] = POST_STAMP1;
-			p[9 + size] = POST_STAMP2;
-			break;
-		}
-	if (i >= t->maxPointers)
-		tsi_Error(t, ERR_POINTER_NOT_FOUND);
-	return p + 8;
+	if (mem != NULL) {
+		p = mem;
+		p -= 8;
+		CHECK_BLOCK(t, p);
+		base = t->base;
+		max = t->maxPointers;
+		if (t->numPointers <= 0 || t->numPointers > max)
+			tsi_Error(t, ERR_BAD_POINTER_COUNT);
+		for (i = 0; i < max; i++)
+			if (base[i] == p) {
+				p = base[i] = realloc(p, size + 10);
+				if (p == NULL)
+					tsi_Error(t, ERR_REALLOC_FAILED);
+				if (((long *) p)[0] != PRE_STAMP)
+					tsi_Error(t, ERR_BAD_POINTER);
+				((long *) p)[1] = size;
+				p[8 + size] = POST_STAMP1;
+				p[9 + size] = POST_STAMP2;
+				break;
+			}
+		if (i >= t->maxPointers)
+			tsi_Error(t, ERR_POINTER_NOT_FOUND);
+		return p + 8;
+	}
+	return mem;
 }
 
 void tsi_DeAllocMem(tsiMemObject *t, void *mem)
 {
-	unsigned char *p;
+	unsigned char *p = mem;
 	long i, max;
 	void **base;
 
 	if (t == NULL)
 		tsi_Error(t, ERR_NULL_HANDLER);
-	if (mem != NULL) {
-		p = (unsigned char *) mem - 8;
+	if (p != NULL) {
+		p -= 8;
 		CHECK_BLOCK(t, p);
 		base = t->base;
 		max = t->maxPointers;
