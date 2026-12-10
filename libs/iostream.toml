@@ -5,4 +5,7 @@ source = "upstream:gcc-2.95.3/libio"
 cflags = ["-O2", "-g"]
 
 [members."builtinbuf.o"]
-note = "every function matches; gcc names the file's frame-info symbol after the source path and a suffix made from the time and process ID of the build (__GLOBAL_$F$.._.._.._egcs_libio_builtinbuf.ccSR30qa), which can't be reproduced"
+# gcc names the frame information after the path it was given and
+# six characters from its process ID (nuon-ccpatch --pid)
+compile_as = "../../../egcs/libio/builtinbuf.cc"
+ccpatch = ["--pid", "249028562"]

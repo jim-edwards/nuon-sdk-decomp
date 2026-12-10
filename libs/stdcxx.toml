@@ -41,9 +41,11 @@ source = "upstream:gcc-2.95.3/libstdc++/cinst.cc"
 cflags = ["-O2", "-g", "-fno-implicit-templates", "-DLD", "-DEXTRACT", "-DINSERT"]
 
 [members."strerror.o"]
-note = "the error message table is 200 bytes longer than the original: the SDK release 2 headers define more errno values than the build saw"
+# built against newlib's sys/errno.h, before VM Labs added the socket
+# errors (EWOULDBLOCK, ENOTSOCK, EINPROGRESS, EMSGSIZE) to the SDK's
 source = "upstream:gcc-2.95.3/libiberty/strerror.c"
-cflags = ["-O2", "-g", "-DHAVE_CONFIG_H"]
+cflags = ["-O2", "-g", "-DHAVE_CONFIG_H",
+          "-include", "upstream:newlib-1.7.0/newlib/libc/include/sys/errno.h"]
 include = ["../src/libiberty", "upstream:gcc-2.95.3/include"]
 
 [members."vfork.o"]
@@ -55,7 +57,13 @@ source = "upstream:gcc-2.95.3/libiberty/waitpid.c"
 cflags = ["-O2", "-g"]
 
 [members."builtinbuf.o"]
-note = "every function matches; the frame-info symbol's name has a time-based suffix (see libiostream)"
+# gcc names the frame information after the path it was given and
+# six characters from its process ID (nuon-ccpatch --pid)
+compile_as = "../../../egcs/libio/builtinbuf.cc"
+ccpatch = ["--pid", "902921334"]
 
 [members."cstringi.o"]
-note = "no code; the frame-info symbol's name has a time-based suffix (see libiostream)"
+# gcc names the frame information after the path it was given and
+# six characters from its process ID (nuon-ccpatch --pid)
+compile_as = "../../../egcs/libstdc++/cstringi.cc"
+ccpatch = ["--pid", "3947986300"]

@@ -41,6 +41,10 @@ Each library is described by a TOML file:
                                         # options (a compiler we don't
                                         # have, emulated; with only
                                         # --pid, of the toolchain set)
+    compile_as = "../../../egcs/libio/builtinbuf.cc"   # the name to give
+                                        # the compiler (gcc names some
+                                        # symbols after it), relative to
+                                        # where it runs
     note = "why it differs"
 
 A flag can name a file with the same prefixes as source ("-include",
@@ -166,11 +170,26 @@ def search_flags(base):
 FIX = None
 
 
-def build(sdk, src, out, cflags, asflags, incs, toolchain):
+def build(sdk, src, out, cflags, asflags, incs, toolchain, compile_as=None,
+          tmp=None):
     # Build from the source's directory with its bare name, as the SDK
     # makefiles did: the name ends up in the object (__FILE__ in assert()).
     ext = os.path.splitext(src)[1]
     cwd, name = os.path.split(src)
+    if compile_as:
+        # Or as compile_as from a directory where that path leads to the
+        # source's directory (a tree of links in tmp).
+        up = compile_as.count("../")
+        rel = os.path.dirname(compile_as[3 * up:])
+        root = os.path.join(tmp, "as")
+        if os.path.lexists(root):
+            shutil.rmtree(root)
+        cwd = os.path.join(root, *["d"] * up)
+        os.makedirs(cwd)
+        link = os.path.join(root, rel)
+        os.makedirs(os.path.dirname(link), exist_ok=True)
+        os.symlink(os.path.dirname(os.path.abspath(src)), link)
+        name = compile_as
     if ext.lower() == ".s":
         return sdk.assemble(name, out, asflags, cwd, toolchain)
     # gcc compiles .C (upper case) as C++.
@@ -296,7 +315,8 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
         out = os.path.join(tmp, "rebuilt.o")
         if os.path.exists(out):
             os.unlink(out)
-        rc, log = build(msdk, src, out, cflags, asflags, idirs, tc)
+        rc, log = build(msdk, src, out, cflags, asflags, idirs, tc,
+                        over.get("compile_as"), tmp)
         if rc or not os.path.exists(out):
             res["status"] = "error"
             res["notes"].append(log.strip().splitlines()[-1:] and
