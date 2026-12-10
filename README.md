@@ -103,7 +103,8 @@ Close, a detail not found yet:
     sign-extended, as if through a private helper).
   - `hsGHitTestDevice`: the private transfer mode's `ResolveAlpha` (one
     loop tested at the top, where ours tests it at the bottom).
-  - `hsGMaskFilter`: `FilterPath` (the original's steps, other registers).
+  - `hsGMaskFilter`: `FilterPath` (the original's steps, other registers;
+    its size moves the functions after it).
   - `hsMemory`: `hsChunkAllocator::Allocate` and four of the appender
     iterator's functions (other registers or load order).
   - `hsPathMath`: `QuadSegment` has the original's instructions in other
