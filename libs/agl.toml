@@ -76,3 +76,6 @@ note = "28 of 30 functions match; SetDefaultColorTable and Set332ColorTable fill
 
 [members."hsGXferMode.o"]
 note = "22 of 26 functions match; hsGOpaqueMode::ResolveColors8 has the original's steps in other registers, and hsGAlphaMode's ResolveColors555, ResolveColors8 and ResolveAlpha differ more (the original reads the alpha bytes sign-extended, as if through a private helper with signed types)"
+
+[members."hsMemory.o"]
+note = "40 of 45 functions match; hsChunkAllocator::Allocate and the iterator's ResetToTail, Next, NextCount and Prev have the original's steps in other registers or order (the original reads a block's stop before the element size)"
