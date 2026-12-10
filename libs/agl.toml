@@ -61,3 +61,6 @@ note = "ShadeSpan doesn't match yet (the original keeps each color in registers 
 
 [members."hsPathMath.o"]
 note = "not byte for byte yet: QuadSegment has the original's instructions but other registers; CubicSegment differs more"
+
+[members."HSScan_Rect.o"]
+note = "FrameRect doesn't match yet (the same steps, other registers and order); both FillRects do"
