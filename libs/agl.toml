@@ -121,3 +121,6 @@ note = "17 of 20 functions have the original's instructions; the constructor kee
 
 [members."glyph.o"]
 note = "5 of 8 functions have the original's instructions; ReadDeltaXYValue keeps x and y in each other's registers, New_EmptyGlyph computes the y array's address once where the original computes it twice, and New_GlyphClassT2K spills a field's address where the original spills the point count (14 instructions shorter)"
+
+[members."hsGBitmapScroll.o"]
+note = "10 of 12 functions have the original's instructions; the rectangle copies TL_2_BR and BR_2_TL keep the row pointers and the row size in each other's registers (BR_2_TL one instruction shorter)"

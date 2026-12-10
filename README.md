@@ -101,6 +101,9 @@ Close, a detail not found yet:
     doesn't keep the negative test's result in a register, so the
     shared returns differ; its size moves `Subdivide`) and
     `DivideXMax` (the original's steps in other registers).
+  - `hsGBitmapScroll`: the two rectangle copies, `TL_2_BR` and
+    `BR_2_TL` (the original's steps, with the row pointers and the row
+    size in each other's registers; `BR_2_TL` one instruction shorter).
   - `hsGColorTable`: `SetDefaultColorTable` and `Set332ColorTable` (the
     original's steps in other registers).
   - `hsFixMath`: `hsFixDiv` orders two shifts the other way.
@@ -155,7 +158,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (32 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (31 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
