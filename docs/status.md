@@ -5,7 +5,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 23 | 4 | 0 | 2 | 76 | 0 | 189/1989 |
+| libAGL.a | 105 | 32 | 9 | 0 | 6 | 58 | 0 | 534/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
@@ -38,11 +38,20 @@ Members marked match or nosrc aren't listed below.
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
+| HSScan_Rect.o | diff | 3/6 | text: relocations differ; text: size 2040, original 1992; data: relocations differ; data: size 268, original 260; symbols differ; FrameRect doesn't match yet (the same steps, other registers and order); both FillRects do |
 | hsClipLine.o | diff | 0/1 | text: contents differ; four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't |
 | hsFixMath.o | diff | 13/14 | text: contents differ; hsFixDiv computes lo >> 31 before hi << 1 (and the result's shift after) where the original does the other way round; the other 13 functions match |
+| hsGBlitter.o | pad | 37/37 | rodata: padding differs |
+| hsGEmbossShader.o | diff | 1/4 | text: relocations differ; text: size 1072, original 1104; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; symbols differ; ShadeSpan doesn't match yet (the original keeps each color in registers and reads the mask as signed bytes); the constructor and destructor do |
 | hsGFont.o | pad | 16/16 | rodata: padding differs |
+| hsGFontT2K.o | diff | 38/38 | symbols differ; all code and data match; the function-local static is named _gNameTable___291 where the original has ___300 (gcc numbers it from a counter that the unshipped hsGFont_Internal.h and other headers advance) |
 | hsGMask.o | pad | 2/2 | text: padding differs |
+| hsGPostScriptDevice.o | pad | 29/29 | rodata: padding differs |
+| hsGShader.o | pad | 19/19 | rodata: padding differs |
+| hsGStdSizeable.o | pad | 13/13 | rodata: padding differs |
 | hsOutputStream.o | pad | 23/23 | rodata: padding differs |
+| hsPathMath.o | diff | 1/5 | text: relocations differ; text: size 1952, original 1920; data: relocations differ; data: contents differ; symbols differ; not byte for byte yet: QuadSegment has the original's instructions but other registers; CubicSegment differs more |
+| hsPrintf.o | pad | 33/33 | rodata: padding differs |
 | hsReadOnlyStream.o | pad | 16/16 | rodata: padding differs |
 
 ## libc_p.a
