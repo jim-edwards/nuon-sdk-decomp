@@ -17,26 +17,20 @@ library and whether it rebuilds exactly. In short (December 2026):
 | Library | Rebuilt exactly | From |
 |---|---|---|
 | libjpeg, libmgl, libmml2d, libmml3d, libmutil | every member | the source VM Labs shipped with the SDK |
-| libmltxt | the 4 members that have source | the source VM Labs shipped |
+| libmltxt | 7 of 19 members: the 4 VM Labs shipped source for, the fonts (their data from the SDK) and T2K's empty `orion` and `scoder` | the source VM Labs shipped; `src/t2k` for T2K (built by a compiler we don't have: see below) |
 | libm, libm_p | every member | newlib 1.7.0, unchanged |
-| libc, libc_p | 240 of 244 members: all but `vfprintf`, `vfiprintf` and the profiling (`gmon`, `profil2`) | newlib 1.7.0 with VM Labs' flags, and VM Labs' own C and assembly in `src/libc` (bget, rand, the system calls, the sockets, memcpy, setjmp...) |
+| libc, libc_p | every member but `profil2` (below) | newlib 1.7.0 with VM Labs' flags; VM Labs' own C and assembly in `src/libc` (bget, rand, the system calls, the sockets, memcpy, setjmp...), their `printf` with `long long` (`src/libc/vfprintf.c`), and the profiler, BSD's `gmon.c` as gcc has it with their changes (`src/libc/gmon`) |
 | libgcc | all 77 members | gcc 2.95.3, with target headers rebuilt in `src/libgcc/config`; VM Labs' floating-point and division assembly in `src/libgcc/asm`. The May 2001 SDK's C++ runtime (setjmp exceptions, `src/libgcc/config-may2001`, and gcc 2.95.2's `exception.cc`) too, but for `tinfo` and `tinfo2` |
-| libio, libiostream, libstdc++ | every member but four, whose functions all match | gcc 2.95.3 |
-| libm3dl | 34 of 42 members: all 33 assembly members (7 of them `flag`, below) and the version | `src/libm3dl`, written from SDK release 2's objects; the C members (mbm, setup, scrmode, rendobj, aabb) were compiled in 2000 by a compiler we don't have (it calls through registers); they start from the older version 3.02 that VM Labs' Linux SDK shipped, and `setup.c` from 3.05's code |
-| libnise | NISEcommbus; NISElib's code but one function (46 of 47 have the same instructions; the one that differs shifts the cache padding after it) | `src/libnise`, decompiled here (and the games' version 1.54, 44 of 46 functions byte for byte, in `src/libnise-may2001`) |
+| libio, libiostream, libstdc++ | every member | gcc 2.95.3 (`strerror` against newlib's `errno.h`; two members named after the path and process ID their compiler had: `compile_as`, `nuon-ccpatch --pid`) |
+| libm3dl | 34 of 42 members: all 33 assembly members (7 of them `flag`, below) and the version | `src/libm3dl`, written from SDK release 2's objects; its C (below) |
+| libnise | every member but `NISElib` (one function, below): `NISEcommbus` and the sound engine's two programs for an MPE (`NISEcore0`, `NISEcoreX`: `flag`) | `src/libnise`, decompiled here (and the games' version 1.54, 44 of 46 functions byte for byte, in `src/libnise-may2001`) |
 | librombios | every member | `src/librombios`: the BIOS entry points (`hooks.s`) and the C that works around older BIOS versions; the May 2001 SDK's `hooks.s` and `setvec.c` in `src/librombios-may2001` |
 | crt0, gcrt0, crt0p, gcrt0p, crtend | every object | `src/crt/crt0.s`: the start-up code and the patches it applies to the player's BIOS, one source for all four start-up objects (`-DPROFILE`, `-DNO_PATCHES`), assembly written from the objects (its C part, `c_patches.c`, as compiled code); the May 2001 SDK's `crt0.o` in `src/crt-may2001` |
-| libsynth | its C (`synthapi.c`, `audioapi1.c`, built `-O`) and assembly (comm handler, PCM calls): 55 of 76 functions | `src/libsynth`, written from the objects; the synth's MPE program (`synth.cof`) and the object with the General MIDI wavetable not yet |
-| libpe | its assembly (API table, `GetBitField`, DMA buffers) and the first of its C++ (`DVDEntity`, built `-Os -fno-exceptions`; most of `ozBitStream`) | `src/libpe`, with `dvd.h` for the DVD classes the SDK has no header for; `TM` and the stream printers call through registers, like libmltxt's T2K below |
-| libsprite | its comm handler and most of its priority queues and Targa reader (`tga2.c`: `-Os`, by a compiler with the May 2001 SDK's 32-bit alignment) | `src/libsprite`; the sprite code and its MPE program not yet |
-| libterm, libmovie | not yet: first versions of `termemu.c` (`-Os`) and `playClip.c` (`-O2 -mreopt`) build, but register allocation still differs | `src/libterm`, `src/libmovie` |
-| libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | 22 of 105 members: `hsRefCnt`, `hsGMask`, `hsThread`, `hsString`, `hsUnicode`, `hsInputStream`, `hsOutputStream`, `hsGBilerp`'s table, the members NUON's configuration leaves empty, and T2K's `tsimem` and `util`. All of libAGL was built `-Os` (and without `HS_DEBUGGING`) by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`) and `src/t2k`; about 1,900 functions of libAGL left, and libAGLEffects and libNuonAGL. libmltxt has another build of T2K, by a compiler we don't have (every call through a register): built `-Os` with `-p '*call_direct'`, its `tsimem` comes within 4 bytes |
-
-What is left without source is VM Labs' own code: the C library's
-profiling (`gmon`, their version of BSD's, and `profil2`, from an older
-compiler) and its changed `vfprintf`, the rest of NISE (one
-function and the MPE code), `crt0`'s patches in C (`c_patches.c`, now
-assembly), and the libraries in the last row.
+| libsynth | every member but the synthesizer's program (below): its C (`synthapi.c`, `audioapi1.c`, built `-O`), its assembly and the General MIDI player (`pcmrun2`, whose wavetable comes from the SDK) | `src/libsynth`, written from the objects |
+| libpe | its assembly (API table, `GetBitField`, DMA buffers) and the first of its C++ (`DVDEntity`, built `-Os -fno-exceptions`) | `src/libpe`, with `dvd.h` for the DVD classes the SDK has no header for; 11 members not written yet |
+| libsprite | its comm handler and the sprite engine's program for an MPE (`spriteX`) | `src/libsprite`; `queue.c` and `tga2.c` close (below); the sprite code itself (`libsprite.c`) not written yet |
+| libterm, libmovie | libterm's font (its data from the SDK); `termemu.c` and `playClip.c` are written but don't match (below) | `src/libterm`, `src/libmovie` |
+| libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | 27 of 105 members: `hsRefCnt`, `hsGMask`, `hsThread`, `hsString`, `hsUnicode`, the streams (`hsInputStream`, `hsOutputStream`, `hsRAMStream`, `hsReadOnlyStream`, `hsFileStream`), `hsGFont`, `hsGBilerp`'s table, the members NUON's configuration leaves empty, the fonts (their data from the SDK), and T2K's `tsimem`, `util`, `orion` and `scoder`. All of libAGL was built `-Os` (and without `HS_DEBUGGING`) by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`; `hsGFont_Internal.h`, which it doesn't, is written here) and `src/t2k`; 76 members (about 1,800 functions) not written yet, and libAGLEffects (17) and libNuonAGL (6) not started |
 
 "Exactly" allows one difference: the VM Labs tools pad sections with whatever
 was in memory, so a few padding bytes hold junk that changes from build to
@@ -59,6 +53,51 @@ them rebuilt from source here; its compiler is still missing) and
 (rebuilds byte for byte; its library code is named, and its sound library,
 NISE 1.54, decompiled: 44 of its 46 functions match; its game code is also
 from a compiler not found yet).
+
+## What doesn't rebuild byte for byte
+
+These have source that builds and does what the original does, but the
+code it compiles to differs. In each case the cause is a tool we don't
+have, or a detail of the source not yet found; `docs/status.md` has each
+one's notes.
+
+Built by compilers we don't have:
+
+- libm3dl's C (`mbm`, `setup`, `rendobj`, `aabb`, `scrmode`; `ani`, `curve`
+  and `testcube` not written yet), libmltxt's copy of T2K (`tsimem`, `util`,
+  and the rest of T2K when written) and libpe's `TM` and stream printers:
+  a compiler of 2000 that calls through registers. `nuon-ccpatch -p
+  '*call_direct'` makes ours do that too, but its register allocation and
+  prologue still differ (T2K's `tsimem` comes within 4 bytes).
+- libc's `profil2`: an older compiler (it saves `rz` through `r10` even in
+  leaf functions, allocates registers from `r0` up and leaves delay slots
+  empty).
+- libterm's `termemu` and libmovie's `playClip`: every function is
+  written; no compiler or flags of ours give the same allocation and
+  scheduling (`termemu` keeps `Font`'s address in a register where ours fold
+  it into each add).
+- libsynth's synthesizer (`synth.cof`): a program linked by a linker we
+  can't reproduce, whose MIDI code refers to symbols the linker defined.
+
+Close, a detail not found yet:
+
+- libnise's `NISElib`: `NISECommRecvISRCore`, where the original shares one
+  final store between two paths (46 of 47 functions have the same
+  instructions).
+- libsprite's `queue` (`QInitMem`) and `tga2` (`ReadTGA` allocates two
+  variables the other way round).
+- libpe's `HLI` and `ozBitStream` (`PutBitField`); their DVD classes are
+  reconstructed.
+- libAGL's `hsClipLine` (four compares the other way round) and
+  `hsFixMath` (`hsFixDiv` orders two shifts the other way).
+
+Not written yet: libAGL (76 members), libAGLEffects, libNuonAGL, the rest
+of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
+`testcube`.
+
+The games link a few library objects that differ from SDK release 2's and
+were built by the May 2001 SDK's tools (`dtoa`, `mprec`, the C++ runtime's
+`tinfo`); their repositories list them.
 
 ## What was learned
 
@@ -241,7 +280,12 @@ make games GAMES="path/to/game1.run path/to/game2.run"
   stand-ins for files that gcc's and libiberty's configure scripts
   generated for VM Labs' port (`src/libgcc/config`,
   `src/libiberty/config.h`), and decompiled libraries: `src/libnise`, NISE
-  1.552 as SDK release 2 has it.
+  1.552 as SDK release 2 has it, with the sound engine's programs for an
+  MPE; `src/libsynth`, `src/libsprite`, `src/libpe`, `src/libterm`,
+  `src/libmovie`; `src/libAGL` and `src/t2k`, the T2K font engine that
+  libAGL and libmltxt both have. Data assets (fonts, the wavetable) stay
+  the SDK's: their sources `.binclude` files the build extracts from the
+  SDK's objects (`binclude` in the library configurations).
 - `src/<library>-may2001/`: the files that differ in the SDK release of May
   2001 those games were built with, among them NISE 1.54
   (`src/libnise-may2001/NISElib.c`, which each game's `make match` checks
@@ -266,6 +310,10 @@ make games GAMES="path/to/game1.run path/to/game2.run"
     and compares them with the originals (`make status`); with
     `--force-toolchain`, `--fixup` and `--archive-dir` it also builds the
     libraries the way a game's were built, as archives to search games for.
+    A member's settings can give its compiler another path to name it by
+    (`compile_as`), strip an assembled program to its exports (`strip`,
+    with `vmstrip`), and extract the data a source `.binclude`s from the
+    SDK's object (`binclude`).
   - `tools/nuon-libcover.py`: reports which library functions named in a
     program rebuild exactly from source.
   - `tools/nuon-sigscan.py`: finds library functions in programs and writes
