@@ -39,7 +39,8 @@ Each library is described by a TOML file:
                                         # copy of the SDK that
                                         # nuon-ccpatch.py made with these
                                         # options (a compiler we don't
-                                        # have, emulated)
+                                        # have, emulated; with only
+                                        # --pid, of the toolchain set)
     note = "why it differs"
 
 A flag can name a file with the same prefixes as source ("-include",
@@ -278,7 +279,10 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
         cc = over.get("ccpatch", group.get("ccpatch", cfg.get("ccpatch")))
         msdk = sdk
         if cc:
-            msdk, tc = overlay(sdk, cc, tmp), "linux"
+            # (all but --pid change only the Linux tools)
+            msdk = overlay(sdk, cc, tmp)
+            if set(cc) - {"--pid"} - {c for c in cc if c.isdigit()}:
+                tc = "linux"
         cflags = cflags + variant_flags
         # A flag may name a file in a tree ("-include", "sdk:include/x.h").
         cflags = [resolve(f, sdk, base) if f.startswith(

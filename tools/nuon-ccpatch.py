@@ -35,6 +35,15 @@ undoes, each in the machine code, the rest of the compiler unchanged:
    other five in the Linux compilers, each still its own symbol as before
    (otherwise CSE would merge calls it didn't).
 
+The Windows compilers also have --pid N, which isn't a difference between
+compilers but the one thing in their output that depends on where they ran:
+gcc names a C++ file's frame information, when the file defines nothing
+public to name it after, after the source file and six characters made
+from the time and the compiler's process ID; the Windows build, without
+gettimeofday, from the process ID alone (__GLOBAL_$F$hsMatrix33.cpp4iaaaa:
+ID 552). With --pid N they make those characters as if they ran as
+process N.
+
 And its llama was 2.74, which llama 2.75 changed: "Fixed a bug in the
 optimizer where it would sometimes select alternate forms of instructions
 which are shorter but which have side effects which are dangerous in that
@@ -44,13 +53,15 @@ equivalent forms only does so, since 2.75, when the two write the same
 registers and flags, so the addm stays where 2.74 made it an add again.
 -f llama274 takes that test out of the Linux llama (llama 2.80).
 
-By default all of this is done; with -p or -f, only what they name.
+By default all of this but --pid is done; with -p, -f or --pid, only what
+they name.
 
 OUT is made of links to SDK, with real copies of the compilers in
 vmlabs/bin/linux and vmlabs/bin/win32. Give it to nuon-libmatch.py and
 nuon-cmatch.py as --sdk.
 
-usage: nuon-ccpatch.py [-p NAME]... [-f align32|nedf2|llama274]... SDK OUT
+usage: nuon-ccpatch.py [-p NAME]... [-f align32|nedf2|llama274]... [--pid N]
+                       SDK OUT
 """
 import argparse
 import collections
@@ -356,6 +367,17 @@ def llama274(d):
     return ["shorter forms whatever their side effects (llama 2.74)"]
 
 
+def pid(d, n):
+    """Makes the Windows compiler's append_random_chars take n for the
+    process ID: "value += getpid ()" is a call just after a strlen."""
+    o = d.find(b"\x8d\x74\x0e\xff\xe8")
+    if o < 0 or d.find(b"\x8d\x74\x0e\xff\xe8", o + 1) >= 0 \
+            or d[o + 9:o + 13] != b"\x89\xc1\x03\x0d":
+        raise SystemExit("pid: no single getpid call in append_random_chars")
+    d[o + 4:o + 9] = b"\xb8" + struct.pack("<I", n)
+    return ["getpid () is %d" % n]
+
+
 def link_tree(src, dst, keep):
     """dst mirrors src with symbolic links, except the directories on the
     way to the paths in keep, which are made for real."""
@@ -373,10 +395,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("-p", dest="drop", action="append")
     ap.add_argument("-f", dest="fixes", action="append", choices=FIXES)
+    ap.add_argument("--pid", type=int)
     ap.add_argument("sdk")
     ap.add_argument("out")
     args = ap.parse_args()
-    if args.drop or args.fixes:
+    if args.drop or args.fixes or args.pid is not None:
         drop, fixes = args.drop or [], args.fixes or []
     else:
         drop, fixes = DEFAULT, FIXES
@@ -403,6 +426,8 @@ def main():
                 if "nedf2" in fixes:
                     done += nedf2(d)
             done += patch(d, drop)
+            if tc == "win32" and args.pid is not None:
+                done += pid(d, args.pid)
             for line in done:
                 print("%s/%s: %s" % (tc, name, line))
             os.unlink(dst)

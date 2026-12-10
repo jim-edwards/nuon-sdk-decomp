@@ -8,4 +8,39 @@ archive = "lib/libAGL.a"
 toolchain = "win32"
 source = ["../src/libAGL", "../src/t2k"]
 include = ["sdk:include/impulse"]
-cflags = ["-Os"]
+# AGL's hsConfig.h defines HS_DEBUGGING (its asserts and debugging
+# messages) unless __profile__ is set, and libAGL was built without it.
+cflags = ["-Os", "-D__profile__=1"]
+
+# The files that define nothing public: gcc names their frame information
+# after the file and the ID of the compiler's process (nuon-ccpatch --pid).
+
+[members."hsDebugging.o"]
+ccpatch = ["--pid", "552"]
+
+[members."hsGFMFonts.o"]
+ccpatch = ["--pid", "552"]
+
+[members."hsGMaskBlitters24.o"]
+ccpatch = ["--pid", "552"]
+
+[members."hsGSpriteBlitters24.o"]
+ccpatch = ["--pid", "552"]
+
+[members."hsMatrix33.o"]
+ccpatch = ["--pid", "552"]
+
+[members."hsOffscreen.o"]
+ccpatch = ["--pid", "552"]
+
+[members."HSScan_Pen.o"]
+ccpatch = ["--pid", "552"]
+
+[members."hsGMaskBlitters32.o"]
+ccpatch = ["--pid", "1140"]
+
+[members."hsRandom.o"]
+ccpatch = ["--pid", "1484"]
+
+[members."hsRectangle.o"]
+ccpatch = ["--pid", "1484"]
