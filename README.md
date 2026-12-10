@@ -112,10 +112,13 @@ Close, a detail not found yet:
   - `hsRegistry`: `ReanimateIndex` (the same steps in other registers,
     which moves the functions after it) and `FindElem` (two instructions
     in a delay slot the other way round).
+  - `hsSfnt`: the 16-bit format 2 cmap lookup (the same size; ours tests
+    the character against 256 where the original tests its high byte,
+    which keeps one more copy of the character).
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (51 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (50 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 

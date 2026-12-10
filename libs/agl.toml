@@ -85,3 +85,6 @@ note = "38 of 39 functions match; HitTestXferMode::ResolveAlpha (inline in its p
 
 [members."hsGMaskFilter.o"]
 note = "FilterPath has the original's steps but keeps more values in registers (it saves v6) and tests the clip into a flag; it comes out 14 bytes shorter, which moves the functions after it; the other 16 functions have the original's instructions"
+
+[members."hsSfnt.o"]
+note = "15 of 16 functions match; ApplyCmap_Src16_Format2 (same size) keeps the character and its high byte in other registers: the original tests the high byte for zero, and ours, written that way, drops a copy of the character, so ours tests the character against 256"
