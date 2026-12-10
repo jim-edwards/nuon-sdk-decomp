@@ -149,6 +149,9 @@ Close, a detail not found yet:
     original's steps with addresses computed another way), and the name
     gcc gives its static buffer (`gEdgePtrStorage___843`, original
     `___867`, numbered from a counter that headers advance).
+  - `HSScan_Hairline`: `HSScan::HairLine` and `HairRect` (the original's
+    steps, with its variables in other callee-saved registers; `HairRect`
+    one instruction longer).
   - `HSScan_Path`: `MakeEdgeFromQuad` and `MakeEdgeFromCubic` (the
     original's steps in other registers; the cubic is four instructions
     shorter), `MakeEdgeListFromPath` (other registers, and one shared call
@@ -164,7 +167,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (28 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (27 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 

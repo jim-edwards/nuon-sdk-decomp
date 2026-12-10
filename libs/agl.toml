@@ -127,3 +127,6 @@ note = "10 of 12 functions have the original's instructions; the rectangle copie
 
 [members."hsPathMeasure.o"]
 note = "19 of 23 functions have the original's instructions; CountSegments, AssureCache, FillPairs and hsPathSegment::GetPosTan differ in register allocation (and so in a delay slot and in how GetPosTan's tangent tails are shared)"
+
+[members."HSScan_Hairline.o"]
+note = "9 of 11 functions have the original's instructions; HSScan::HairLine and HairRect have the original's steps with their variables in other callee-saved registers (HairRect one instruction longer)"
