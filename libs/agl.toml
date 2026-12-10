@@ -124,3 +124,6 @@ note = "5 of 8 functions have the original's instructions; ReadDeltaXYValue keep
 
 [members."hsGBitmapScroll.o"]
 note = "10 of 12 functions have the original's instructions; the rectangle copies TL_2_BR and BR_2_TL keep the row pointers and the row size in each other's registers (BR_2_TL one instruction shorter)"
+
+[members."hsPathMeasure.o"]
+note = "19 of 23 functions have the original's instructions; CountSegments, AssureCache, FillPairs and hsPathSegment::GetPosTan differ in register allocation (and so in a delay slot and in how GetPosTan's tangent tails are shared)"

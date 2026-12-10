@@ -131,6 +131,12 @@ Close, a detail not found yet:
     its size moves the functions after it).
   - `hsMemory`: `hsChunkAllocator::Allocate` and four of the appender
     iterator's functions (other registers or load order).
+  - `hsPathMeasure`: `CountSegments` (the original's steps, one flag
+    cleared in a branch's delay slot), `AssureCache` (other registers
+    around the segment array's allocation), `FillPairs` (the original
+    keeps the table's address in a register) and the segment's
+    `GetPosTan` (one register, which changes how its two tangent tails
+    are shared).
   - `hsPathMath`: `QuadSegment` has the original's instructions in other
     registers; `CubicSegment` differs more.
   - `hsPathUtils`: `AddArc` (two spilled values in each other's stack
@@ -158,7 +164,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (29 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (28 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
