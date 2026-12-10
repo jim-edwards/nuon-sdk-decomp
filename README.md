@@ -120,6 +120,9 @@ Close, a detail not found yet:
     iterator's functions (other registers or load order).
   - `hsPathMath`: `QuadSegment` has the original's instructions in other
     registers; `CubicSegment` differs more.
+  - `hsPathUtils`: `AddArc` (two spilled values in each other's stack
+    slots) and `AddQuadratic` (two point copies load y before x); both
+    the original's size.
   - `hsRegistry`: `ReanimateIndex` (the same steps in other registers,
     which moves the functions after it) and `FindElem` (two instructions
     in a delay slot the other way round).
@@ -142,7 +145,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (35 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (34 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 

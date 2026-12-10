@@ -112,3 +112,6 @@ note = "9 of 10 functions have the original's instructions (FillEdgeList_NoClip,
 
 [members."HSScan_Path.o"]
 note = "MakePolyEdge, CheckClip, RoundAndFilter, the HSScanHandler functions, Swap and the type-info functions have the original's instructions; MakeEdgeFromQuad and MakeEdgeFromCubic have the original's steps in other registers (the cubic four instructions shorter), MakeEdgeListFromPath other registers and one shared call tail kept apart, and FillPath one callee-saved register fewer, so the functions after them move"
+
+[members."hsPathUtils.o"]
+note = "13 of 15 functions have the original's instructions; AddArc puts two spilled values in each other's stack slots, and AddQuadratic copies two points loading x before y where the original loads y first (both the original's size)"
