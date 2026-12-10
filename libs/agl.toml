@@ -103,3 +103,6 @@ note = "Div(const hsWide*) has the original's instructions; the other seven func
 
 [members."hsCubic.o"]
 note = "7 of 9 functions have the original's instructions; hsCubic::DivideAtMax has the original's steps but returns 0 through other shared blocks and comes out two instructions longer (which moves Subdivide), and DivideXMax has the original's steps in other registers"
+
+[members."shapet.o"]
+note = "ComputeIntersection and tsi_SHAPET_BOLD_METRICS have the original's instructions; tsi_SHAPET_BOLD_GLYPH has the original's steps (offset each edge, meet the neighbours, collapse turned edges, average runs of one x, rewinding the index) but allocates registers and stack slots differently and comes out 8 instructions shorter"

@@ -126,12 +126,14 @@ Close, a detail not found yet:
   - `hsSfnt`: the 16-bit format 2 cmap lookup (the same size; ours tests
     the character against 256 where the original tests its high byte,
     which keeps one more copy of the character).
+  - `shapet` (T2K): `tsi_SHAPET_BOLD_GLYPH` (the original's three passes
+    with other registers and spills, eight instructions shorter).
   - `hsWide`: all but `Div(const hsWide*)` (the original's steps in other
     registers or order).
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (38 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (37 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
