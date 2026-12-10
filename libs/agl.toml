@@ -70,3 +70,6 @@ note = "all code and data match; the function-local static is named _gNameTable_
 
 [members."hsRegistry.o"]
 note = "ReanimateIndex has the original's steps in other registers (14 bytes longer), which moves the functions after it; FindElem fills a delay slot the other way round; the rest match"
+
+[members."hsGColorTable.o"]
+note = "27 of 30 functions match; SetDefaultColorTable and Set332ColorTable fill the table with the original's steps in other registers, and hsGDither::ColorToIndex pins in the other order; gExpand3To8's generated name is ___320 where the original has ___323 (the other two statics match)"

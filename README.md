@@ -90,6 +90,9 @@ Close, a detail not found yet:
   reconstructed.
 - libAGL:
   - `hsClipLine`: four compares the other way round.
+  - `hsGColorTable`: `SetDefaultColorTable` and `Set332ColorTable` (the
+    original's steps in other registers) and `hsGDither::ColorToIndex`
+    (pins each component the other way round).
   - `hsFixMath`: `hsFixDiv` orders two shifts the other way.
   - `hsGEmbossShader`: `ShadeSpan` (the original keeps each color in
     registers and reads the mask as signed bytes).
@@ -104,7 +107,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (57 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (56 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
