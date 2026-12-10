@@ -118,3 +118,6 @@ note = "13 of 15 functions have the original's instructions; AddArc puts two spi
 
 [members."hsGTextContext.o"]
 note = "17 of 20 functions have the original's instructions; the constructor keeps the underline's offset and thickness in other registers, ApplyExtraSpace allocates its registers differently (one more callee-saved register in the original), and GetPositions computes the glyphs' end in another order around the GetMetrics call (all the original's size)"
+
+[members."glyph.o"]
+note = "5 of 8 functions have the original's instructions; ReadDeltaXYValue keeps x and y in each other's registers, New_EmptyGlyph computes the y array's address once where the original computes it twice, and New_GlyphClassT2K spills a field's address where the original spills the point count (14 instructions shorter)"

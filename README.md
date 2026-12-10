@@ -92,6 +92,11 @@ Close, a detail not found yet:
   - `directDraw`: `movBsysBloc` (the original's steps in other registers,
     one instruction longer, which moves the functions after it).
   - `hsClipLine`: four compares the other way round.
+  - `glyph` (T2K): `ReadDeltaXYValue` (x and y in each other's
+    registers), `New_EmptyGlyph` (one address the original computes
+    twice) and `New_GlyphClassT2K` (the original's steps, with the point
+    count spilled where ours spills a field's address; 14 instructions
+    shorter).
   - `hsCubic`: `hsCubic::DivideAtMax` (two instructions longer: ours
     doesn't keep the negative test's result in a register, so the
     shared returns differ; its size moves `Subdivide`) and
@@ -150,7 +155,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (33 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (32 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
