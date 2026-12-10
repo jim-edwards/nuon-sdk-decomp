@@ -5,7 +5,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 32 | 9 | 0 | 6 | 58 | 0 | 534/1989 |
+| libAGL.a | 105 | 34 | 10 | 0 | 16 | 45 | 0 | 792/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
@@ -42,17 +42,28 @@ Members marked match or nosrc aren't listed below.
 | hsClipLine.o | diff | 0/1 | text: contents differ; four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't |
 | hsFixMath.o | diff | 13/14 | text: contents differ; hsFixDiv computes lo >> 31 before hi << 1 (and the result's shift after) where the original does the other way round; the other 13 functions match |
 | hsGBlitter.o | pad | 37/37 | rodata: padding differs |
+| hsGColorTable.o | diff | 25/30 | text: relocations differ; text: size 3668, original 3700; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; symbols differ; 28 of 30 functions match; SetDefaultColorTable and Set332ColorTable fill the table with the original's steps in other registers; gExpand3To8's generated name is ___320 where the original has ___323 (the other two statics match) |
 | hsGEmbossShader.o | diff | 1/4 | text: relocations differ; text: size 1072, original 1104; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; symbols differ; ShadeSpan doesn't match yet (the original keeps each color in registers and reads the mask as signed bytes); the constructor and destructor do |
 | hsGFont.o | pad | 16/16 | rodata: padding differs |
+| hsGFontList.o | pad | 32/32 | rodata: padding differs |
 | hsGFontT2K.o | diff | 38/38 | symbols differ; all code and data match; the function-local static is named _gNameTable___291 where the original has ___300 (gcc numbers it from a counter that the unshipped hsGFont_Internal.h and other headers advance) |
+| hsGGlyphCache.o | diff | 52/52 | exceptb: relocations differ; all 53 functions and the data match; the exception regions' labels (LEHB/LEHE, named in exceptb's relocations) are numbered 41 lower than the original's: gcc numbers them from a counter that the inline functions of the headers a file includes advance, and the original included headers we haven't identified |
+| hsGHitTestDevice.o | diff | 38/39 | text: contents differ; rodata: padding differs; 38 of 39 functions match; HitTestXferMode::ResolveAlpha (inline in its private class) tests the second loop at the top where ours tests it at the bottom |
 | hsGMask.o | pad | 2/2 | text: padding differs |
+| hsGMaskFilter.o | diff | 6/17 | text: relocations differ; text: size 2516, original 2488; data: relocations differ; data: size 704, original 712; rodata: relocations differ; exceptb: relocations differ; symbols differ; FilterPath has the original's steps but keeps more values in registers (it saves v6) and tests the clip into a flag; it comes out 14 bytes shorter, which moves the functions after it; the other 16 functions have the original's instructions |
 | hsGPostScriptDevice.o | pad | 29/29 | rodata: padding differs |
 | hsGShader.o | pad | 19/19 | rodata: padding differs |
 | hsGStdSizeable.o | pad | 13/13 | rodata: padding differs |
+| hsGTextOnPath.o | diff | 1/5 | text: relocations differ; text: size 1984, original 2008; data: relocations differ; data: contents differ; rodata: relocations differ; exceptb: relocations differ; exceptb: size 176, original 164; symbols differ; Draw has the original's instructions; DoTextOnPath has the original's steps, but ours keeps the addresses of the text-path iterator and the point array in registers across its loop (the original recomputes them at each use) and comes out 13 instructions longer, which moves Draw |
+| hsGXferMode.o | diff | 11/26 | text: relocations differ; text: size 3320, original 3400; data: relocations differ; data: contents differ; rodata: relocations differ; symbols differ; 22 of 26 functions match; hsGOpaqueMode::ResolveColors8 has the original's steps in other registers, and hsGAlphaMode's ResolveColors555, ResolveColors8 and ResolveAlpha differ more (the original reads the alpha bytes sign-extended, as if through a private helper with signed types) |
+| hsMemory.o | diff | 37/45 | text: relocations differ; text: contents differ; data: relocations differ; data: padding differs; symbols differ; 40 of 45 functions match; hsChunkAllocator::Allocate and the iterator's ResetToTail, Next, NextCount and Prev have the original's steps in other registers or order (the original reads a block's stop before the element size) |
 | hsOutputStream.o | pad | 23/23 | rodata: padding differs |
 | hsPathMath.o | diff | 1/5 | text: relocations differ; text: size 1952, original 1920; data: relocations differ; data: contents differ; symbols differ; not byte for byte yet: QuadSegment has the original's instructions but other registers; CubicSegment differs more |
 | hsPrintf.o | pad | 33/33 | rodata: padding differs |
 | hsReadOnlyStream.o | pad | 16/16 | rodata: padding differs |
+| hsRegistry.o | diff | 10/21 | text: relocations differ; text: size 2544, original 2532; data: relocations differ; data: contents differ; exceptb: relocations differ; symbols differ; ReanimateIndex has the original's steps in other registers (14 bytes longer), which moves the functions after it; FindElem fills a delay slot the other way round; the rest match |
+| hsSfnt.o | diff | 15/16 | text: contents differ; 15 of 16 functions match; ApplyCmap_Src16_Format2 (same size) keeps the character and its high byte in other registers: the original tests the high byte for zero, and ours, written that way, drops a copy of the character, so ours tests the character against 256 |
+| directDraw.o | diff | 1/6 | text: relocations differ; text: contents differ; data: relocations differ; data: contents differ; symbols differ; 5 of 6 functions have the original's instructions; movBsysBloc has the original's steps but allocates its registers differently and comes out one instruction longer, which moves the functions after it (so libmatch counts only movLlocBsys) |
 
 ## libc_p.a
 
