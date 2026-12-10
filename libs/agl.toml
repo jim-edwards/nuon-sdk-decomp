@@ -88,3 +88,6 @@ note = "FilterPath has the original's steps but keeps more values in registers (
 
 [members."hsSfnt.o"]
 note = "15 of 16 functions match; ApplyCmap_Src16_Format2 (same size) keeps the character and its high byte in other registers: the original tests the high byte for zero, and ours, written that way, drops a copy of the character, so ours tests the character against 256"
+
+[members."hsGGlyphCache.o"]
+note = "all 53 functions and the data match; the exception regions' labels (LEHB/LEHE, named in exceptb's relocations) are numbered 41 lower than the original's: gcc numbers them from a counter that the inline functions of the headers a file includes advance, and the original included headers we haven't identified"

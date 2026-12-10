@@ -101,6 +101,9 @@ Close, a detail not found yet:
   - `hsGXferMode`: `hsGOpaqueMode::ResolveColors8` (other registers) and
     three of `hsGAlphaMode`'s functions (the original reads alpha bytes
     sign-extended, as if through a private helper).
+  - `hsGGlyphCache`: the code and data match, but gcc numbers the
+    exception regions' labels from a counter that unidentified headers
+    advance (ours are 41 lower).
   - `hsGHitTestDevice`: the private transfer mode's `ResolveAlpha` (one
     loop tested at the top, where ours tests it at the bottom).
   - `hsGMaskFilter`: `FilterPath` (the original's steps, other registers;
@@ -118,7 +121,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (50 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (49 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
