@@ -26,6 +26,8 @@ public:
 	void		ReleaseAccess();
 	void		AssertAccess() { hsAssert(fAccessCount > 0, "font not acquired"); }
 
+	static hsGFont*	Find(hsGFontID fontID);		// the default font if there's none
+
 	virtual UInt32	GetName(hsGFontList::NameID nameID, char name[]) = 0;
 	virtual hsBool	MatchName(hsGFontList::NameID nameID, const char name[]) = 0;
 	virtual UInt32	GetDataLength() = 0;
