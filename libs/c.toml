@@ -4,8 +4,9 @@
 # file and network calls, including accept's fix for BIOS 1.0.31, and their
 # additions), and their assembly (memcpy, setjmp, sbrk, system call
 # stubs...) in src/libc/asm, written from the SDK's objects
-# (tools/nuon-asmsrc.py). The profiling (gmon, profil2) has no source that
-# matches yet.
+# (tools/nuon-asmsrc.py). The profiler is BSD's gmon.c as gcc has it,
+# changed by VM Labs (src/libc/gmon); profil2 doesn't rebuild byte for
+# byte.
 archive = "lib/libc.a"
 toolchain = "win32"
 source = [
@@ -28,12 +29,26 @@ source = [
 cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED"]
 asflags = ["-fcoff", "-nologo", "-c", "-g"]
 
+# VM Labs' printf has long long (%qd, %lld: src/libc/vfprintf.c). libc's
+# two were built with the Linux tools by a compiler of about May 2001 (a
+# 32-bit BIGGEST_ALIGNMENT, but each double comparison its own libcall);
+# libc_p's with release 2's.
+[members."vfprintf.o"]
+ccpatch = ["-f", "align32"]
+
 [members."vfiprintf.o"]
-source = "upstream:newlib-1.7.0/newlib/libc/stdio/vfprintf.c"
+source = "vfprintf.c"
+ccpatch = ["-f", "align32"]
 cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED", "-DINTEGER_ONLY"]
-note = "newlib builds it from vfprintf.c"
 
 [members."filer.o"]
 source = "upstream:newlib-1.7.0/newlib/libc/reent/filer.c"
 cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED", "-include", "sdk:include/fcntl.h"]
 note = "VM Labs built it with <fcntl.h>'s prototype of open in scope"
+
+# BSD's gmon.c as gcc has it, with calloc for sbrk (src/libc/gmon)
+[members."gmon.o"]
+cflags = ["-O2", "-g", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED"]
+
+[members."profil2.o"]
+note = "not byte for byte: an older compiler none of ours matches (it saves rz through r10 even in leaf functions, allocates from r0 up and leaves its delay slots empty)"

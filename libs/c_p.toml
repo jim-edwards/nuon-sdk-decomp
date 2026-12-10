@@ -22,11 +22,19 @@ cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC
 asflags = ["-fcoff", "-nologo", "-c", "-g"]
 
 [members."vfiprintf.o"]
-source = "upstream:newlib-1.7.0/newlib/libc/stdio/vfprintf.c"
+source = "vfprintf.c"
 cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED", "-DINTEGER_ONLY", "-pg"]
-note = "newlib builds it from vfprintf.c"
 
 [members."filer.o"]
 source = "upstream:newlib-1.7.0/newlib/libc/reent/filer.c"
 cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED", "-include", "sdk:include/fcntl.h", "-pg"]
 note = "VM Labs built it with <fcntl.h>'s prototype of open in scope"
+
+# BSD's gmon.c as gcc has it, with calloc for sbrk (src/libc/gmon); the
+# profiler itself isn't built for profiling
+[members."gmon.o"]
+cflags = ["-O2", "-g", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED"]
+
+[members."profil2.o"]
+note = "not byte for byte: an older compiler none of ours matches (it saves rz through r10 even in leaf functions, allocates from r0 up and leaves its delay slots empty)"
+cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED"]
