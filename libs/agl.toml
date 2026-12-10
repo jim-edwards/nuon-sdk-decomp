@@ -109,3 +109,6 @@ note = "ComputeIntersection and tsi_SHAPET_BOLD_METRICS have the original's inst
 
 [members."HSScan_EdgeList.o"]
 note = "9 of 10 functions have the original's instructions (FillEdgeList_NoClip, _RectClip, _RgnClip, FillEdgeList, UpdateCurveEdge, the static ComputeEdgeListBounds and the type-info functions); PrepareEdgeList's heap sort has the original's steps with its element addresses computed another way, and gcc names its static buffer gEdgePtrStorage___843 where the original has ___867 (gcc numbers it from a label counter that headers advance; polyEdge's header, HSScan_EdgeList.h here, isn't in the SDK)"
+
+[members."HSScan_Path.o"]
+note = "MakePolyEdge, CheckClip, RoundAndFilter, the HSScanHandler functions, Swap and the type-info functions have the original's instructions; MakeEdgeFromQuad and MakeEdgeFromCubic have the original's steps in other registers (the cubic four instructions shorter), MakeEdgeListFromPath other registers and one shared call tail kept apart, and FillPath one callee-saved register fewer, so the functions after them move"

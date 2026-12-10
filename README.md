@@ -127,6 +127,11 @@ Close, a detail not found yet:
     original's steps with addresses computed another way), and the name
     gcc gives its static buffer (`gEdgePtrStorage___843`, original
     `___867`, numbered from a counter that headers advance).
+  - `HSScan_Path`: `MakeEdgeFromQuad` and `MakeEdgeFromCubic` (the
+    original's steps in other registers; the cubic is four instructions
+    shorter), `MakeEdgeListFromPath` (other registers, and one shared call
+    tail kept apart) and `FillPath` (one callee-saved register fewer); their
+    sizes move the functions after them.
   - `hsSfnt`: the 16-bit format 2 cmap lookup (the same size; ours tests
     the character against 256 where the original tests its high byte,
     which keeps one more copy of the character).
@@ -137,7 +142,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (36 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (35 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
