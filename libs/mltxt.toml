@@ -17,3 +17,8 @@ asflags = ["-fcoff", "-nologo", "-c", "-g"]
 [dirs."../src/t2k"]
 cflags = ["-Os"]
 ccpatch = ["-p", "*call_direct", "-p", "*call_value_direct"]
+
+# the system fonts, assets from the SDK
+[members."font.o"]
+asflags = ["-fcoff", "-nologo"]
+binclude = { "SysFont.bin" = "data:0:997c", "SysFontBold.bin" = "data:997c:166b0" }

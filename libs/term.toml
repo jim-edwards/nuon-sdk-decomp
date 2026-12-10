@@ -8,3 +8,8 @@ cflags = ["-Os"]
 
 [members."termemu.o"]
 note = "not byte for byte: every function is written, but the original keeps the address of Font in a register where our compilers fold it into each add (add.x #_Font), and the allocation and scheduling around it differ; no build of ours, with any flags, does it"
+
+# the character set, an asset from the SDK
+[members."font.o"]
+asflags = ["-fcoff", "-nologo"]
+binclude = { "Font.bin" = "text" }

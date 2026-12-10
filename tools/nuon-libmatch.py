@@ -44,8 +44,9 @@ Each library is described by a TOML file:
     binclude = { "GMIDIWaveTable.bin" = "wavetabl" }   # assembly: files
                                         # its .binclude reads, each the
                                         # contents of a section of the
-                                        # original (data assets, which
-                                        # come from the SDK)
+                                        # original, or "sec:start:end"
+                                        # (hex) of part of one (data
+                                        # assets, which come from the SDK)
     strip = ["-E"]                      # assembly: then vmstrip with these
                                         # options (programs for an MPE,
                                         # which keep only their exports)
@@ -327,8 +328,13 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
             bdir = os.path.join(tmp, "binclude")
             os.makedirs(bdir, exist_ok=True)
             for fname, sec in over["binclude"].items():
+                # "section", or "section:start:end" (hex) for part of it
+                sec, *span = sec.split(":")
+                piece = orig.section(sec).data
+                if span:
+                    piece = piece[int(span[0], 16):int(span[1], 16)]
                 with open(os.path.join(bdir, fname), "wb") as f:
-                    f.write(orig.section(sec).data)
+                    f.write(piece)
             asflags = asflags + ["-I" + bdir]
         rc, log = build(msdk, src, out, cflags, asflags, idirs, tc,
                         over.get("compile_as"), tmp)

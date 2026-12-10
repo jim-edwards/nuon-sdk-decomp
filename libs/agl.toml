@@ -47,3 +47,8 @@ ccpatch = ["--pid", "1484"]
 
 [members."hsClipLine.o"]
 note = "four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't"
+
+# the system fonts, assets from the SDK
+[members."font.o"]
+asflags = ["-fcoff", "-nologo"]
+binclude = { "SysFont.bin" = "data:0:eb88", "SysFontBold.bin" = "data:eb88:1a3c8" }
