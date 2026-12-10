@@ -97,3 +97,6 @@ note = "5 of 6 functions have the original's instructions; movBsysBloc has the o
 
 [members."hsGTextOnPath.o"]
 note = "Draw has the original's instructions; DoTextOnPath has the original's steps, but ours keeps the addresses of the text-path iterator and the point array in registers across its loop (the original recomputes them at each use) and comes out 13 instructions longer, which moves Draw"
+
+[members."hsWide.o"]
+note = "Div(const hsWide*) has the original's instructions; the other seven functions have the original's steps with registers allocated or instructions scheduled differently (Sqrt by one instruction's placement)"
