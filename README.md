@@ -91,8 +91,7 @@ Close, a detail not found yet:
 - libAGL:
   - `hsClipLine`: four compares the other way round.
   - `hsGColorTable`: `SetDefaultColorTable` and `Set332ColorTable` (the
-    original's steps in other registers) and `hsGDither::ColorToIndex`
-    (pins each component the other way round).
+    original's steps in other registers).
   - `hsFixMath`: `hsFixDiv` orders two shifts the other way.
   - `hsGEmbossShader`: `ShadeSpan` (the original keeps each color in
     registers and reads the mask as signed bytes).

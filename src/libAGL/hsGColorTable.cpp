@@ -9,10 +9,10 @@
 static inline int PinByte(int value)
 {
 	if ((unsigned)value > 255) {
-		if (value >= 0)
-			value = 255;
-		else
+		if (value < 0)
 			value = 0;
+		else
+			value = 255;
 	}
 	return value;
 }
@@ -233,11 +233,14 @@ void hsGDither::SetColorTable(hsGColorTable* ctable)
 
 int hsGDither::ColorToIndex(int r, int g, int b)
 {
-	int		rr = r + fRGB[0];
-	int		gg = g + fRGB[1];
-	int		bb = b + fRGB[2];
-	int		index = fCache->ColorToIndex(PinByte(rr), PinByte(gg), PinByte(bb));
-	const hsColor32&	c = fCTable->IndexToColor(index);
+	hsGColorTable*			ctable = fCTable;
+	hsGColorTableCache*		cache = fCache;
+	int		rr = fRGB[0] + r;
+	int		gg = fRGB[1] + g;
+	int		bb = fRGB[2] + b;
+
+	int		index = cache->ColorToIndex(PinByte(rr), PinByte(gg), PinByte(bb));
+	const hsColor32&	c = ctable->IndexToColor(index);
 
 	fRGB[0] = rr - c.r;
 	fRGB[1] = gg - c.g;
