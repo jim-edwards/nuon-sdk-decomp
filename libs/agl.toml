@@ -94,3 +94,6 @@ note = "all 53 functions and the data match; the exception regions' labels (LEHB
 
 [members."directDraw.o"]
 note = "5 of 6 functions have the original's instructions; movBsysBloc has the original's steps but allocates its registers differently and comes out one instruction longer, which moves the functions after it (so libmatch counts only movLlocBsys)"
+
+[members."hsGTextOnPath.o"]
+note = "Draw has the original's instructions; DoTextOnPath has the original's steps, but ours keeps the addresses of the text-path iterator and the point array in registers across its loop (the original recomputes them at each use) and comes out 13 instructions longer, which moves Draw"

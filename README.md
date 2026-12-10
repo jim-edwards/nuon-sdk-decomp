@@ -100,6 +100,8 @@ Close, a detail not found yet:
   - `hsGFontT2K`: the code matches, but gcc numbers a function's static
     table differently, from a counter that headers the SDK doesn't ship
     advance.
+  - `hsGTextOnPath`: `DoTextOnPath` (two frame addresses kept in
+    registers that the original recomputes; its size moves `Draw`).
   - `hsGXferMode`: `hsGOpaqueMode::ResolveColors8` (other registers) and
     three of `hsGAlphaMode`'s functions (the original reads alpha bytes
     sign-extended, as if through a private helper).
@@ -123,7 +125,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (46 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (45 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
