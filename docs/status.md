@@ -5,7 +5,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 39 | 12 | 0 | 26 | 28 | 0 | 947/1989 |
+| libAGL.a | 105 | 39 | 12 | 0 | 27 | 27 | 0 | 952/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
@@ -40,6 +40,7 @@ Members marked match or nosrc aren't listed below.
 |---|---|---:|---|
 | HSScan_Anti.o | pad | 15/15 | rodata: padding differs |
 | HSScan_EdgeList.o | diff | 7/10 | text: relocations differ; text: contents differ; data: relocations differ; data: contents differ; symbols differ; 9 of 10 functions have the original's instructions (FillEdgeList_NoClip, _RectClip, _RgnClip, FillEdgeList, UpdateCurveEdge, the static ComputeEdgeListBounds and the type-info functions); PrepareEdgeList's heap sort has the original's steps with its element addresses computed another way, and gcc names its static buffer gEdgePtrStorage___843 where the original has ___867 (gcc numbers it from a label counter that headers advance; polyEdge's header, HSScan_EdgeList.h here, isn't in the SDK) |
+| HSScan_Hairline.o | diff | 5/11 | text: relocations differ; text: size 5752, original 5720; data: relocations differ; data: contents differ; exceptb: relocations differ; symbols differ; 9 of 11 functions have the original's instructions; HSScan::HairLine and HairRect have the original's steps with their variables in other callee-saved registers (HairRect one instruction longer) |
 | HSScan_Path.o | diff | 5/16 | text: relocations differ; text: size 4320, original 4352; data: relocations differ; data: size 724, original 740; rodata: relocations differ; rodata: padding differs; exceptb: relocations differ; symbols differ; MakePolyEdge, CheckClip, RoundAndFilter, the HSScanHandler functions, Swap and the type-info functions have the original's instructions; MakeEdgeFromQuad and MakeEdgeFromCubic have the original's steps in other registers (the cubic four instructions shorter), MakeEdgeListFromPath other registers and one shared call tail kept apart, and FillPath one callee-saved register fewer, so the functions after them move |
 | HSScan_Rect.o | diff | 3/6 | text: relocations differ; text: size 2040, original 1992; data: relocations differ; data: size 268, original 260; symbols differ; FrameRect doesn't match yet (the same steps, other registers and order); both FillRects do |
 | hsCubic.o | diff | 6/9 | text: relocations differ; text: contents differ; data: relocations differ; data: contents differ; symbols differ; 7 of 9 functions have the original's instructions; hsCubic::DivideAtMax has the original's steps but returns 0 through other shared blocks and comes out two instructions longer (which moves Subdivide), and DivideXMax has the original's steps in other registers |
