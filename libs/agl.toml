@@ -58,3 +58,6 @@ note = "hsFixDiv computes lo >> 31 before hi << 1 (and the result's shift after)
 
 [members."hsGEmbossShader.o"]
 note = "ShadeSpan doesn't match yet (the original keeps each color in registers and reads the mask as signed bytes); the constructor and destructor do"
+
+[members."hsPathMath.o"]
+note = "not byte for byte yet: QuadSegment has the original's instructions but other registers; CubicSegment differs more"
