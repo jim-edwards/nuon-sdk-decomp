@@ -67,3 +67,6 @@ note = "FrameRect doesn't match yet (the same steps, other registers and order);
 
 [members."hsGFontT2K.o"]
 note = "all code and data match; the function-local static is named _gNameTable___291 where the original has ___300 (gcc numbers it from a counter that the unshipped hsGFont_Internal.h and other headers advance)"
+
+[members."hsRegistry.o"]
+note = "ReanimateIndex has the original's steps in other registers (14 bytes longer), which moves the functions after it; FindElem fills a delay slot the other way round; the rest match"

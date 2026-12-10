@@ -98,10 +98,13 @@ Close, a detail not found yet:
     advance.
   - `hsPathMath`: `QuadSegment` has the original's instructions in other
     registers; `CubicSegment` differs more.
+  - `hsRegistry`: `ReanimateIndex` (the same steps in other registers,
+    which moves the functions after it) and `FindElem` (two instructions
+    in a delay slot the other way round).
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (58 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (57 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
