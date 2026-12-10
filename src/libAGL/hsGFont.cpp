@@ -5,11 +5,11 @@
 #include "hsExceptions.h"
 #include "hsGFont_Internal.h"
 
-static hsGFontID gNextFontID = 0;
+static hsGFontID gLastFontID = 0;
 
 hsGFont::hsGFont(UInt32 format) : fFormat(format), fAccessCount(0)
 {
-	fFontID = ++gNextFontID;
+	fFontID = ++gLastFontID;
 }
 
 hsGFont::hsGFont(hsGFontID fontID, UInt32 format)
