@@ -109,7 +109,7 @@ def source(coff, tools, raw=(), marks=False, cache=True):
                 if sec.flags >> 16 else 4
             # (Code gets 8 from llama, or 32 with -c: those need nothing.)
             if (align > 4 and not sec.is_text) or (
-                    sec.is_text and align not in (8, 32)):
+                    sec.is_text and align not in (8, 32 if cache else 8)):
                 out.append({8: "\t.align.sv", 16: "\t.align.v"}.get(
                     align, "\t.align\t%d" % align))
             out.append("")
@@ -129,12 +129,14 @@ def source(coff, tools, raw=(), marks=False, cache=True):
             # The cache padding at the end.
             # (and junk in the last word that is no instruction: the VM
             # Labs tools padded with whatever was in memory).
-            # (Not data after the last label: C's zeroed statics, in crt0.)
+            # (Not data after the last label: C's zeroed statics, in crt0.
+            # And only for code assembled for the cache: a program linked
+            # for an MPE ends its sections with the linker's zeros.)
             last = max([o for (n, o) in names
                         if n == sec.index and o < sec.size], default=None)
             keep = next((o for o, _, t in items if o == last and t is None),
                         sec.size)
-            while sec.is_text and items and (
+            while cache and sec.is_text and items and (
                     not any(sec.data[items[-1][0]:])
                     or items[-1][2] is None
                     and items[-1][0] >= len(sec.data) - 4) and \

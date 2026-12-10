@@ -41,6 +41,14 @@ Each library is described by a TOML file:
                                         # options (a compiler we don't
                                         # have, emulated; with only
                                         # --pid, of the toolchain set)
+    binclude = { "GMIDIWaveTable.bin" = "wavetabl" }   # assembly: files
+                                        # its .binclude reads, each the
+                                        # contents of a section of the
+                                        # original (data assets, which
+                                        # come from the SDK)
+    strip = ["-E"]                      # assembly: then vmstrip with these
+                                        # options (programs for an MPE,
+                                        # which keep only their exports)
     compile_as = "../../../egcs/libio/builtinbuf.cc"   # the name to give
                                         # the compiler (gcc names some
                                         # symbols after it), relative to
@@ -315,8 +323,24 @@ def match_library(sdk, cfg_path, search, tmp, keep=None, only=None,
         out = os.path.join(tmp, "rebuilt.o")
         if os.path.exists(out):
             os.unlink(out)
+        if "binclude" in over:
+            bdir = os.path.join(tmp, "binclude")
+            os.makedirs(bdir, exist_ok=True)
+            for fname, sec in over["binclude"].items():
+                with open(os.path.join(bdir, fname), "wb") as f:
+                    f.write(orig.section(sec).data)
+            asflags = asflags + ["-I" + bdir]
         rc, log = build(msdk, src, out, cflags, asflags, idirs, tc,
                         over.get("compile_as"), tmp)
+        if not rc and "strip" in over and os.path.exists(out):
+            os.rename(out, out + ".unstripped")
+            rc, slog = msdk.run(msdk._tool(tc, "vmstrip") + over["strip"]
+                                + ["-o", nd.win_path(out) if tc == "win32"
+                                   else out,
+                                   nd.win_path(out + ".unstripped")
+                                   if tc == "win32" else out + ".unstripped"],
+                                tmp, tc)
+            log += slog
         if rc or not os.path.exists(out):
             res["status"] = "error"
             res["notes"].append(log.strip().splitlines()[-1:] and

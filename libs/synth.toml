@@ -8,3 +8,12 @@ toolchain = "win32"
 source = "../src/libsynth"
 asflags = ["-fcoff", "-nologo", "-c", "-g"]
 cflags = ["-O"]
+
+# The synthesizer, a program for an MPE
+[members."synth.cof"]
+asflags = ["-fcoff", "-nologo"]
+strip = ["-E"]
+note = "not byte for byte: the program was linked, and MIDICode refers to symbols its linker defines (_MIDIData_start, _MIDIData_size), so it and NoteMod are written as words; llama marks them as data, and the relocations take another form"
+
+[members."pcmrun2.o"]
+binclude = { "GMIDIWaveTable.bin" = "wavetabl" }

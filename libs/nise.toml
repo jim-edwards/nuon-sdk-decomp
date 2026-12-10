@@ -10,3 +10,12 @@ asflags = ["-fcoff", "-nologo", "-c"]
 
 [members."NISElib.o"]
 note = "not byte for byte: NISECommRecvISRCore: the original shares one final store between two paths (cross-jumping), which shifts the cache padding after it; the other functions have the same instructions"
+
+# The sound engine's two builds, programs for an MPE (one per MPE base)
+[members."NISEcore0.cof"]
+asflags = ["-fcoff", "-nologo"]
+strip = ["-E"]
+
+[members."NISEcoreX.cof"]
+asflags = ["-fcoff", "-nologo"]
+strip = ["-E"]

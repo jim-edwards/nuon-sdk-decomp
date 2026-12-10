@@ -15,3 +15,8 @@ note = "built -Os by a compiler with BIGGEST_ALIGNMENT 32 (as the May 2001 SDK's
 
 [members."queue.o"]
 note = "not byte for byte: QInitMem: the original doesn't strength-reduce &e->priority, and no phrasing or flag of ours reproduces that"
+
+# The sprite engine, a program for an MPE
+[members."spriteX.o"]
+asflags = ["-fcoff", "-nologo"]
+strip = ["-E"]
