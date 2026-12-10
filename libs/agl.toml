@@ -52,3 +52,6 @@ note = "four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r
 [members."font.o"]
 asflags = ["-fcoff", "-nologo"]
 binclude = { "SysFont.bin" = "data:0:eb88", "SysFontBold.bin" = "data:eb88:1a3c8" }
+
+[members."hsFixMath.o"]
+note = "hsFixDiv computes lo >> 31 before hi << 1 (and the result's shift after) where the original does the other way round; the other 13 functions match"
