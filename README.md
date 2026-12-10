@@ -104,6 +104,11 @@ Close, a detail not found yet:
   - `hsGFontT2K`: the code matches, but gcc numbers a function's static
     table differently, from a counter that headers the SDK doesn't ship
     advance.
+  - `hsGTextContext`: the constructor (the underline's offset and
+    thickness in other registers), `ApplyExtraSpace` (the original's
+    steps in other registers, with one more callee-saved register) and
+    `GetPositions` (the end of the glyphs computed in another order
+    around a call); all the original's size.
   - `hsGTextOnPath`: `DoTextOnPath` (two frame addresses kept in
     registers that the original recomputes; its size moves `Draw`).
   - `hsGXferMode`: `hsGOpaqueMode::ResolveColors8` (other registers) and
@@ -145,7 +150,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (34 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (33 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 

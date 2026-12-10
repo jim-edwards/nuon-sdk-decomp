@@ -115,3 +115,6 @@ note = "MakePolyEdge, CheckClip, RoundAndFilter, the HSScanHandler functions, Sw
 
 [members."hsPathUtils.o"]
 note = "13 of 15 functions have the original's instructions; AddArc puts two spilled values in each other's stack slots, and AddQuadratic copies two points loading x before y where the original loads y first (both the original's size)"
+
+[members."hsGTextContext.o"]
+note = "17 of 20 functions have the original's instructions; the constructor keeps the underline's offset and thickness in other registers, ApplyExtraSpace allocates its registers differently (one more callee-saved register in the original), and GetPositions computes the glyphs' end in another order around the GetMetrics call (all the original's size)"
