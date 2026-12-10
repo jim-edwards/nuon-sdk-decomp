@@ -73,3 +73,6 @@ note = "ReanimateIndex has the original's steps in other registers (14 bytes lon
 
 [members."hsGColorTable.o"]
 note = "28 of 30 functions match; SetDefaultColorTable and Set332ColorTable fill the table with the original's steps in other registers; gExpand3To8's generated name is ___320 where the original has ___323 (the other two statics match)"
+
+[members."hsGXferMode.o"]
+note = "22 of 26 functions match; hsGOpaqueMode::ResolveColors8 has the original's steps in other registers, and hsGAlphaMode's ResolveColors555, ResolveColors8 and ResolveAlpha differ more (the original reads the alpha bytes sign-extended, as if through a private helper with signed types)"
