@@ -14,6 +14,6 @@ include = ["sdk:lib/src/MML2D/src/Fonts", "sdk:lib/src/MML2D/nuon"]
 cflags = ["-g", "-O3", "-mreopt", "-Wall"]
 asflags = ["-fcoff", "-nologo", "-c", "-g"]
 
-[members."tsimem.o"]
+[dirs."../src/t2k"]
 cflags = ["-Os"]
 ccpatch = ["-p", "*call_direct", "-p", "*call_value_direct"]
