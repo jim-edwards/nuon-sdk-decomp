@@ -82,3 +82,6 @@ note = "40 of 45 functions match; hsChunkAllocator::Allocate and the iterator's 
 
 [members."hsGHitTestDevice.o"]
 note = "38 of 39 functions match; HitTestXferMode::ResolveAlpha (inline in its private class) tests the second loop at the top where ours tests it at the bottom"
+
+[members."hsGMaskFilter.o"]
+note = "16 of 17 functions match; FilterPath has the original's steps but keeps more values in registers (it saves v6) and tests the clip into a flag"
