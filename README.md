@@ -101,6 +101,8 @@ Close, a detail not found yet:
   - `hsGXferMode`: `hsGOpaqueMode::ResolveColors8` (other registers) and
     three of `hsGAlphaMode`'s functions (the original reads alpha bytes
     sign-extended, as if through a private helper).
+  - `hsGHitTestDevice`: the private transfer mode's `ResolveAlpha` (one
+    loop tested at the top, where ours tests it at the bottom).
   - `hsMemory`: `hsChunkAllocator::Allocate` and four of the appender
     iterator's functions (other registers or load order).
   - `hsPathMath`: `QuadSegment` has the original's instructions in other
@@ -111,7 +113,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (53 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (52 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 

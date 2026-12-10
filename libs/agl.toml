@@ -79,3 +79,6 @@ note = "22 of 26 functions match; hsGOpaqueMode::ResolveColors8 has the original
 
 [members."hsMemory.o"]
 note = "40 of 45 functions match; hsChunkAllocator::Allocate and the iterator's ResetToTail, Next, NextCount and Prev have the original's steps in other registers or order (the original reads a block's stop before the element size)"
+
+[members."hsGHitTestDevice.o"]
+note = "38 of 39 functions match; HitTestXferMode::ResolveAlpha (inline in its private class) tests the second loop at the top where ours tests it at the bottom"
