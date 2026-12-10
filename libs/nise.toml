@@ -7,3 +7,6 @@ toolchain = "win32"
 source = "../src/libnise"
 cflags = ["-Os"]
 asflags = ["-fcoff", "-nologo", "-c"]
+
+[members."NISElib.o"]
+note = "not byte for byte: NISECommRecvISRCore: the original shares one final store between two paths (cross-jumping), which shifts the cache padding after it; the other functions have the same instructions"

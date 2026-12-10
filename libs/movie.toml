@@ -4,4 +4,7 @@
 archive = "lib/libmovie.a"
 toolchain = "win32"
 source = "../src/libmovie"
-cflags = ["-O2", "-mreopt"]
+cflags = ["-Os", "-mreopt"]
+
+[members."playClip.o"]
+note = "not byte for byte: its llama kept addm/subm forms and its register allocation differs; closest -Os -mreopt (no flags or compiler of ours matches)"

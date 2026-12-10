@@ -12,3 +12,6 @@ cflags = ["-O2"]
 cflags = ["-Os"]
 ccpatch = ["-f", "align32"]
 note = "built -Os by a compiler with BIGGEST_ALIGNMENT 32 (as the May 2001 SDK's) but per-comparison double libcalls; ReadTGA allocates base and xoff the other way round"
+
+[members."queue.o"]
+note = "not byte for byte: QInitMem: the original doesn't strength-reduce &e->priority, and no phrasing or flag of ours reproduces that"
