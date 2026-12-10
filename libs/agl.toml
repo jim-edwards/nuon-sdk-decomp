@@ -100,3 +100,6 @@ note = "Draw has the original's instructions; DoTextOnPath has the original's st
 
 [members."hsWide.o"]
 note = "Div(const hsWide*) has the original's instructions; the other seven functions have the original's steps with registers allocated or instructions scheduled differently (Sqrt by one instruction's placement)"
+
+[members."hsCubic.o"]
+note = "7 of 9 functions have the original's instructions; hsCubic::DivideAtMax has the original's steps but returns 0 through other shared blocks and comes out two instructions longer (which moves Subdivide), and DivideXMax has the original's steps in other registers"

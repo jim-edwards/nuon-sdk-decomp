@@ -92,6 +92,10 @@ Close, a detail not found yet:
   - `directDraw`: `movBsysBloc` (the original's steps in other registers,
     one instruction longer, which moves the functions after it).
   - `hsClipLine`: four compares the other way round.
+  - `hsCubic`: `hsCubic::DivideAtMax` (two instructions longer: ours
+    doesn't keep the negative test's result in a register, so the
+    shared returns differ; its size moves `Subdivide`) and
+    `DivideXMax` (the original's steps in other registers).
   - `hsGColorTable`: `SetDefaultColorTable` and `Set332ColorTable` (the
     original's steps in other registers).
   - `hsFixMath`: `hsFixDiv` orders two shifts the other way.
@@ -127,7 +131,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (40 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (39 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
