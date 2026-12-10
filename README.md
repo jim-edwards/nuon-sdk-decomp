@@ -88,10 +88,20 @@ Close, a detail not found yet:
   variables the other way round).
 - libpe's `HLI` and `ozBitStream` (`PutBitField`); their DVD classes are
   reconstructed.
-- libAGL's `hsClipLine` (four compares the other way round) and
-  `hsFixMath` (`hsFixDiv` orders two shifts the other way).
+- libAGL:
+  - `hsClipLine`: four compares the other way round.
+  - `hsFixMath`: `hsFixDiv` orders two shifts the other way.
+  - `hsGEmbossShader`: `ShadeSpan` (the original keeps each color in
+    registers and reads the mask as signed bytes).
+  - `hsGFontT2K`: the code matches, but gcc numbers a function's static
+    table differently, from a counter that headers the SDK doesn't ship
+    advance.
+  - `hsPathMath`: `QuadSegment` has the original's instructions in other
+    registers; `CubicSegment` differs more.
+  - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
+    order).
 
-Not written yet: libAGL (76 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (58 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 

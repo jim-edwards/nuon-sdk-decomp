@@ -64,3 +64,6 @@ note = "not byte for byte yet: QuadSegment has the original's instructions but o
 
 [members."HSScan_Rect.o"]
 note = "FrameRect doesn't match yet (the same steps, other registers and order); both FillRects do"
+
+[members."hsGFontT2K.o"]
+note = "all code and data match; the function-local static is named _gNameTable___291 where the original has ___300 (gcc numbers it from a counter that the unshipped hsGFont_Internal.h and other headers advance)"

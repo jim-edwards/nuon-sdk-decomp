@@ -34,4 +34,13 @@ public:
 	virtual const void*	getT2KChunk(UInt32 offset, UInt32 length, void* dst);
 };
 
+//	Holds a font's access for the life of a block.
+//
+class hsGFontAccess {
+	hsGFont*	fFont;
+public:
+	hsGFontAccess(hsGFont* font) : fFont(font) { font->AcquireAccess(); }
+	~hsGFontAccess() { fFont->ReleaseAccess(); }
+};
+
 #endif
