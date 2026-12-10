@@ -89,6 +89,8 @@ Close, a detail not found yet:
 - libpe's `HLI` and `ozBitStream` (`PutBitField`); their DVD classes are
   reconstructed.
 - libAGL:
+  - `directDraw`: `movBsysBloc` (the original's steps in other registers,
+    one instruction longer, which moves the functions after it).
   - `hsClipLine`: four compares the other way round.
   - `hsGColorTable`: `SetDefaultColorTable` and `Set332ColorTable` (the
     original's steps in other registers).
@@ -121,7 +123,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (47 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (46 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 

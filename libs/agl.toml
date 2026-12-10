@@ -91,3 +91,6 @@ note = "15 of 16 functions match; ApplyCmap_Src16_Format2 (same size) keeps the 
 
 [members."hsGGlyphCache.o"]
 note = "all 53 functions and the data match; the exception regions' labels (LEHB/LEHE, named in exceptb's relocations) are numbered 41 lower than the original's: gcc numbers them from a counter that the inline functions of the headers a file includes advance, and the original included headers we haven't identified"
+
+[members."directDraw.o"]
+note = "5 of 6 functions have the original's instructions; movBsysBloc has the original's steps but allocates its registers differently and comes out one instruction longer, which moves the functions after it (so libmatch counts only movLlocBsys)"
