@@ -5,19 +5,19 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 0 | 0 | 0 | 1 | 104 | 0 | 2/1989 |
+| libAGL.a | 105 | 20 | 2 | 0 | 1 | 82 | 0 | 101/1989 |
 | libc_p.a | 244 | 237 | 3 | 0 | 3 | 1 | 0 | 339/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
-| libc.a | 244 | 234 | 6 | 0 | 3 | 1 | 0 | 339/347 |
+| libc.a | 244 | 232 | 8 | 0 | 3 | 1 | 0 | 339/347 |
 | libgcc.a | 77 | 77 | 0 | 0 | 0 | 0 | 0 | 296/296 |
 | libiostream.a | 57 | 53 | 3 | 0 | 1 | 0 | 0 | 725/725 |
-| libio.a | 49 | 47 | 2 | 0 | 0 | 0 | 0 | 145/145 |
+| libio.a | 49 | 45 | 4 | 0 | 0 | 0 | 0 | 145/145 |
 | libjpeg.a | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 340/340 |
 | libm3dl.a | 42 | 26 | 1 | 7 | 5 | 3 | 0 | 374/405 |
 | libmgl.a | 23 | 23 | 0 | 0 | 0 | 0 | 0 | 429/429 |
-| libmltxt.a | 19 | 4 | 0 | 0 | 1 | 14 | 0 | 29/190 |
-| libmml2d.a | 62 | 58 | 4 | 0 | 0 | 0 | 0 | 897/897 |
+| libmltxt.a | 19 | 6 | 0 | 0 | 2 | 11 | 0 | 29/190 |
+| libmml2d.a | 62 | 60 | 2 | 0 | 0 | 0 | 0 | 897/897 |
 | libmml3d.a | 11 | 7 | 4 | 0 | 0 | 0 | 0 | 159/159 |
 | libmovie.a | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 1/8 |
 | libm_p.a | 162 | 162 | 0 | 0 | 0 | 0 | 0 | 184/184 |
@@ -38,13 +38,15 @@ Members marked match or nosrc aren't listed below.
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
-| hsRefCnt.o | diff | 2/9 | text: relocations differ; text: size 464, original 616; data: relocations differ; data: size 288, original 360; symbols differ |
+| hsClipLine.o | diff | 0/1 | text: contents differ; four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't |
+| hsGMask.o | pad | 2/2 | text: padding differs |
+| hsOutputStream.o | pad | 23/23 | rodata: padding differs |
 
 ## libc_p.a
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
-| locale.o | pad | 4/4 | rodata: padding differs |
+| getopt.o | pad | 1/1 | rodata: padding differs |
 | profil2.o | diff | 0/2 | sections ['text', 'data'], original ['text']; text: relocations differ; text: size 264, original 148; symbols differ |
 | puts.o | pad | 2/2 | rodata: padding differs |
 | tmpnam.o | pad | 5/5 | rodata: padding differs |
@@ -63,10 +65,12 @@ Members marked match or nosrc aren't listed below.
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
-| creat.o | pad | 1/1 | text: padding differs |
+| calloc.o | pad | 1/1 | text: padding differs |
+| callocr.o | pad | 1/1 | text: padding differs |
 | fgetc.o | pad | 1/1 | text: padding differs |
 | getc.o | pad | 1/1 | text: padding differs |
-| locale.o | pad | 4/4 | rodata: padding differs |
+| getopt.o | pad | 1/1 | rodata: padding differs |
+| isprint.o | pad | 2/2 | text: padding differs |
 | profil2.o | diff | 0/2 | text: relocations differ; text: size 144, original 148; symbols differ |
 | puts.o | pad | 2/2 | rodata: padding differs |
 | tmpnam.o | pad | 5/5 | rodata: padding differs |
@@ -77,7 +81,7 @@ Members marked match or nosrc aren't listed below.
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
-| peekc.o | pad | 1/1 | text: padding differs |
+| iofscanf.o | pad | 1/1 | text: padding differs |
 | builtinbuf.o | diff | 0/0 | symbols differ; every function matches; gcc names the file's frame-info symbol after the source path and a suffix made from the time and process ID of the build (__GLOBAL_$F$.._.._.._egcs_libio_builtinbuf.ccSR30qa), which can't be reproduced |
 | osform.o | pad | 3/3 | rodata: padding differs |
 | editbuf.o | pad | 47/47 | rodata: padding differs |
@@ -86,8 +90,10 @@ Members marked match or nosrc aren't listed below.
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
-| peekc.o | pad | 1/1 | text: padding differs |
-| iosetbuffer.o | pad | 1/1 | text: padding differs |
+| iofscanf.o | pad | 1/1 | text: padding differs |
+| iofprintf.o | pad | 1/1 | text: padding differs |
+| iosprintf.o | pad | 1/1 | text: padding differs |
+| iosscanf.o | pad | 1/1 | text: padding differs |
 
 ## libjpeg.a
 
@@ -113,13 +119,14 @@ Members marked match or nosrc aren't listed below.
 | math.o | flag | 13/13 | text: marked as holding data (words in the code) |
 | aabb.o | diff | 0/2 | text: relocations differ; text: size 468, original 520; symbols differ; AABB.C is C: the makefile names it aabb.c, which Windows finds |
 | scrmode.o | diff | 0/15 | text: relocations differ; text: size 6856, original 12348; symbols differ |
-| mprinltb.o | pad | 175/175 | inn024: padding differs; inn064: padding differs; inn1A1: padding differs |
+| mprinltb.o | pad | 175/175 | inn061: padding differs; inn063: padding differs; inn1A1: padding differs |
 
 ## libmltxt.a
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
-| tsimem.o | diff | 0/7 | text: relocations differ; text: size 1956, original 1756; symbols differ |
+| tsimem.o | diff | 0/7 | text: relocations differ; text: size 1760, original 1756; symbols differ |
+| util.o | diff | 0/6 | text: relocations differ; text: size 1268, original 1312; symbols differ |
 
 ## libmml2d.a
 
@@ -127,8 +134,6 @@ Members marked match or nosrc aren't listed below.
 |---|---|---:|---|
 | rsqrt.o | pad | 1/1 | text: padding differs |
 | odma.o | pad | 1/1 | text: padding differs |
-| m2ddraw.o | pad | 13/13 | rodata: padding differs |
-| mlseq.o | pad | 6/6 | rodata: padding differs |
 
 ## libmml3d.a
 

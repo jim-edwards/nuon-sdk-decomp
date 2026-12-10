@@ -30,7 +30,7 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libpe | its assembly (API table, `GetBitField`, DMA buffers) and the first of its C++ (`DVDEntity`, built `-Os -fno-exceptions`; most of `ozBitStream`) | `src/libpe`, with `dvd.h` for the DVD classes the SDK has no header for; `TM` and the stream printers call through registers, like libmltxt's T2K below |
 | libsprite | its comm handler and most of its priority queues and Targa reader (`tga2.c`: `-Os`, by a compiler with the May 2001 SDK's 32-bit alignment) | `src/libsprite`; the sprite code and its MPE program not yet |
 | libterm, libmovie | not yet: first versions of `termemu.c` (`-Os`) and `playClip.c` (`-O2 -mreopt`) build, but register allocation still differs | `src/libterm`, `src/libmovie` |
-| libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | started: AGL's `hsRefCnt` and T2K's memory handler (`tsimem.c`) match. All of libAGL was built `-Os` by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`) and `src/t2k`; about 2,000 functions of libAGL left, and libAGLEffects and libNuonAGL. libmltxt has another build of T2K, by a compiler we don't have (every call through a register): built `-Os` with `-p '*call_direct'`, its `tsimem` comes within 4 bytes |
+| libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | 22 of 105 members: `hsRefCnt`, `hsGMask`, `hsThread`, `hsString`, `hsUnicode`, `hsInputStream`, `hsOutputStream`, `hsGBilerp`'s table, the members NUON's configuration leaves empty, and T2K's `tsimem` and `util`. All of libAGL was built `-Os` (and without `HS_DEBUGGING`) by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`) and `src/t2k`; about 1,900 functions of libAGL left, and libAGLEffects and libNuonAGL. libmltxt has another build of T2K, by a compiler we don't have (every call through a register): built `-Os` with `-p '*call_direct'`, its `tsimem` comes within 4 bytes |
 
 What is left without source is VM Labs' own code: the C library's
 profiling (`gmon`, their version of BSD's, and `profil2`, from an older
@@ -252,7 +252,10 @@ make games GAMES="path/to/game1.run path/to/game2.run"
   instruction patterns that one lacked, with its 32-bit
   `BIGGEST_ALIGNMENT` and its `__nedf2` comparisons, and a `llama` that
   shortens instructions as 2.74 did (an SDK tree to pass as `--sdk`), and
-  changes to `mgcc`'s output (`--fixup`).
+  changes to `mgcc`'s output (`--fixup`). `nuon-ccpatch.py --pid N` also
+  makes the Windows compilers run as if their process ID were N, which is
+  what gcc names a C++ file's frame information after when the file has
+  nothing public to name it after (`__GLOBAL_$F$hsMatrix33.cpp4iaaaa`).
 - `tools/setup-ref.sh`, `tools/ref.sha1`, `tools/official.sha1`,
   `tools/release1.sha1`, `tools/nuon-isx.py` (InstallShield 6): making and
   checking the reference trees; `tools/fetch-upstream.sh`: newlib and gcc
