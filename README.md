@@ -30,7 +30,7 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libpe | its assembly (API table, `GetBitField`, DMA buffers) and the first of its C++ (`DVDEntity`, built `-Os -fno-exceptions`) | `src/libpe`, with `dvd.h` for the DVD classes the SDK has no header for; 11 members not written yet |
 | libsprite | its comm handler and the sprite engine's program for an MPE (`spriteX`) | `src/libsprite`; `queue.c` and `tga2.c` close (below); the sprite code itself (`libsprite.c`) not written yet |
 | libterm, libmovie | libterm's font (its data from the SDK); `termemu.c` and `playClip.c` are written but don't match (below) | `src/libterm`, `src/libmovie` |
-| libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | 56 of 105 members (41 exactly, 15 but for padding), among them `hsRefCnt`, `hsGMask`, `hsThread`, `hsString`, `hsUnicode`, the streams (`hsInputStream`, `hsOutputStream`, `hsRAMStream`, `hsReadOnlyStream`, `hsFileStream`), `hsGFont`, `hsGBilerp`'s table, the members NUON's configuration leaves empty, the fonts (their data from the SDK), the `hsGIndex8Blitters` blitters, `hsGFontScaler`'s scaler context, and T2K's `tsimem`, `util`, `orion`, `scoder` and `truetype`. All of libAGL was built `-Os` (and without `HS_DEBUGGING`) by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`; `hsGFont_Internal.h`, which it doesn't, is written here) and `src/t2k` (its `autogrid.h` and `t2k.h` from the debugging information of the members built with `-g`, which are all written); 40 written that don't rebuild exactly yet (1,297 of 1,989 functions match in all) and 9 not written yet, and libAGLEffects (17) and libNuonAGL (6) not started |
+| libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | 56 of 105 members (41 exactly, 15 but for padding), among them `hsRefCnt`, `hsGMask`, `hsThread`, `hsString`, `hsUnicode`, the streams (`hsInputStream`, `hsOutputStream`, `hsRAMStream`, `hsReadOnlyStream`, `hsFileStream`), `hsGFont`, `hsGBilerp`'s table, the members NUON's configuration leaves empty, the fonts (their data from the SDK), the `hsGIndex8Blitters` blitters, `hsGFontScaler`'s scaler context, and T2K's `tsimem`, `util`, `orion`, `scoder` and `truetype`. All of libAGL was built `-Os` (and without `HS_DEBUGGING`) by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`; `hsGFont_Internal.h`, which it doesn't, is written here) and `src/t2k` (its `autogrid.h` and `t2k.h` from the debugging information of the members built with `-g`, which are all written); 41 written that don't rebuild exactly yet (1,332 of 1,989 functions match in all) and 8 not written yet, and libAGLEffects (17) and libNuonAGL (6) not started |
 
 "Exactly" allows one difference: the VM Labs tools pad sections with whatever
 was in memory, so a few padding bytes hold junk that changes from build to
@@ -125,6 +125,11 @@ Close, a detail not found yet:
     through a tree of branches where ours computes `abs`, 51 instructions
     shorter, which moves the functions after it), `SetPolyToPoly`,
     `MapRect` and `MapPoints` (register allocation).
+  - `hsGSpriteBlitters`: the two `SPAN_` functions and the 16-bit blend
+    blitters (the original reads a 16-bit pixel sign-extended, and
+    register allocation), the two blend shaders (gcc combines their
+    byte inserts differently) and `BlitSprite` (two stores scheduled the
+    other way round).
   - `glyph` (T2K): `ReadDeltaXYValue` (x and y in each other's
     registers), `New_EmptyGlyph` (one address the original computes
     twice) and `New_GlyphClassT2K` (the original's steps, with the point
@@ -226,7 +231,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (9 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (8 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
