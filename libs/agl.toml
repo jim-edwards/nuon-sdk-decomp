@@ -66,6 +66,9 @@ note = "34 of 35 functions have the original's instructions (libmatch: 24, as th
 [members."hsGMaskBlittersA.o"]
 note = "21 of 25 functions match; DA_SrcOver_Opaque_Blitter::BlitMask schedules the stores of its unrolled bit tests differently (4 instructions shorter), DA_SrcOver_Blitter::DoBWMask allocates other registers (one instruction longer, which moves BlitMask after it) and DA_Shader_Blitter's constructor keeps the device and the mask type in each other's registers"
 
+[members."hsFixedMatrix33.o"]
+note = "26 of 30 functions have the original's instructions (libmatch: 16, as Map4Pt's shorter code moves the functions after it); Map4Pt compares |x| with |y| through a tree of branches where hsABS gives ours abs instructions (51 instructions shorter), and SetPolyToPoly, MapRect and MapPoints allocate other registers"
+
 [members."hsClipLine.o"]
 note = "four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't"
 
