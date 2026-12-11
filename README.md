@@ -31,7 +31,7 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libsprite | its comm handler and the sprite engine's program for an MPE (`spriteX`) | `src/libsprite`; `queue.c` and `tga2.c` close (below); the sprite code itself (`libsprite.c`) not written yet |
 | libterm, libmovie | libterm's font (its data from the SDK); `termemu.c` and `playClip.c` are written but don't match (below) | `src/libterm`, `src/libmovie` |
 | libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | 56 of 105 members (41 exactly, 15 but for padding), among them `hsRefCnt`, `hsGMask`, `hsThread`, `hsString`, `hsUnicode`, the streams (`hsInputStream`, `hsOutputStream`, `hsRAMStream`, `hsReadOnlyStream`, `hsFileStream`), `hsGFont`, `hsGBilerp`'s table, the members NUON's configuration leaves empty, the fonts (their data from the SDK), the `hsGIndex8Blitters` blitters, `hsGFontScaler`'s scaler context, and T2K's `tsimem`, `util`, `orion`, `scoder` and `truetype`. All of libAGL was built `-Os` (and without `HS_DEBUGGING`) by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`; `hsGFont_Internal.h`, which it doesn't, is written here) and `src/t2k` (its `autogrid.h` and `t2k.h` from the debugging information of the members built with `-g`, which are all written); the other 49 written but not rebuilding exactly yet (1,538 of 1,989 functions match in all); libNuonAGL (6) not started |
-| libAGLEffects (AGL's shaders, mask filters, path effects and rasterizers, C++) | 5 of 17 members (3 exactly, 2 but for padding): `hsGTransparentShader`, `hsGSparkleImageFilter`, `hsGEmbossMaskFilter`, `hsGDashPathEffect` and `hsGRegisterAll`. Built like libAGL | `src/libAGLEffects` (the SDK has the headers); 3 written that don't rebuild exactly yet (80 of 249 functions match in all) and 9 not written yet |
+| libAGLEffects (AGL's shaders, mask filters, path effects and rasterizers, C++) | 11 of 17 members (7 exactly, 4 but for padding): `hsGTransparentShader`, `hsGSparkleImageFilter`, `hsGEmbossMaskFilter`, `hsGBlurMaskFilter`, `hsGShaderMaskFilter`, `hsGDashPathEffect`, `hsGWobblePathEffect`, `hsGExtrude`, `hsGBloaterizer`, `hsGExtruderizer` and `hsGRegisterAll`. Built like libAGL | `src/libAGLEffects` (the SDK has the headers); 3 written that don't rebuild exactly yet (174 of 249 functions match in all) and 3 not written yet |
 
 "Exactly" allows one difference: the VM Labs tools pad sections with whatever
 was in memory, so a few padding bytes hold junk that changes from build to
@@ -286,7 +286,7 @@ Close, a detail not found yet:
     own coverage compares without the original's byte conversion, 2
     instructions short).
 
-Not written yet: libAGLEffects (9 members), libNuonAGL, the rest
+Not written yet: libAGLEffects (3 members), libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
