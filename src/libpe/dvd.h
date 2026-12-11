@@ -15,22 +15,23 @@ typedef unsigned long ulong;
 class BitStream {
 public:
 	unsigned long bitPos_;		// bit offset
-	const unsigned char *start_;
+	unsigned char *start_;
 
-	BitStream(const unsigned char *data) : bitPos_(0), start_(data) {}
+	BitStream(unsigned char *data) : bitPos_(0), start_(data) {}
 	void Skip(long bits) { bitPos_ += bits; }
 	unsigned long PreviewBitField(unsigned long width) const;
 	unsigned long GetBitField(unsigned long width);
 	void PutBitField(unsigned long value, unsigned long width);
 	BitStream &operator=(const BitStream &rhs);
-	const unsigned char *Sync();
+	unsigned char *Sync();
 };
 
 class DVD_Locator {
 public:
-	const unsigned char *adr_;
+	unsigned char *adr_;
 
-	DVD_Locator(const unsigned char *p = 0) : adr_(p) {}
+	DVD_Locator(unsigned char *p = 0) : adr_(p) {}
+	void Set(unsigned char *adr) { adr_ = adr; }
 	int IsValid() const { return adr_ != 0; }
 	void Invalidate() { adr_ = 0; }
 	// Point d at the structure byteOffset bytes into this one.
@@ -72,6 +73,7 @@ public:
 class C_ELTM : public TM {
 public:
 	C_ELTM() {}
+	void print();
 };
 
 // A time in frames, with the frame rate in its top bit (set: 30 frames a
@@ -93,18 +95,18 @@ public:
 // Cell playback information, and its table (in a PGC).
 class C_PBI : public DVD_VOBS_Locator {
 public:
-	C_PBI() {}
 	unsigned short cn_;
 
+	C_PBI() {}
 	void SetCN(unsigned short n) { cn_ = n; }
 	void Invalidate() { DVD_VOBS_Locator::Invalidate(); cn_ = 0; }
 };
 
 class C_PBIT : public DVD_VOBS_Locator {
 public:
-	C_PBIT() {}
 	unsigned short cells_;
 
+	C_PBIT() {}
 	unsigned short Cells() const { return cells_; }
 	int Find(C_PBI &c, unsigned short cn);
 };
@@ -114,18 +116,40 @@ public:
 class DSI_GI : public DVD_Locator {
 public:
 	DSI_GI() {}
+	void Get(C_ELTM &c) const { Locate(c, 28); }
+	unsigned long NV_PCK_SCR() const { return BitField(0, 32); }
+	unsigned long NV_PCK_LBN() const { return BitField(32, 32); }
+	unsigned long VOBU_EA() const { return BitField(64, 32); }
+	unsigned long VOBU_1STREF_EA() const { return BitField(96, 32); }
+	unsigned long VOBU_2NDREF_EA() const { return BitField(128, 32); }
+	unsigned long VOBU_3RDREF_EA() const { return BitField(160, 32); }
+	unsigned short VOBU_VOB_IDN() const { return BitField(192, 16); }
+	unsigned short VOBU_C_IDN() const { return BitField(216, 8); }
+	void print();
 };
 class VOBU_SML_CAT : public DVD_Locator {
 public:
 	VOBU_SML_CAT() {}
+	unsigned short ILVU_Flag() const { return BitField(1, 1); }
+	unsigned short PREU_Flag() const { return BitField(0, 1); }
+	unsigned short Unit_Start_Flag() const { return BitField(2, 1); }
+	// (The original reads ILVU_Flag's bit for this.)
+	unsigned short Unit_End_Flag() const { return BitField(1, 1); }
+	void print();
 };
 class VOB_A_STP_PTM : public DVD_Locator {
 public:
 	VOB_A_STP_PTM() {}
+	unsigned long PTM1(int n) const { unsigned long bitOffset = n * 64; return BitField(bitOffset, 32); }
+	unsigned long PTM2(int n) const { unsigned long bitOffset = n * 64 | 32; return BitField(bitOffset, 32); }
+	void print();
 };
 class VOB_A_GAP_LEN : public DVD_Locator {
 public:
 	VOB_A_GAP_LEN() {}
+	unsigned long Len1(int n) const { unsigned long bitOffset = n * 64; return BitField(bitOffset, 32); }
+	unsigned long Len2(int n) const { unsigned long bitOffset = n * 64 | 32; return BitField(bitOffset, 32); }
+	void print();
 };
 
 class SML_PBI : public DVD_Locator {
@@ -134,6 +158,12 @@ public:
 	void Get(VOBU_SML_CAT &v) const { Locate(v, 0); }
 	void Get(VOB_A_STP_PTM &v) const { Locate(v, 20); }
 	void Get(VOB_A_GAP_LEN &v) const { Locate(v, 84); }
+	unsigned long ILVU_EA() const { return BitField(16, 32); }
+	unsigned long NXT_ILVU_SA() const { return BitField(48, 32); }
+	unsigned short NXT_ILVU_SZ() const { return BitField(80, 16); }
+	unsigned long VOB_V_S_PTM() const { return BitField(96, 32); }
+	unsigned long VOB_V_E_PTM() const { return BitField(128, 32); }
+	void print();
 };
 
 class SML_AGLI_Cn_DSTA : public DVD_Locator {
@@ -142,6 +172,10 @@ public:
 
 	SML_AGLI_Cn_DSTA() : angle_(1) {}
 	unsigned long Destination() const { return BitField(1, 31); }
+	unsigned short Angle() const { return angle_; }
+	int Location() const { return BitField(0, 1); }
+	unsigned short ILVU_Size() const { return BitField(32, 16); }
+	void print();
 };
 
 class SML_AGLI : public DVD_Locator {
@@ -149,39 +183,48 @@ public:
 	SML_AGLI() {}
 	void Get(SML_AGLI_Cn_DSTA &s, unsigned short n) const
 		{ Locate(s, (n - 1) * 6); s.angle_ = n; }
+	void print();
 };
 
 // A VOBU some way forward (n_ VOBUs), or backward, in the VOBU search
 // information.
 class FWDI_n : public DVD_Locator {
 public:
-	FWDI_n() {}
 	unsigned long n_;
 
+	FWDI_n() {}
+	unsigned long N() const { return n_; }
 	void SetN(unsigned long n) { n_ = n; }
+	void print();
 };
 class FWDI_Next : public DVD_Locator {
 public:
 	FWDI_Next() {}
+	void print();
 };
 class FWDI_Video : public DVD_Locator {
 public:
 	FWDI_Video() {}
+	void print();
 };
 class BWDI_n : public DVD_Locator {
 public:
-	BWDI_n() {}
 	unsigned long n_;
 
+	BWDI_n() {}
+	unsigned long N() const { return n_; }
 	void SetN(unsigned long n) { n_ = n; }
+	void print();
 };
 class BWDI_Prev : public DVD_Locator {
 public:
 	BWDI_Prev() {}
+	void print();
 };
 class BWDI_Video : public DVD_Locator {
 public:
 	BWDI_Video() {}
+	void print();
 };
 
 class VOBU_SRI : public DVD_Locator {
@@ -193,19 +236,23 @@ public:
 	void Get(BWDI_Video &b) const { Locate(b, 164); }
 	int Find(FWDI_n &f, int n);
 	int Find(BWDI_n &b, int n);
+	void print();
 };
 
 class A_SYNCA : public DVD_Locator {
 public:
 	A_SYNCA() {}
+	void print();
 };
 class SP_SYNCA : public DVD_Locator {
 public:
 	SP_SYNCA() {}
+	void print();
 };
 class SYNCI : public DVD_Locator {
 public:
 	SYNCI() {}
+	void print();
 };
 
 class DSI : public DVD_Locator {
@@ -216,6 +263,7 @@ public:
 	void Get(SML_AGLI &s) const { Locate(s, 180); }
 	void Get(VOBU_SRI &v) const { Locate(v, 234); }
 	void Get(SYNCI &s) const { Locate(s, 402); }
+	void print();
 };
 
 // The highlight status, in the highlight general information.
@@ -283,7 +331,6 @@ public:
 class NV_PKT : public DVD_Locator {
 public:
 	NV_PKT() {}
-	void Set(unsigned char *adr) { adr_ = adr; }
 	void Get(PCI &p) const { Locate(p, 7); }
 	void Get(DSI &d) const { Locate(d, 993); }
 };

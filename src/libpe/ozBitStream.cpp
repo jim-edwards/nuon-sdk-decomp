@@ -60,7 +60,7 @@ BitStream &BitStream::operator=(const BitStream &rhs)
 }
 
 // Moves the buffer to the byte the position is in.
-const unsigned char *BitStream::Sync()
+unsigned char *BitStream::Sync()
 {
 	start_ += bitPos_ >> 3;
 	bitPos_ &= 7;
