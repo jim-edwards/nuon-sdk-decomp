@@ -125,7 +125,7 @@ void hsGStreamPlayback::Playback(hsInputStream* stream, hsGDevice* device)
 			attr.SetFontID(stream->ReadSwap32());
 			break;
 		case kFontIndex_hsGStreamOpCode:
-			attr.SetFontID(fData->fFontDict.Get(stream->ReadSwap32()));
+			attr.SetFontID(fData->fFontDict.IndexToFont(stream->ReadSwap32()));
 			break;
 		case kFontName_hsGStreamOpCode: {
 			char	name[64 + 1];
@@ -136,7 +136,7 @@ void hsGStreamPlayback::Playback(hsInputStream* stream, hsGDevice* device)
 
 			UInt32	fontID = hsGFontList::Find(hsGFontList::kFullName, name);
 
-			fData->fFontDict.Append(fontID);
+			fData->fFontDict.RegisterFont(fontID);
 			attr.SetFontID(fontID);
 			break;
 		}
