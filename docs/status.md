@@ -5,7 +5,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 40 | 14 | 0 | 31 | 20 | 0 | 1100/1989 |
+| libAGL.a | 105 | 40 | 14 | 0 | 32 | 19 | 0 | 1126/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
@@ -16,7 +16,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | libjpeg.a | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 340/340 |
 | libm3dl.a | 42 | 26 | 1 | 7 | 5 | 3 | 0 | 374/405 |
 | libmgl.a | 23 | 23 | 0 | 0 | 0 | 0 | 0 | 429/429 |
-| libmltxt.a | 19 | 7 | 0 | 0 | 11 | 1 | 0 | 29/190 |
+| libmltxt.a | 19 | 7 | 0 | 0 | 12 | 0 | 0 | 29/190 |
 | libmml2d.a | 62 | 59 | 3 | 0 | 0 | 0 | 0 | 897/897 |
 | libmml3d.a | 11 | 7 | 4 | 0 | 0 | 0 | 0 | 159/159 |
 | libmovie.a | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 1/8 |
@@ -77,6 +77,7 @@ Members marked match or nosrc aren't listed below.
 | hsSfnt.o | diff | 15/16 | text: contents differ; 15 of 16 functions match; ApplyCmap_Src16_Format2 (same size) keeps the character and its high byte in other registers: the original tests the high byte for zero, and ours, written that way, drops a copy of the character, so ours tests the character against 256 |
 | hsWide.o | diff | 0/8 | text: relocations differ; text: size 2472, original 2492; data: relocations differ; data: contents differ; symbols differ; Div(const hsWide*) has the original's instructions; the other seven functions have the original's steps with registers allocated or instructions scheduled differently (Sqrt by one instruction's placement) |
 | directDraw.o | diff | 1/6 | text: relocations differ; text: contents differ; data: relocations differ; data: contents differ; symbols differ; 5 of 6 functions have the original's instructions; movBsysBloc has the original's steps but allocates its registers differently and comes out one instruction longer, which moves the functions after it (so libmatch counts only movLlocBsys) |
+| autogrid.o | diff | 26/58 | text: relocations differ; text: size 20212, original 20244; symbols differ; 52 of 58 functions have the original's instructions at moved addresses; ag_FindPointPairs (two masks kept in registers in the original), ag_LINK (a conversion's registers), ag_ADJUSTSPACING (a delay slot), ag_FindLinks (the original keeps its swap temporary on the stack), ag_ProcessOutline (two parameters' registers) and ag_SetUpCvt (registers, and a copy of the rounded x height) differ; the text is 32 bytes shorter |
 | glyph.o | diff | 5/8 | text: relocations differ; text: size 4568, original 4604; symbols differ; 5 of 8 functions have the original's instructions; ReadDeltaXYValue keeps x and y in each other's registers, New_EmptyGlyph computes the y array's address once where the original computes it twice, and New_GlyphClassT2K spills a field's address where the original spills the point count (14 instructions shorter) |
 | hstrat97.o | diff | 0/4 | text: relocations differ; text: size 7228, original 7204; symbols differ; the original's steps throughout (the text 24 bytes longer): ag_DoGlyphProgram97 differs in register allocation and spills, isComplexChar in the scheduling of its polynomial, and downHeap's first loop is tested at the top and the bottom where ours jumps to one test at the bottom, which moves HeapSort (the same code) |
 | shapet.o | diff | 2/3 | text: relocations differ; text: size 2012, original 2044; ComputeIntersection and tsi_SHAPET_BOLD_METRICS have the original's instructions; tsi_SHAPET_BOLD_GLYPH has the original's steps (offset each edge, meet the neighbours, collapse turned edges, average runs of one x, rewinding the index) but allocates registers and stack slots differently and comes out 8 instructions shorter |
@@ -168,6 +169,7 @@ Members marked match or nosrc aren't listed below.
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
+| autogrid.o | diff | 0/58 | text: relocations differ; text: size 20372, original 22400; symbols differ |
 | ghints.o | diff | 0/5 | text: relocations differ; text: size 3996, original 5092; symbols differ |
 | glyph.o | diff | 0/4 | text: relocations differ; text: size 4584, original 3556; symbols differ |
 | hstrat97.o | diff | 0/4 | text: relocations differ; text: size 7304, original 9220; rodata: padding differs; symbols differ |

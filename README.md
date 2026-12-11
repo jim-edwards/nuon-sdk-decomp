@@ -30,7 +30,7 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libpe | its assembly (API table, `GetBitField`, DMA buffers) and the first of its C++ (`DVDEntity`, built `-Os -fno-exceptions`) | `src/libpe`, with `dvd.h` for the DVD classes the SDK has no header for; 11 members not written yet |
 | libsprite | its comm handler and the sprite engine's program for an MPE (`spriteX`) | `src/libsprite`; `queue.c` and `tga2.c` close (below); the sprite code itself (`libsprite.c`) not written yet |
 | libterm, libmovie | libterm's font (its data from the SDK); `termemu.c` and `playClip.c` are written but don't match (below) | `src/libterm`, `src/libmovie` |
-| libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | 54 of 105 members (40 exactly, 14 but for padding), among them `hsRefCnt`, `hsGMask`, `hsThread`, `hsString`, `hsUnicode`, the streams (`hsInputStream`, `hsOutputStream`, `hsRAMStream`, `hsReadOnlyStream`, `hsFileStream`), `hsGFont`, `hsGBilerp`'s table, the members NUON's configuration leaves empty, the fonts (their data from the SDK), and T2K's `tsimem`, `util`, `orion`, `scoder` and `truetype`. All of libAGL was built `-Os` (and without `HS_DEBUGGING`) by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`; `hsGFont_Internal.h`, which it doesn't, is written here) and `src/t2k` (its `autogrid.h` and `t2k.h` from the debugging information of the members built with `-g`); 31 written that don't rebuild exactly yet (1,100 of 1,989 functions match in all) and 20 not written yet, and libAGLEffects (17) and libNuonAGL (6) not started |
+| libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | 54 of 105 members (40 exactly, 14 but for padding), among them `hsRefCnt`, `hsGMask`, `hsThread`, `hsString`, `hsUnicode`, the streams (`hsInputStream`, `hsOutputStream`, `hsRAMStream`, `hsReadOnlyStream`, `hsFileStream`), `hsGFont`, `hsGBilerp`'s table, the members NUON's configuration leaves empty, the fonts (their data from the SDK), and T2K's `tsimem`, `util`, `orion`, `scoder` and `truetype`. All of libAGL was built `-Os` (and without `HS_DEBUGGING`) by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`; `hsGFont_Internal.h`, which it doesn't, is written here) and `src/t2k` (its `autogrid.h` and `t2k.h` from the debugging information of the members built with `-g`, which are all written); 32 written that don't rebuild exactly yet (1,126 of 1,989 functions match in all) and 19 not written yet, and libAGLEffects (17) and libNuonAGL (6) not started |
 
 "Exactly" allows one difference: the VM Labs tools pad sections with whatever
 was in memory, so a few padding bytes hold junk that changes from build to
@@ -172,6 +172,13 @@ Close, a detail not found yet:
     `T2K_NewTransformation` and `T2K_RenderGlyphInternal` (the original's
     steps, with some values in other callee-saved registers; the
     original's size).
+  - `autogrid` (T2K's auto-hinter, built with `-g`): `ag_FindPointPairs`
+    (two masks the original keeps in registers), `ag_LINK` (a
+    conversion's registers), `ag_ADJUSTSPACING` (a delay slot),
+    `ag_FindLinks` (the original keeps its swap temporary on the stack),
+    `ag_ProcessOutline` (two parameters in other registers) and
+    `ag_SetUpCvt` (registers, and a copy of the rounded x height); the
+    text is 32 bytes shorter, which moves the functions after them.
   - `t1` (T2K's Type 1 font reader, built with `-g`):
     `PSNameToCodeFromEncodingVector` (the original's steps, with the
     address of `t->decryptedData` computed in its loop where the original
@@ -186,7 +193,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (20 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (19 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 

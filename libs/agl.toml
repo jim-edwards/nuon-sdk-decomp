@@ -144,6 +144,11 @@ cflags = ["-Os", "-g", "-D__profile__=1"]
 note = "the original's steps throughout (the text 24 bytes longer): ag_DoGlyphProgram97 differs in register allocation and spills, isComplexChar in the scheduling of its polynomial, and downHeap's first loop is tested at the top and the bottom where ours jumps to one test at the bottom, which moves HeapSort (the same code)"
 
 # Built with -g
+[members."autogrid.o"]
+cflags = ["-Os", "-g", "-D__profile__=1"]
+note = "52 of 58 functions have the original's instructions at moved addresses; ag_FindPointPairs (two masks kept in registers in the original), ag_LINK (a conversion's registers), ag_ADJUSTSPACING (a delay slot), ag_FindLinks (the original keeps its swap temporary on the stack), ag_ProcessOutline (two parameters' registers) and ag_SetUpCvt (registers, and a copy of the rounded x height) differ; the text is 32 bytes shorter"
+
+# Built with -g
 [members."truetype.o"]
 cflags = ["-Os", "-g", "-D__profile__=1"]
 
