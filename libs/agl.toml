@@ -142,3 +142,8 @@ note = "6 of 11 functions have the original's instructions; MakeEdgeList and Mak
 [members."hstrat97.o"]
 cflags = ["-Os", "-g", "-D__profile__=1"]
 note = "the original's steps throughout (the text 24 bytes longer): ag_DoGlyphProgram97 differs in register allocation and spills, isComplexChar in the scheduling of its polynomial, and downHeap's first loop is tested at the top and the bottom where ours jumps to one test at the bottom, which moves HeapSort (the same code)"
+
+# Built with -g
+[members."t2k.o"]
+cflags = ["-Os", "-g", "-D__profile__=1"]
+note = "13 of 16 functions have the original's instructions; T2KDoGriddingSetUp, T2K_NewTransformation and T2K_RenderGlyphInternal have the original's steps with some values in other callee-saved registers (and so a few delay slots filled differently); the text is the original's size"
