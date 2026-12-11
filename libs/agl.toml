@@ -60,6 +60,9 @@ note = "12 of 16 functions have the original's instructions; cap_to (the origina
 [members."hsGSpriteBlittersClut8.o"]
 note = "25 of 38 functions match (cmp: 32 of 38 have the original's instructions); the two Xfer blitters' Blit test for a transparent index through a branch reorg fills from its target, where the original copies the flags and jumps over the -1, 5 instructions shorter, and the four Blend blits differ in register allocation and decode a color in another order. The text is 32 bytes longer, which moves the labels and vtables after them"
 
+[members."hsGScalerContextT2K.o"]
+note = "34 of 35 functions have the original's instructions (libmatch: 24, as the constructor's shorter code moves the functions after it); in the constructor gcc keeps the constant 0 stored to fRenderFlags (for fDoesKerning's false) and fEntry's address in registers, where the original loads the 0 and computes the address again. The exception labels are numbered from a counter that matches the original's (HSScan.h and hsGPathEffect.h at the top, hsGSBitContext.h before CreateContext) up to ConvertGlyphToPath, then runs 2 to 14 lower"
+
 [members."hsClipLine.o"]
 note = "four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't"
 

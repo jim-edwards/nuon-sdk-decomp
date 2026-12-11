@@ -5,19 +5,19 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 40 | 16 | 0 | 37 | 12 | 0 | 1236/1989 |
+| libAGL.a | 105 | 41 | 15 | 0 | 38 | 11 | 0 | 1260/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
 | libc.a | 244 | 235 | 8 | 0 | 1 | 0 | 0 | 344/347 |
-| libgcc.a | 77 | 76 | 1 | 0 | 0 | 0 | 0 | 296/296 |
+| libgcc.a | 77 | 77 | 0 | 0 | 0 | 0 | 0 | 296/296 |
 | libiostream.a | 57 | 54 | 3 | 0 | 0 | 0 | 0 | 725/725 |
 | libio.a | 49 | 45 | 4 | 0 | 0 | 0 | 0 | 145/145 |
 | libjpeg.a | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 340/340 |
 | libm3dl.a | 42 | 26 | 1 | 7 | 5 | 3 | 0 | 374/405 |
 | libmgl.a | 23 | 23 | 0 | 0 | 0 | 0 | 0 | 429/429 |
 | libmltxt.a | 19 | 7 | 0 | 0 | 12 | 0 | 0 | 29/190 |
-| libmml2d.a | 62 | 59 | 3 | 0 | 0 | 0 | 0 | 897/897 |
+| libmml2d.a | 62 | 60 | 2 | 0 | 0 | 0 | 0 | 897/897 |
 | libmml3d.a | 11 | 7 | 4 | 0 | 0 | 0 | 0 | 159/159 |
 | libmovie.a | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 1/8 |
 | libm_p.a | 162 | 162 | 0 | 0 | 0 | 0 | 0 | 184/184 |
@@ -40,6 +40,7 @@ Members marked match or nosrc aren't listed below.
 |---|---|---:|---|
 | HSScan_Anti.o | pad | 15/15 | rodata: padding differs |
 | hsGSbitContext.o | diff | 20/21 | text: contents differ; symbols differ; 20 of 21 functions have the original's instructions and the text is the original's size; LoadGlyphMetrics keeps the glyph and the glyph info in each other's registers. The symbols differ in their numbers: gcc numbers the exception regions' labels (LEHB/LEHE) and the two function-local static buffers (data___N, dataNumUInt32s___N) from a counter that runs 207 to 294 higher in the original, advanced by code we haven't identified |
+| hsGScalerContextT2K.o | diff | 24/35 | text: relocations differ; text: contents differ; data: relocations differ; data: contents differ; rodata: relocations differ; exceptb: relocations differ; symbols differ; 34 of 35 functions have the original's instructions (libmatch: 24, as the constructor's shorter code moves the functions after it); in the constructor gcc keeps the constant 0 stored to fRenderFlags (for fDoesKerning's false) and fEntry's address in registers, where the original loads the 0 and computes the address again. The exception labels are numbered from a counter that matches the original's (HSScan.h and hsGPathEffect.h at the top, hsGSBitContext.h before CreateContext) up to ConvertGlyphToPath, then runs 2 to 14 lower |
 | HSScan_EdgeList.o | diff | 7/10 | text: relocations differ; text: contents differ; data: relocations differ; data: contents differ; symbols differ; 9 of 10 functions have the original's instructions (FillEdgeList_NoClip, _RectClip, _RgnClip, FillEdgeList, UpdateCurveEdge, the static ComputeEdgeListBounds and the type-info functions); PrepareEdgeList's heap sort has the original's steps with its element addresses computed another way, and gcc names its static buffer gEdgePtrStorage___843 where the original has ___867 (gcc numbers it from a label counter that headers advance; polyEdge's header, HSScan_EdgeList.h here, isn't in the SDK) |
 | HSScan_Hairline.o | diff | 5/11 | text: relocations differ; text: size 5752, original 5720; data: relocations differ; data: contents differ; exceptb: relocations differ; symbols differ; 9 of 11 functions have the original's instructions; HSScan::HairLine and HairRect have the original's steps with their variables in other callee-saved registers (HairRect one instruction longer) |
 | HSScan_Path.o | diff | 5/16 | text: relocations differ; text: size 4320, original 4352; data: relocations differ; data: size 724, original 740; rodata: relocations differ; rodata: padding differs; exceptb: relocations differ; symbols differ; MakePolyEdge, CheckClip, RoundAndFilter, the HSScanHandler functions, Swap and the type-info functions have the original's instructions; MakeEdgeFromQuad and MakeEdgeFromCubic have the original's steps in other registers (the cubic four instructions shorter), MakeEdgeListFromPath other registers and one shared call tail kept apart, and FillPath one callee-saved register fewer, so the functions after them move |
@@ -72,7 +73,6 @@ Members marked match or nosrc aren't listed below.
 | hsGTextContext.o | diff | 14/20 | text: relocations differ; text: contents differ; data: relocations differ; data: size 916, original 924; rodata: relocations differ; rodata: padding differs; exceptb: relocations differ; symbols differ; 17 of 20 functions have the original's instructions; the constructor keeps the underline's offset and thickness in other registers, ApplyExtraSpace allocates its registers differently (one more callee-saved register in the original), and GetPositions computes the glyphs' end in another order around the GetMetrics call (all the original's size) |
 | hsGTextOnPath.o | diff | 1/5 | text: relocations differ; text: size 1984, original 2008; data: relocations differ; data: contents differ; rodata: relocations differ; exceptb: relocations differ; exceptb: size 176, original 164; symbols differ; Draw has the original's instructions; DoTextOnPath has the original's steps, but ours keeps the addresses of the text-path iterator and the point array in registers across its loop (the original recomputes them at each use) and comes out 13 instructions longer, which moves Draw |
 | hsGXferMode.o | diff | 11/26 | text: relocations differ; text: size 3320, original 3400; data: relocations differ; data: contents differ; rodata: relocations differ; symbols differ; 22 of 26 functions match; hsGOpaqueMode::ResolveColors8 has the original's steps in other registers, and hsGAlphaMode's ResolveColors555, ResolveColors8 and ResolveAlpha differ more (the original reads the alpha bytes sign-extended, as if through a private helper with signed types) |
-| hsInputStream.o | pad | 22/22 | rodata: padding differs |
 | hsMemory.o | diff | 37/45 | text: relocations differ; text: contents differ; data: relocations differ; data: padding differs; symbols differ; 40 of 45 functions match; hsChunkAllocator::Allocate and the iterator's ResetToTail, Next, NextCount and Prev have the original's steps in other registers or order (the original reads a block's stop before the element size) |
 | hsOutputStream.o | pad | 23/23 | rodata: padding differs |
 | hsPathMath.o | diff | 1/5 | text: relocations differ; text: size 1952, original 1920; data: relocations differ; data: contents differ; symbols differ; not byte for byte yet: QuadSegment has the original's instructions but other registers; CubicSegment differs more |
@@ -123,12 +123,6 @@ Members marked match or nosrc aren't listed below.
 | puts.o | pad | 2/2 | rodata: padding differs |
 | tmpnam.o | pad | 5/5 | rodata: padding differs |
 
-## libgcc.a
-
-| Member | Status | Functions | Notes |
-|---|---|---:|---|
-| _cmpsf2.o | pad | 2/2 | text: padding differs |
-
 ## libiostream.a
 
 | Member | Status | Functions | Notes |
@@ -170,7 +164,7 @@ Members marked match or nosrc aren't listed below.
 | math.o | flag | 13/13 | text: marked as holding data (words in the code) |
 | aabb.o | diff | 0/2 | text: relocations differ; text: size 468, original 520; symbols differ; AABB.C is C: the makefile names it aabb.c, which Windows finds |
 | scrmode.o | diff | 0/15 | text: relocations differ; text: size 6856, original 12348; symbols differ |
-| mprinltb.o | pad | 175/175 | inn1A1: padding differs |
+| mprinltb.o | pad | 175/175 | inn061: padding differs; inn063: padding differs; inn1A1: padding differs |
 
 ## libmltxt.a
 
@@ -195,7 +189,6 @@ Members marked match or nosrc aren't listed below.
 |---|---|---:|---|
 | rsqrt.o | pad | 1/1 | text: padding differs |
 | odma.o | pad | 1/1 | text: padding differs |
-| mlseq.o | pad | 6/6 | rodata: padding differs |
 
 ## libmml3d.a
 
