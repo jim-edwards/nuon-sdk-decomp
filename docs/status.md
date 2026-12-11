@@ -5,7 +5,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 41 | 15 | 0 | 38 | 11 | 0 | 1260/1989 |
+| libAGL.a | 105 | 41 | 15 | 0 | 39 | 10 | 0 | 1281/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
@@ -63,6 +63,7 @@ Members marked match or nosrc aren't listed below.
 | hsGHitTestDevice.o | diff | 38/39 | text: contents differ; rodata: padding differs; 38 of 39 functions match; HitTestXferMode::ResolveAlpha (inline in its private class) tests the second loop at the top where ours tests it at the bottom |
 | hsGIndex8Blitters.o | pad | 26/26 | rodata: padding differs |
 | hsGMask.o | pad | 2/2 | text: padding differs |
+| hsGMaskBlittersA.o | diff | 21/25 | text: relocations differ; text: contents differ; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; exceptb: relocations differ; symbols differ; 21 of 25 functions match; DA_SrcOver_Opaque_Blitter::BlitMask schedules the stores of its unrolled bit tests differently (4 instructions shorter), DA_SrcOver_Blitter::DoBWMask allocates other registers (one instruction longer, which moves BlitMask after it) and DA_Shader_Blitter's constructor keeps the device and the mask type in each other's registers |
 | hsGMaskFilter.o | diff | 6/17 | text: relocations differ; text: size 2516, original 2488; data: relocations differ; data: size 704, original 712; rodata: relocations differ; exceptb: relocations differ; symbols differ; FilterPath has the original's steps but keeps more values in registers (it saves v6) and tests the clip into a flag; it comes out 14 bytes shorter, which moves the functions after it; the other 16 functions have the original's instructions |
 | hsGPostScriptDevice.o | pad | 29/29 | rodata: padding differs |
 | hsGSVGDevice.o | diff | 12/26 | text: relocations differ; text: size 6400, original 6368; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; exceptb: relocations differ; symbols differ; 25 of 26 functions have the original's instructions; in PrintfPath gcse gives the moveto case the points' address the loop's Next call computes, which the original recomputes, 7 instructions longer, which moves the functions after it |
