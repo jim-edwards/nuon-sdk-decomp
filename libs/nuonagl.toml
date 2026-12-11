@@ -1,3 +1,18 @@
-# NUON AGL glue. No source yet.
+# NUON's AGL glue: the channel managers that show AGL's pixmaps on the OSD
+# and main video channels, the raster device and the YCC color tables
+# (include/impulse has their headers). Built like libAGL, -Os with SDK
+# release 2's compiler, with exceptions and -g.
 archive = "lib/libNuonAGL.a"
 toolchain = "win32"
+source = ["../src/libNuonAGL"]
+include = ["sdk:include/impulse"]
+cflags = ["-Os", "-D__profile__=1"]
+
+[members."NuonChannelManager.o"]
+note = "All but ConfigChannel match; it lays out its returns of 0 and -1 in another order"
+
+[members."NuonGamesChannelManager.o"]
+note = "All but ConfigChannel match; it lays out its returns of 0 and -1 in another order"
+
+[members."NuonPlatformChannelManager.o"]
+note = "All but the 7-argument InitPixmaps match; it keeps the pixmap memory in another register"
