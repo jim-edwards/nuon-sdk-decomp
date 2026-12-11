@@ -12,3 +12,6 @@ note = "The constructor has the original's steps but one load delay slot the ori
 
 [members."hsGCrackPathEffect.o"]
 note = "14 of 15 functions match; Filter keeps the path length in a register where the original spills it (3 instructions short)"
+
+[members."hsGScatterMaskFilter.o"]
+note = "16 of 17 functions have the original's instructions (libmatch: 8); Filter compares each sample with the pixel's own coverage without the byte conversion the original does first (2 instructions short, which moves the functions after it)"
