@@ -48,6 +48,9 @@ ccpatch = ["--pid", "1484"]
 [members."hsGBitmapBlitters.o"]
 note = "18 of 22 functions have the original's instructions (the inline constructors, destructors, type_info functions and BitmapXfer_16_Blitter); the three Dst16 Blit functions and ChooseBitmapBlitter differ in register allocation, and the perspective blitter's clamps, whose below-zero cases the original moves out of line, make it two instructions shorter, which moves the functions after it"
 
+[members."hsGSVGDevice.o"]
+note = "25 of 26 functions have the original's instructions; in PrintfPath gcse gives the moveto case the points' address the loop's Next call computes, which the original recomputes, 7 instructions longer, which moves the functions after it"
+
 [members."hsClipLine.o"]
 note = "four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't"
 

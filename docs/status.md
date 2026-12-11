@@ -5,7 +5,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 41 | 15 | 0 | 33 | 16 | 0 | 1177/1989 |
+| libAGL.a | 105 | 41 | 15 | 0 | 34 | 15 | 0 | 1189/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
@@ -62,6 +62,7 @@ Members marked match or nosrc aren't listed below.
 | hsGMask.o | pad | 2/2 | text: padding differs |
 | hsGMaskFilter.o | diff | 6/17 | text: relocations differ; text: size 2516, original 2488; data: relocations differ; data: size 704, original 712; rodata: relocations differ; exceptb: relocations differ; symbols differ; FilterPath has the original's steps but keeps more values in registers (it saves v6) and tests the clip into a flag; it comes out 14 bytes shorter, which moves the functions after it; the other 16 functions have the original's instructions |
 | hsGPostScriptDevice.o | pad | 29/29 | rodata: padding differs |
+| hsGSVGDevice.o | diff | 12/26 | text: relocations differ; text: size 6400, original 6368; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; exceptb: relocations differ; symbols differ; 25 of 26 functions have the original's instructions; in PrintfPath gcse gives the moveto case the points' address the loop's Next call computes, which the original recomputes, 7 instructions longer, which moves the functions after it |
 | hsGShader.o | pad | 19/19 | rodata: padding differs |
 | hsGStdSizeable.o | pad | 13/13 | rodata: padding differs |
 | hsGStreamDevice.o | pad | 34/34 | rodata: padding differs |

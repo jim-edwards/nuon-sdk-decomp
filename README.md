@@ -30,7 +30,7 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libpe | its assembly (API table, `GetBitField`, DMA buffers) and the first of its C++ (`DVDEntity`, built `-Os -fno-exceptions`) | `src/libpe`, with `dvd.h` for the DVD classes the SDK has no header for; 11 members not written yet |
 | libsprite | its comm handler and the sprite engine's program for an MPE (`spriteX`) | `src/libsprite`; `queue.c` and `tga2.c` close (below); the sprite code itself (`libsprite.c`) not written yet |
 | libterm, libmovie | libterm's font (its data from the SDK); `termemu.c` and `playClip.c` are written but don't match (below) | `src/libterm`, `src/libmovie` |
-| libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | 56 of 105 members (41 exactly, 15 but for padding), among them `hsRefCnt`, `hsGMask`, `hsThread`, `hsString`, `hsUnicode`, the streams (`hsInputStream`, `hsOutputStream`, `hsRAMStream`, `hsReadOnlyStream`, `hsFileStream`), `hsGFont`, `hsGBilerp`'s table, the members NUON's configuration leaves empty, the fonts (their data from the SDK), the `hsGIndex8Blitters` blitters, `hsGFontScaler`'s scaler context, and T2K's `tsimem`, `util`, `orion`, `scoder` and `truetype`. All of libAGL was built `-Os` (and without `HS_DEBUGGING`) by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`; `hsGFont_Internal.h`, which it doesn't, is written here) and `src/t2k` (its `autogrid.h` and `t2k.h` from the debugging information of the members built with `-g`, which are all written); 33 written that don't rebuild exactly yet (1,177 of 1,989 functions match in all) and 16 not written yet, and libAGLEffects (17) and libNuonAGL (6) not started |
+| libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | 56 of 105 members (41 exactly, 15 but for padding), among them `hsRefCnt`, `hsGMask`, `hsThread`, `hsString`, `hsUnicode`, the streams (`hsInputStream`, `hsOutputStream`, `hsRAMStream`, `hsReadOnlyStream`, `hsFileStream`), `hsGFont`, `hsGBilerp`'s table, the members NUON's configuration leaves empty, the fonts (their data from the SDK), the `hsGIndex8Blitters` blitters, `hsGFontScaler`'s scaler context, and T2K's `tsimem`, `util`, `orion`, `scoder` and `truetype`. All of libAGL was built `-Os` (and without `HS_DEBUGGING`) by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`; `hsGFont_Internal.h`, which it doesn't, is written here) and `src/t2k` (its `autogrid.h` and `t2k.h` from the debugging information of the members built with `-g`, which are all written); 34 written that don't rebuild exactly yet (1,189 of 1,989 functions match in all) and 15 not written yet, and libAGLEffects (17) and libNuonAGL (6) not started |
 
 "Exactly" allows one difference: the VM Labs tools pad sections with whatever
 was in memory, so a few padding bytes hold junk that changes from build to
@@ -92,6 +92,9 @@ Close, a detail not found yet:
   - `directDraw`: `movBsysBloc` (the original's steps in other registers,
     one instruction longer, which moves the functions after it).
   - `hsClipLine`: four compares the other way round.
+  - `hsGSVGDevice`: `PrintfPath` (gcse shares an address the original
+    computes twice; 7 instructions longer, which moves the functions after
+    it).
   - `hsGBitmapBlitters`: the three blitters that draw a 32-bit bitmap onto
     a 16-bit device and `ChooseBitmapBlitter` (register allocation; the
     perspective blitter clamps its source point in a different order, two
@@ -197,7 +200,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (16 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (15 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
