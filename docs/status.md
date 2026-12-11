@@ -5,7 +5,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 41 | 14 | 0 | 32 | 18 | 0 | 1152/1989 |
+| libAGL.a | 105 | 41 | 15 | 0 | 32 | 17 | 0 | 1176/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
@@ -53,6 +53,7 @@ Members marked match or nosrc aren't listed below.
 | hsGEmbossShader.o | diff | 1/4 | text: relocations differ; text: size 1072, original 1104; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; symbols differ; ShadeSpan doesn't match yet (the original keeps each color in registers and reads the mask as signed bytes); the constructor and destructor do |
 | hsGFont.o | pad | 16/16 | rodata: padding differs |
 | hsGFontList.o | pad | 32/32 | rodata: padding differs |
+| hsGFontScaler.o | pad | 24/24 | rodata: padding differs |
 | hsGFontT2K.o | diff | 38/38 | symbols differ; all code and data match; the function-local static is named _gNameTable___291 where the original has ___300 (gcc numbers it from a counter that the unshipped hsGFont_Internal.h and other headers advance) |
 | hsGGlyphCache.o | diff | 52/52 | exceptb: relocations differ; all 53 functions and the data match; the exception regions' labels (LEHB/LEHE, named in exceptb's relocations) are numbered 41 lower than the original's: gcc numbers them from a counter that the inline functions of the headers a file includes advance, and the original included headers we haven't identified |
 | hsGHitTestDevice.o | diff | 38/39 | text: contents differ; rodata: padding differs; 38 of 39 functions match; HitTestXferMode::ResolveAlpha (inline in its private class) tests the second loop at the top where ours tests it at the bottom |
