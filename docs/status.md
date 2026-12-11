@@ -25,7 +25,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | libmutil.a | 15 | 14 | 1 | 0 | 0 | 0 | 0 | 42/42 |
 | libnise.a | 4 | 0 | 1 | 2 | 1 | 0 | 0 | 18/48 |
 | libNuonAGL.a | 6 | 1 | 0 | 0 | 5 | 0 | 0 | 98/138 |
-| libpe.a | 17 | 9 | 3 | 0 | 2 | 3 | 0 | 34/88 |
+| libpe.a | 17 | 9 | 3 | 0 | 3 | 2 | 0 | 42/88 |
 | librombios.a | 6 | 2 | 4 | 0 | 0 | 0 | 0 | 8/8 |
 | libsprite.a | 5 | 3 | 0 | 0 | 2 | 0 | 0 | 27/34 |
 | libstdc++.a | 74 | 70 | 4 | 0 | 0 | 0 | 0 | 1139/1139 |
@@ -263,6 +263,7 @@ Members marked match or nosrc aren't listed below.
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
+| ESU_NV_PCK.o | diff | 8/14 | text: relocations differ; text: size 2652, original 2628; symbols differ; not byte for byte: Evaluate (the original tests the top-field phase after reading the VOBU's end time), Next and StartPTM (register allocation and scheduling) |
 | HLI.o | pad | 1/1 | text: padding differs |
 | TM.o | diff | 3/4 | text: size 1736, original 1740; not byte for byte: operator= (the original copies the four bytes from fixed bases, ours through moving pointers) |
 | tmVar.o | diff | 0/2 | text: relocations differ; text: size 360, original 356; rodata: padding differs; not byte for byte: print computes all of printf's arguments before it pushes them, and both functions clear the frame rate's bit with a rotated immediate (and #-2,<>#1) |

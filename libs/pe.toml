@@ -16,3 +16,6 @@ note = "not byte for byte: operator= (the original copies the four bytes from fi
 
 [members."tmVar.o"]
 note = "not byte for byte: print computes all of printf's arguments before it pushes them, and both functions clear the frame rate's bit with a rotated immediate (and #-2,<>#1)"
+
+[members."ESU_NV_PCK.o"]
+note = "not byte for byte: Evaluate (the original tests the top-field phase after reading the VOBU's end time), Next and StartPTM (register allocation and scheduling)"
