@@ -72,6 +72,9 @@ note = "26 of 30 functions have the original's instructions (libmatch: 16, as Ma
 [members."hsGSpriteBlitters.o"]
 note = "35 of 46 functions match (cmp: 39); SPAN_SpriteBlit_Blend_Alpha_D16 and SPAN_SpriteBlit_Alpha_D16 load the device pixel sign-extended where ours zero-extends (and allocate other registers), SpriteBlit_Blend_D16's Blit and BlitTile allocate other registers, the SolidBlend and AlphaBlend shaders combine their byte inserts differently, and BlitSprite schedules two stores the other way round"
 
+[members."hsGBitmapShaderWorkers.o"]
+note = "31 of 38 functions have the original's instructions (libmatch: 4, as the ShadeSpans' sizes move everything after them); the seven ShadeSpans differ in register allocation, in the clamps (the original moves the below-zero case out of line, as in hsGBitmapBlitters) and in the scheduling of the bilinear sums. hsGBitmapCoreShader.h gains the class's data members"
+
 [members."hsClipLine.o"]
 note = "four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't"
 
