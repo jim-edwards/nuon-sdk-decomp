@@ -124,6 +124,39 @@ public:
 	int IsValid();
 };
 
+// The disc: reads through the presentation engine's API (dvdJumpTable.s),
+// and a cache of directory sectors.
+enum {
+	kDVDSectorSize = 2048
+};
+
+struct CacheEntry {
+	unsigned char data[kDVDSectorSize];
+	int validP;
+	int lsn;
+	int lru;
+};
+
+class DirectoryCache {
+public:
+	CacheEntry cacheEntries_[4];
+
+	DirectoryCache();
+};
+
+class DVDDevice {
+public:
+	DVDDevice();
+	static unsigned char *IFO_Read(int vtsn, int rlbn);
+	static unsigned char *TempRead(int rlbn);
+	static int ReadBlock(unsigned char *buffer, int rlbn);
+	static int IFO_ReadBlocks(int vtsn, unsigned char *buffer, int rlbn, int blks);
+	static int ReadBlocks(unsigned char *buffer, int rlbn, int blks);
+	static void VTSN(int n);
+};
+
+extern DVDDevice gDVDDevice;
+
 char *Indentation();
 void IndentReset();
 void IndentMore();

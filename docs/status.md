@@ -25,7 +25,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | libmutil.a | 15 | 14 | 1 | 0 | 0 | 0 | 0 | 42/42 |
 | libnise.a | 4 | 0 | 1 | 2 | 1 | 0 | 0 | 18/48 |
 | libNuonAGL.a | 6 | 1 | 0 | 0 | 5 | 0 | 0 | 98/138 |
-| libpe.a | 17 | 8 | 3 | 0 | 0 | 6 | 0 | 19/88 |
+| libpe.a | 17 | 9 | 3 | 0 | 0 | 5 | 0 | 31/88 |
 | librombios.a | 6 | 2 | 4 | 0 | 0 | 0 | 0 | 8/8 |
 | libsprite.a | 5 | 3 | 0 | 0 | 2 | 0 | 0 | 27/34 |
 | libstdc++.a | 74 | 70 | 4 | 0 | 0 | 0 | 0 | 1139/1139 |
