@@ -5,7 +5,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 41 | 15 | 0 | 48 | 1 | 0 | 1511/1989 |
+| libAGL.a | 105 | 41 | 15 | 0 | 49 | 0 | 0 | 1538/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
@@ -89,6 +89,7 @@ Members marked match or nosrc aren't listed below.
 | hsPathUtils.o | diff | 13/15 | text: contents differ; 13 of 15 functions have the original's instructions; AddArc puts two spilled values in each other's stack slots, and AddQuadratic copies two points loading x before y where the original loads y first (both the original's size) |
 | hsPrintf.o | pad | 33/33 | rodata: padding differs |
 | hsReadOnlyStream.o | pad | 16/16 | rodata: padding differs |
+| hsRegion.o | diff | 27/55 | text: relocations differ; text: size 14452, original 14484; data: relocations differ; data: contents differ; rodata: relocations differ; exceptb: relocations differ; symbols differ; 52 of 55 functions have the original's instructions (libmatch: 27); setPath keeps the path iterator's address in a register the original recomputes (2 instructions longer, which moves the functions after it), contains(const hsIntRect&) shares its return true the other way round, and Operator::operator() lays out its band loop differently (3 instructions longer). The span merge is an inline helper whose sentinel test returns, the empty-band sentinel's address is taken before the rectangle runs are declared, and Recterator::next calls the iterator's next in both a for loop's init and step, as the original's single call through a register needs |
 | hsRegistry.o | diff | 10/21 | text: relocations differ; text: size 2544, original 2532; data: relocations differ; data: contents differ; exceptb: relocations differ; symbols differ; ReanimateIndex has the original's steps in other registers (14 bytes longer), which moves the functions after it; FindElem fills a delay slot the other way round; the rest match |
 | hsSfnt.o | diff | 15/16 | text: contents differ; 15 of 16 functions match; ApplyCmap_Src16_Format2 (same size) keeps the character and its high byte in other registers: the original tests the high byte for zero, and ours, written that way, drops a copy of the character, so ours tests the character against 256 |
 | hsWide.o | diff | 0/8 | text: relocations differ; text: size 2472, original 2492; data: relocations differ; data: contents differ; symbols differ; Div(const hsWide*) has the original's instructions; the other seven functions have the original's steps with registers allocated or instructions scheduled differently (Sqrt by one instruction's placement) |
