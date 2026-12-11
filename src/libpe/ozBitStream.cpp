@@ -7,62 +7,62 @@ extern "C" unsigned long GetBitField(unsigned long bits,
 				     const unsigned char *data,
 				     unsigned long pos);
 
-unsigned long BitStream::PreviewBitField(unsigned long bits) const
+unsigned long BitStream::PreviewBitField(unsigned long width) const
 {
-	if (fData == 0)
+	if (start_ == 0)
 		return 0;
-	return ::GetBitField(bits, fData, fPos);
+	return ::GetBitField(width, start_, bitPos_);
 }
 
-unsigned long BitStream::GetBitField(unsigned long bits)
+unsigned long BitStream::GetBitField(unsigned long width)
 {
-	if (fData == 0)
+	if (start_ == 0)
 		return 0;
-	fPos += bits;
-	return ::GetBitField(bits, fData, fPos - bits);
+	bitPos_ += width;
+	return ::GetBitField(width, start_, bitPos_ - width);
 }
 
-// Writes the low bits bits of value, a byte at a time.
-void BitStream::PutBitField(unsigned long value, unsigned long bits)
+// Writes the low width bits of value, a byte at a time.
+void BitStream::PutBitField(unsigned long value, unsigned long width)
 {
-	unsigned long mask = 0xffffffff << (32 - bits);
+	unsigned long mask = 0xffffffff << (32 - width);
 
-	value <<= 32 - bits;
-	while (bits) {
-		unsigned char *p = (unsigned char *) fData + (fPos >> 3);
-		unsigned long n = 8 - (fPos & 7);
+	value <<= 32 - width;
+	while (width) {
+		unsigned char *p = (unsigned char *) start_ + (bitPos_ >> 3);
+		unsigned long avail = 8 - (bitPos_ & 7);
 
-		if (n < bits) {
-			*p &= ~(mask >> (32 - n));
-			*p |= value >> (32 - n);
-			mask <<= n;
-			bits -= n;
-			fPos += n;
-			value <<= n;
+		if (avail < width) {
+			*p &= ~(mask >> (32 - avail));
+			*p |= value >> (32 - avail);
+			width -= avail;
+			bitPos_ += avail;
+			value <<= avail;
+			mask <<= avail;
 		} else {
-			mask >>= 32 - bits;
-			mask <<= n - bits;
+			mask >>= 32 - width;
+			mask <<= avail - width;
 			*p &= ~mask;
-			value >>= 32 - bits;
-			value <<= n - bits;
+			value >>= 32 - width;
+			value <<= avail - width;
 			*p |= value;
-			fPos += bits;
+			bitPos_ += width;
 			break;
 		}
 	}
 }
 
-BitStream &BitStream::operator=(const BitStream &o)
+BitStream &BitStream::operator=(const BitStream &rhs)
 {
-	fData = o.fData;
-	fPos = o.fPos;
+	start_ = rhs.start_;
+	bitPos_ = rhs.bitPos_;
 	return *this;
 }
 
 // Moves the buffer to the byte the position is in.
 const unsigned char *BitStream::Sync()
 {
-	fData += fPos >> 3;
-	fPos &= 7;
-	return fData;
+	start_ += bitPos_ >> 3;
+	bitPos_ &= 7;
+	return start_;
 }

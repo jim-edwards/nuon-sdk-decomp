@@ -34,12 +34,12 @@ void IndentLess()
 	gIndentPtr = gIndent + gIndentAmt;
 }
 
-unsigned long DVD_Locator::BitField(unsigned long offset,
-				    unsigned long bits) const
+unsigned long DVD_Locator::BitField(unsigned long bitOffset,
+				    unsigned long fieldWidth) const
 {
 	if (!IsValid())
 		return 0;
-	BitStream bs(fPtr);
-	bs.Skip(offset);
-	return bs.GetBitField(bits);
+	BitStream theBitStream(adr_);
+	theBitStream.Skip(bitOffset);
+	return theBitStream.GetBitField(fieldWidth);
 }

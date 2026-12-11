@@ -25,7 +25,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | libmutil.a | 15 | 14 | 1 | 0 | 0 | 0 | 0 | 42/42 |
 | libnise.a | 4 | 0 | 1 | 2 | 1 | 0 | 0 | 18/48 |
 | libNuonAGL.a | 6 | 1 | 0 | 0 | 5 | 0 | 0 | 98/138 |
-| libpe.a | 17 | 4 | 0 | 0 | 2 | 11 | 0 | 9/88 |
+| libpe.a | 17 | 6 | 1 | 0 | 0 | 10 | 0 | 13/88 |
 | librombios.a | 6 | 2 | 4 | 0 | 0 | 0 | 0 | 8/8 |
 | libsprite.a | 5 | 3 | 0 | 0 | 2 | 0 | 0 | 27/34 |
 | libstdc++.a | 74 | 70 | 4 | 0 | 0 | 0 | 0 | 1139/1139 |
@@ -263,8 +263,7 @@ Members marked match or nosrc aren't listed below.
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
-| HLI.o | diff | 0/1 | text: relocations differ; text: size 80, original 84; not byte for byte: the original stores the locator's 0 through a copy of its address and then the selected pointer; ours stores the pointer only on one path (the DVD classes in dvd.h are reconstructed, which may be why) |
-| ozBitStream.o | diff | 3/5 | text: size 480, original 484; symbols differ; not byte for byte: PutBitField differs (3 of 5 functions match) |
+| HLI.o | pad | 1/1 | text: padding differs |
 
 ## librombios.a
 
