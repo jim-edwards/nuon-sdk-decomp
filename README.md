@@ -162,12 +162,17 @@ Close, a detail not found yet:
     which keeps one more copy of the character).
   - `shapet` (T2K): `tsi_SHAPET_BOLD_GLYPH` (the original's three passes
     with other registers and spills, eight instructions shorter).
+  - `t2ksc` (T2K's scan converter, built with `-g`): `MakeEdgeList` and
+    `Make3rdDegreeBezierEdgeList` (the original's steps, with variables
+    in other callee-saved registers) and `MakeBits` (some temporaries in
+    other registers, so a few instructions scheduled differently); their
+    sizes move `tsi_NewScanConv` and `tsi_DeleteScanConv`.
   - `hsWide`: all but `Div(const hsWide*)` (the original's steps in other
     registers or order).
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (25 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (24 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 

@@ -5,19 +5,19 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 39 | 12 | 0 | 27 | 27 | 0 | 952/1989 |
+| libAGL.a | 105 | 39 | 14 | 0 | 28 | 24 | 0 | 1006/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
-| libc.a | 244 | 235 | 8 | 0 | 1 | 0 | 0 | 344/347 |
+| libc.a | 244 | 234 | 9 | 0 | 1 | 0 | 0 | 344/347 |
 | libgcc.a | 77 | 77 | 0 | 0 | 0 | 0 | 0 | 296/296 |
 | libiostream.a | 57 | 54 | 3 | 0 | 0 | 0 | 0 | 725/725 |
-| libio.a | 49 | 45 | 4 | 0 | 0 | 0 | 0 | 145/145 |
+| libio.a | 49 | 47 | 2 | 0 | 0 | 0 | 0 | 145/145 |
 | libjpeg.a | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 340/340 |
 | libm3dl.a | 42 | 26 | 1 | 7 | 5 | 3 | 0 | 374/405 |
 | libmgl.a | 23 | 23 | 0 | 0 | 0 | 0 | 0 | 429/429 |
-| libmltxt.a | 19 | 7 | 0 | 0 | 6 | 6 | 0 | 29/190 |
-| libmml2d.a | 62 | 60 | 2 | 0 | 0 | 0 | 0 | 897/897 |
+| libmltxt.a | 19 | 7 | 0 | 0 | 7 | 5 | 0 | 29/190 |
+| libmml2d.a | 62 | 59 | 3 | 0 | 0 | 0 | 0 | 897/897 |
 | libmml3d.a | 11 | 7 | 4 | 0 | 0 | 0 | 0 | 159/159 |
 | libmovie.a | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 1/8 |
 | libm_p.a | 162 | 162 | 0 | 0 | 0 | 0 | 0 | 184/184 |
@@ -61,9 +61,11 @@ Members marked match or nosrc aren't listed below.
 | hsGPostScriptDevice.o | pad | 29/29 | rodata: padding differs |
 | hsGShader.o | pad | 19/19 | rodata: padding differs |
 | hsGStdSizeable.o | pad | 13/13 | rodata: padding differs |
+| hsGStreamDevice.o | pad | 34/34 | rodata: padding differs |
 | hsGTextContext.o | diff | 14/20 | text: relocations differ; text: contents differ; data: relocations differ; data: size 916, original 924; rodata: relocations differ; rodata: padding differs; exceptb: relocations differ; symbols differ; 17 of 20 functions have the original's instructions; the constructor keeps the underline's offset and thickness in other registers, ApplyExtraSpace allocates its registers differently (one more callee-saved register in the original), and GetPositions computes the glyphs' end in another order around the GetMetrics call (all the original's size) |
 | hsGTextOnPath.o | diff | 1/5 | text: relocations differ; text: size 1984, original 2008; data: relocations differ; data: contents differ; rodata: relocations differ; exceptb: relocations differ; exceptb: size 176, original 164; symbols differ; Draw has the original's instructions; DoTextOnPath has the original's steps, but ours keeps the addresses of the text-path iterator and the point array in registers across its loop (the original recomputes them at each use) and comes out 13 instructions longer, which moves Draw |
 | hsGXferMode.o | diff | 11/26 | text: relocations differ; text: size 3320, original 3400; data: relocations differ; data: contents differ; rodata: relocations differ; symbols differ; 22 of 26 functions match; hsGOpaqueMode::ResolveColors8 has the original's steps in other registers, and hsGAlphaMode's ResolveColors555, ResolveColors8 and ResolveAlpha differ more (the original reads the alpha bytes sign-extended, as if through a private helper with signed types) |
+| hsInputStream.o | pad | 22/22 | rodata: padding differs |
 | hsMemory.o | diff | 37/45 | text: relocations differ; text: contents differ; data: relocations differ; data: padding differs; symbols differ; 40 of 45 functions match; hsChunkAllocator::Allocate and the iterator's ResetToTail, Next, NextCount and Prev have the original's steps in other registers or order (the original reads a block's stop before the element size) |
 | hsOutputStream.o | pad | 23/23 | rodata: padding differs |
 | hsPathMath.o | diff | 1/5 | text: relocations differ; text: size 1952, original 1920; data: relocations differ; data: contents differ; symbols differ; not byte for byte yet: QuadSegment has the original's instructions but other registers; CubicSegment differs more |
@@ -77,12 +79,13 @@ Members marked match or nosrc aren't listed below.
 | directDraw.o | diff | 1/6 | text: relocations differ; text: contents differ; data: relocations differ; data: contents differ; symbols differ; 5 of 6 functions have the original's instructions; movBsysBloc has the original's steps but allocates its registers differently and comes out one instruction longer, which moves the functions after it (so libmatch counts only movLlocBsys) |
 | glyph.o | diff | 5/8 | text: relocations differ; text: size 4568, original 4604; symbols differ; 5 of 8 functions have the original's instructions; ReadDeltaXYValue keeps x and y in each other's registers, New_EmptyGlyph computes the y array's address once where the original computes it twice, and New_GlyphClassT2K spills a field's address where the original spills the point count (14 instructions shorter) |
 | shapet.o | diff | 2/3 | text: relocations differ; text: size 2012, original 2044; ComputeIntersection and tsi_SHAPET_BOLD_METRICS have the original's instructions; tsi_SHAPET_BOLD_GLYPH has the original's steps (offset each edge, meet the neighbours, collapse turned edges, average runs of one x, rewinding the index) but allocates registers and stack slots differently and comes out 8 instructions shorter |
+| t2ksc.o | diff | 6/11 | text: relocations differ; text: size 8084, original 8052; symbols differ; 6 of 11 functions have the original's instructions; MakeEdgeList and Make3rdDegreeBezierEdgeList have the original's steps with their variables in other callee-saved registers, MakeBits the original's steps with some temporaries in other registers (and so a few instructions scheduled differently), and tsi_NewScanConv and tsi_DeleteScanConv are the original's code at moved addresses (the object's text is 32 bytes longer) |
 
 ## libc_p.a
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
-| getopt.o | pad | 1/1 | rodata: padding differs |
+| locale.o | pad | 4/4 | rodata: padding differs |
 | profil2.o | diff | 0/2 | text: relocations differ; text: size 144, original 148; symbols differ; not byte for byte: an older compiler none of ours matches (it saves rz through r10 even in leaf functions, allocates from r0 up and leaves its delay slots empty) |
 | puts.o | pad | 2/2 | rodata: padding differs |
 | tmpnam.o | pad | 5/5 | rodata: padding differs |
@@ -103,17 +106,18 @@ Members marked match or nosrc aren't listed below.
 | callocr.o | pad | 1/1 | text: padding differs |
 | fgetc.o | pad | 1/1 | text: padding differs |
 | getc.o | pad | 1/1 | text: padding differs |
-| getopt.o | pad | 1/1 | rodata: padding differs |
 | isprint.o | pad | 2/2 | text: padding differs |
+| locale.o | pad | 4/4 | rodata: padding differs |
 | profil2.o | diff | 0/2 | text: relocations differ; text: size 144, original 148; symbols differ; not byte for byte: an older compiler none of ours matches (it saves rz through r10 even in leaf functions, allocates from r0 up and leaves its delay slots empty) |
 | puts.o | pad | 2/2 | rodata: padding differs |
+| strchr.o | pad | 1/1 | text: padding differs |
 | tmpnam.o | pad | 5/5 | rodata: padding differs |
 
 ## libiostream.a
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
-| iofscanf.o | pad | 1/1 | text: padding differs |
+| peekc.o | pad | 1/1 | text: padding differs |
 | osform.o | pad | 3/3 | rodata: padding differs |
 | editbuf.o | pad | 47/47 | rodata: padding differs |
 
@@ -121,10 +125,8 @@ Members marked match or nosrc aren't listed below.
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
-| iofscanf.o | pad | 1/1 | text: padding differs |
-| iofprintf.o | pad | 1/1 | text: padding differs |
-| iosprintf.o | pad | 1/1 | text: padding differs |
-| iosscanf.o | pad | 1/1 | text: padding differs |
+| peekc.o | pad | 1/1 | text: padding differs |
+| iosetbuffer.o | pad | 1/1 | text: padding differs |
 
 ## libjpeg.a
 
@@ -150,7 +152,7 @@ Members marked match or nosrc aren't listed below.
 | math.o | flag | 13/13 | text: marked as holding data (words in the code) |
 | aabb.o | diff | 0/2 | text: relocations differ; text: size 468, original 520; symbols differ; AABB.C is C: the makefile names it aabb.c, which Windows finds |
 | scrmode.o | diff | 0/15 | text: relocations differ; text: size 6856, original 12348; symbols differ |
-| mprinltb.o | pad | 175/175 | inn061: padding differs; inn063: padding differs; inn1A1: padding differs |
+| mprinltb.o | pad | 175/175 | inn024: padding differs; inn064: padding differs; inn1A1: padding differs |
 
 ## libmltxt.a
 
@@ -159,6 +161,7 @@ Members marked match or nosrc aren't listed below.
 | ghints.o | diff | 0/5 | text: relocations differ; text: size 3996, original 5092; symbols differ |
 | glyph.o | diff | 0/4 | text: relocations differ; text: size 4584, original 3556; symbols differ |
 | shapet.o | diff | 0/0 | text: relocations differ; text: flags 200020, original 40000; text: size 2024, original 0; symbols differ |
+| t2ksc.o | diff | 0/8 | text: relocations differ; text: size 8184, original 6420; rodata: size 144, original 44; symbols differ |
 | t2kstrm.o | diff | 0/14 | text: relocations differ; text: size 2388, original 1888; symbols differ |
 | tsimem.o | diff | 0/7 | text: relocations differ; text: size 1760, original 1756; symbols differ |
 | util.o | diff | 0/6 | text: relocations differ; text: size 1268, original 1312; symbols differ |
@@ -169,6 +172,7 @@ Members marked match or nosrc aren't listed below.
 |---|---|---:|---|
 | rsqrt.o | pad | 1/1 | text: padding differs |
 | odma.o | pad | 1/1 | text: padding differs |
+| mlseq.o | pad | 6/6 | rodata: padding differs |
 
 ## libmml3d.a
 

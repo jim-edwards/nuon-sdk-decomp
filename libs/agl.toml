@@ -130,3 +130,9 @@ note = "19 of 23 functions have the original's instructions; CountSegments, Assu
 
 [members."HSScan_Hairline.o"]
 note = "9 of 11 functions have the original's instructions; HSScan::HairLine and HairRect have the original's steps with their variables in other callee-saved registers (HairRect one instruction longer)"
+
+# Built with -g, as its debugging information (and the label
+# SC_startContour, which gcc keeps as a symbol with -g) shows
+[members."t2ksc.o"]
+cflags = ["-Os", "-g", "-D__profile__=1"]
+note = "6 of 11 functions have the original's instructions; MakeEdgeList and Make3rdDegreeBezierEdgeList have the original's steps with their variables in other callee-saved registers, MakeBits the original's steps with some temporaries in other registers (and so a few instructions scheduled differently), and tsi_NewScanConv and tsi_DeleteScanConv are the original's code at moved addresses (the object's text is 32 bytes longer)"
