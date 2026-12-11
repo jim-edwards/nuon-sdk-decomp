@@ -90,6 +90,9 @@ note = "83 of 90 functions have the original's instructions (libmatch: 52); Make
 [members."hsPath.o"]
 note = "45 of 55 functions have the original's instructions (libmatch: 29); UnionExactQuadBounds comes out 34 instructions short, which moves the functions after it; SubdivideCurveTo (3 longer), the two Subdivides, IsRect, the two Transforms and hsPathIterator's Next, NextContour and CloseContour differ in register allocation and block order"
 
+[members."RawDraw.o"]
+note = "19 of 25 functions have the original's instructions (libmatch: 11); FastStrokeLine keeps the line's deltas in other registers and comes out 3 instructions short, which moves the functions after it; drawFull, drawBitmap and drawPath differ in scheduling and register allocation, and drawText and drawAsciiText each come out one instruction short. The blitter holders that skip the nil test, the glyph handler whose constructor calls SetContext before SetContext is defined (so the original has an out-of-line copy), and drawRect's rect pointer from Rectify all reproduce the original"
+
 [members."hsClipLine.o"]
 note = "four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't"
 
