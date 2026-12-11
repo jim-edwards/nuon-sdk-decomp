@@ -41,6 +41,15 @@ of a section header: their source writes a few instruction packets as
 one that built them, and llama then marks the code as also holding data.
 Linking ignores that bit.
 
+[docs/exact.md](docs/exact.md) goes further: each rebuilt library put
+together as the SDK's archive file and compared whole, with every member's
+debugging information, symbol table and file headers (`make exact`). Seven
+come out byte for byte identical to the SDK's files: libm, libm_p, libjpeg,
+libmgl, libmml2d, libmutil and `crtend.o`. Only bytes the build can't know
+come from your SDK: the padding junk, the archive's member dates and
+modes, and, for objects built without `-g`, the name of the temporary file
+the original compiler happened to give llama.
+
 [docs/games.md](docs/games.md) shows how much of each game on the discs
 scanned so far is SDK library code, and which library builds it was linked
 with.
@@ -480,7 +489,15 @@ python3 tools/nuon-libmatch.py --sdk ../nuon-sdk --ref ref/vmlabs \
     --tools ../nuon-llvm/build/llvm/bin --show vidset.o libs/mutil.toml
 ```
 
-To scan programs from your own discs (`nuon.run` or `.cof` files):
+To put the rebuilt libraries together as archives and compare them with
+the SDK's whole file (`build/exact`, `docs/exact.md`):
+
+```sh
+make exact NUON_SDK=../nuon-sdk
+```
+
+To scan programs from your own discs (`nuon.run` or `.cof` files), after
+`make exact` with the rebuilt libraries as a build of their own:
 
 ```sh
 make games GAMES="path/to/game1.run path/to/game2.run"

@@ -173,14 +173,27 @@ def read_archive(data):
 
 
 def write_archive(path, members):
-    """Writes [(member name, bytes)] as a Unix ar archive (names of up to
-    15 characters)."""
+    """Writes [(member name, bytes)] as a Unix ar archive, names longer
+    than 15 characters in a GNU name table."""
+    longnames = b""
+    names = []
+    for name, data in members:
+        if len(name) > 15:
+            names.append("/%d" % len(longnames))
+            longnames += (name + "/\n").encode("latin-1")
+        else:
+            names.append(name + "/")
+
+    def entry(name, data):
+        return (("%-16s%-12d%-6d%-6d%-8s%-10d`\n" % (
+            name, 0, 0, 0, "644", len(data))).encode()
+                + data + (b"\n" if len(data) & 1 else b""))
     with open(path, "wb") as f:
         f.write(b"!<arch>\n")
-        for name, data in members:
-            f.write(("%-16s%-12d%-6d%-6d%-8s%-10d`\n" % (
-                name + "/", 0, 0, 0, "644", len(data))).encode())
-            f.write(data + (b"\n" if len(data) & 1 else b""))
+        if longnames:
+            f.write(entry("//", longnames))
+        for name, (_, data) in zip(names, members):
+            f.write(entry(name, data))
 
 
 class Function:
@@ -375,6 +388,7 @@ class Sdk:
             self._specs = f.read()
         self._wine_specs = None
         self._wine_running = False
+        self._linux_ref = None
 
     def _env(self, toolchain):
         env = dict(os.environ)
@@ -388,9 +402,46 @@ class Sdk:
             env.pop("DISPLAY", None)
             env.pop("WAYLAND_DISPLAY", None)
         else:
-            env["VMLABS"] = self.ref
+            env["VMLABS"] = self.linux_ref()
             env["PATH"] = self.bindir(toolchain) + os.pathsep + env["PATH"]
         return env
+
+    def linux_ref(self):
+        """The reference tree for the Linux tools. Their preprocessor
+        (gcc 2.95's) can't take a backslash-newline written CR LF, which is
+        how release 1's headers, from its Windows installer, have it; those
+        get a copy of the tree with the headers' lines ending in LF."""
+        if self._linux_ref is None:
+            self._linux_ref = self.ref
+            inc = os.path.join(self.ref, "include")
+            crlf = []
+            for root, _, files in os.walk(inc):
+                for name in files:
+                    path = os.path.join(root, name)
+                    with open(path, "rb") as f:
+                        if b"\r\n" in f.read():
+                            crlf.append(path)
+            if crlf:
+                import atexit
+                import shutil
+                import tempfile
+                tmp = tempfile.mkdtemp(prefix="nuon-ref-lf-")
+                atexit.register(shutil.rmtree, tmp, True)
+                for name in os.listdir(self.ref):
+                    if name != "include":
+                        os.symlink(os.path.join(self.ref, name),
+                                   os.path.join(tmp, name))
+                shutil.copytree(inc, os.path.join(tmp, "include"),
+                                symlinks=True)
+                for path in crlf:
+                    copy = os.path.join(tmp, "include",
+                                        os.path.relpath(path, inc))
+                    with open(path, "rb") as f:
+                        data = f.read().replace(b"\r\n", b"\n")
+                    with open(copy, "wb") as f:
+                        f.write(data)
+                self._linux_ref = tmp
+        return self._linux_ref
 
     def bindir(self, toolchain):
         return os.path.join(self.tools_vmlabs, "bin", toolchain)

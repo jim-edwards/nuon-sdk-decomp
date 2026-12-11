@@ -27,7 +27,7 @@ SIGSCAN = $(PYTHON) tools/nuon-sigscan.py \
 	--libs linux-sdk=$(NUON_REF)/linux-sdk \
 	--libs extra=$(NUON_REF)/extra
 
-.PHONY: all ref upstream status status-release1 games
+.PHONY: all ref upstream status status-release1 exact games
 
 all: status
 
@@ -56,8 +56,20 @@ status-release1:
 		$(filter-out libs/sprite.toml,$(wildcard libs/*.toml))
 	sed -i '1s/$$/: SDK release 1/' docs/status-release1.md
 
-# Find SDK library code in the GAMES; write docs/games.md.
+# Rebuild every library and put each together as the SDK's archive (its
+# member order and ar headers; the alignment padding junk the VM Labs tools
+# left, copied where that is all a member differs in), then compare whole
+# files: the archives go to build/exact, the report to docs/exact.md.
+exact:
+	@mkdir -p build
+	$(LIBMATCH) --archive-dir build/rebuilt libs/*.toml
+	$(PYTHON) tools/nuon-libexact.py --markdown docs/exact.md \
+		$(NUON_REF)/vmlabs/lib build/rebuilt build/exact
+
+# Find SDK library code in the GAMES; write docs/games.md. After make exact,
+# the libraries rebuilt from source are a build of their own ("rebuilt").
 games:
 	@test -n "$(GAMES)" || { echo "set GAMES to the programs to scan"; exit 2; }
 	@mkdir -p build
-	$(SIGSCAN) --json build/games.json --markdown docs/games.md $(GAMES)
+	$(SIGSCAN) $(if $(wildcard build/rebuilt),--libs rebuilt=build/rebuilt) \
+		--json build/games.json --markdown docs/games.md $(GAMES)

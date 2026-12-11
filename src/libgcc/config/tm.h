@@ -31,3 +31,7 @@
 
 /* The stack (r31) grows down. */
 #define STACK_GROWS_DOWNWARD
+
+/* The register classes. Nothing here uses them, but the originals'
+   debugging information has the enum (from VM Labs' nuon.h). */
+enum reg_class { NO_REGS, ALL_REGS, LIM_REG_CLASSES };
