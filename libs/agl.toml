@@ -84,6 +84,9 @@ note = "49 of 50 functions match; hsGRasterLayer's constructor schedules the loa
 [members."hsGNuonBlitters8.o"]
 note = "25 of 32 functions have the original's instructions (libmatch: 16); NUON8_Blend_Blitter::DoBWMask spills other values (8 instructions short, which moves the functions after it), its Blit and BlitTile load each pixel zero-extended where the original sign-extends and masks it (4 instructions each), and the opaque and blend BlitMasks, AntiBlendSpan8 and BlitShader8 allocate other registers"
 
+[members."hsGAttribute.o"]
+note = "83 of 90 functions have the original's instructions (libmatch: 52); MakeStrikeDesc allocates other registers and comes out 10 instructions short, which moves the functions after it; GetTextContext, ReanimateObj, SetTextFace, SetTextSpacing, SetFontID and the stream constructor differ in register allocation and scheduling. #pragma implementation for hsGAttribute.h and hsGImageFilter.h emits their inline functions at the end, as the original has them"
+
 [members."hsClipLine.o"]
 note = "four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't"
 
