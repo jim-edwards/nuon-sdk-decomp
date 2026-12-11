@@ -15,3 +15,12 @@ note = "14 of 15 functions match; Filter keeps the path length in a register whe
 
 [members."hsGScatterMaskFilter.o"]
 note = "16 of 17 functions have the original's instructions (libmatch: 8); Filter compares each sample with the pixel's own coverage without the byte conversion the original does first (2 instructions short, which moves the functions after it)"
+
+[members."hsGRadialGradientShader.o"]
+note = "16 of 17 functions match; ShadeSpan blends the two stops' colors in another schedule and takes the mirror tile's absolute value in place (one instruction short)"
+
+[members."hsGGradientShader.o"]
+note = "25 of 26 functions match; the linear shader's ShadeSpan blends the two stops' colors in another schedule (the same size)"
+
+[members."hsGEmboss.o"]
+note = "9 of 12 functions have the original's instructions (libmatch: 7); PerformLighting spills and schedules differently (23 instructions short), AdrianBlur strength-reduces the box sums' indexes another way (one instruction longer) and Apply3x3Kernel derives the rows' pointers another way"
