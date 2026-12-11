@@ -78,6 +78,9 @@ note = "31 of 38 functions have the original's instructions (libmatch: 4, as the
 [members."hsGMaskBlitters16.o"]
 note = "22 of 29 functions have the original's instructions (libmatch: 18); D16_Opaque_Blitter::BlitMask, D16_Blend_Blitter's Blit, BlitTile, DoBWMask, BlitLCDMask and BlitMask, and BlitShader16 differ in register allocation and scheduling"
 
+[members."hsGRasterDevice.o"]
+note = "49 of 50 functions match; hsGRasterLayer's constructor schedules the loads of the bounds and the stores of the origin and of the new image differently (same length). The header's inline getters come out global at the end only with #pragma implementation"
+
 [members."hsClipLine.o"]
 note = "four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't"
 
