@@ -61,27 +61,27 @@ unsigned NuonChannelManager::InitChannel(const unsigned channel)
 
 int NuonChannelManager::ConfigChannel(const unsigned user, mmlDisplayPixmap* sP, const unsigned channel)
 {
-	if (sP)
-	{	unsigned	pix = (sP->properties & 0xF0) >> 4;
+	if (!sP)
+		return -1;
+	unsigned	pix = (sP->properties & 0xF0) >> 4;
 
-		if (channel == kChOsd && (mFlags & kOsdActive))
-		{	if (pix >= e655 && pix <= e888Alpha)
-			{	mWhoOwnsOsd = user;
-				mOsdPixmapP = sP;
-				mFlags |= kOsdConfigured;
-				return 0;
-			}
-		}
-		else if (channel == kChMain && (mFlags & kMainActive))
-		{	if (pix == e655 || pix == e888Alpha)
-			{	mWhoOwnsMain = user;
-				mMainPixmapP = sP;
-				mFlags |= kMainConfigured;
-				return 0;
-			}
-		}
+	if (channel == kChOsd && (mFlags & kOsdActive))
+	{	if (!(pix >= e655 && pix <= e888Alpha))
+			return -1;
+		mWhoOwnsOsd = user;
+		mOsdPixmapP = sP;
+		mFlags |= kOsdConfigured;
 	}
-	return -1;
+	else if (channel == kChMain && (mFlags & kMainActive))
+	{	if (!(pix == e655 || pix == e888Alpha))
+			return -1;
+		mWhoOwnsMain = user;
+		mMainPixmapP = sP;
+		mFlags |= kMainConfigured;
+	}
+	else
+		return -1;
+	return 0;
 }
 
 int NuonChannelManager::Show(const unsigned user, mmlDisplayPixmap* sP, const unsigned channel, const int alpha)

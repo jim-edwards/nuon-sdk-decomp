@@ -8,11 +8,7 @@ source = ["../src/libNuonAGL"]
 include = ["sdk:include/impulse"]
 cflags = ["-Os", "-g", "-D__profile__=1"]
 
-[members."NuonChannelManager.o"]
-note = "All but ConfigChannel match; it lays out its returns of 0 and -1 in another order"
 
-[members."NuonGamesChannelManager.o"]
-note = "All but ConfigChannel match; it lays out its returns of 0 and -1 in another order"
 
 [members."NuonPlatformChannelManager.o"]
 note = "All but the 7-argument InitPixmaps match; it keeps the pixmap memory in another register"

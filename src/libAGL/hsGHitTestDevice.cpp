@@ -45,13 +45,13 @@ public:
 				for (int i = 0; i < count; i++)
 					if (antialias[i] && (fDevice->GetRespectAlpha() == false || src[i])) {
 						fDevice->SetHit(true);
-						return;
+						break;
 					}
 			} else {
 				for (int i = 0; i < count; i++)
 					if (fDevice->GetRespectAlpha() == false || src[i]) {
 						fDevice->SetHit(true);
-						return;
+						break;
 					}
 			}
 		}

@@ -5,7 +5,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 7 | 4 | 0 | 6 | 0 | 0 | 222/249 |
-| libAGL.a | 105 | 41 | 15 | 0 | 49 | 0 | 0 | 1538/1989 |
+| libAGL.a | 105 | 41 | 16 | 0 | 48 | 0 | 0 | 1539/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
@@ -24,7 +24,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | libm.a | 162 | 162 | 0 | 0 | 0 | 0 | 0 | 184/184 |
 | libmutil.a | 15 | 14 | 1 | 0 | 0 | 0 | 0 | 42/42 |
 | libnise.a | 4 | 0 | 1 | 2 | 1 | 0 | 0 | 18/48 |
-| libNuonAGL.a | 6 | 1 | 0 | 0 | 5 | 0 | 0 | 98/138 |
+| libNuonAGL.a | 6 | 2 | 1 | 0 | 3 | 0 | 0 | 101/138 |
 | libpe.a | 17 | 9 | 5 | 0 | 3 | 0 | 0 | 79/88 |
 | librombios.a | 6 | 2 | 4 | 0 | 0 | 0 | 0 | 8/8 |
 | libsprite.a | 5 | 3 | 0 | 0 | 2 | 0 | 0 | 27/34 |
@@ -79,7 +79,7 @@ Members marked match or nosrc aren't listed below.
 | hsGFontScaler.o | pad | 24/24 | rodata: padding differs |
 | hsGFontT2K.o | diff | 38/38 | symbols differ; all code and data match; the function-local static is named _gNameTable___291 where the original has ___300 (gcc numbers it from a counter that the unshipped hsGFont_Internal.h and other headers advance) |
 | hsGGlyphCache.o | diff | 52/52 | exceptb: relocations differ; all 53 functions and the data match; the exception regions' labels (LEHB/LEHE, named in exceptb's relocations) are numbered 41 lower than the original's: gcc numbers them from a counter that the inline functions of the headers a file includes advance, and the original included headers we haven't identified |
-| hsGHitTestDevice.o | diff | 38/39 | text: contents differ; rodata: padding differs; 38 of 39 functions match; HitTestXferMode::ResolveAlpha (inline in its private class) tests the second loop at the top where ours tests it at the bottom |
+| hsGHitTestDevice.o | pad | 39/39 | rodata: padding differs |
 | hsGIndex8Blitters.o | pad | 26/26 | rodata: padding differs |
 | hsGMask.o | pad | 2/2 | text: padding differs |
 | hsGMaskBlitters16.o | diff | 18/29 | text: relocations differ; text: size 9936, original 9776; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; exceptb: relocations differ; symbols differ; 22 of 29 functions have the original's instructions (libmatch: 18); D16_Opaque_Blitter::BlitMask, D16_Blend_Blitter's Blit, BlitTile, DoBWMask, BlitLCDMask and BlitMask, and BlitShader16 differ in register allocation and scheduling |
@@ -254,9 +254,8 @@ Members marked match or nosrc aren't listed below.
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
 | NuonRaster.o | diff | 33/49 | text: relocations differ; text: size 14876, original 14908; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; exceptb: relocations differ; symbols differ; 48 of 49 functions have the original's instructions (libmatch: 33, as the shorter Erase(UInt8) moves the functions after it); the original's Erase(UInt8) starts with three jumps around its body that g++ emits for some construct not reproduced here (the return and cleanup stubs of a scope), 12 bytes |
-| NuonChannelManager.o | diff | 17/19 | text: contents differ; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; symbols differ; All but ConfigChannel match; it lays out its returns of 0 and -1 in another order |
+| NuonChannelManager.o | pad | 19/19 | rodata: padding differs |
 | NuonPlatformChannelManager.o | diff | 22/23 | text: contents differ; rodata: padding differs; All but the 7-argument InitPixmaps match; it keeps the pixmap memory in another register |
-| NuonGamesChannelManager.o | diff | 10/11 | text: relocations differ; text: contents differ; All but ConfigChannel match; it lays out its returns of 0 and -1 in another order |
 | NuonYccColorTable.o | diff | 13/33 | text: relocations differ; text: size 10776, original 10848; data: relocations differ; data: contents differ; rodata: relocations differ; exceptb: relocations differ; symbols differ; 24 of 33 functions have the original's instructions (libmatch: 13): the constructor and destructor, SetCount, SetAlphaVals, both ColorToIndex, SetDefaultColorTable, the stub conversions and the header's inline methods; both SetColors, GetAglColorTable, MakeCaptureColorTable, SetDefaultColorTable1, PrintState, MapYccToRgb and MapRgbToYcc differ in scheduling and register allocation |
 
 ## libpe.a

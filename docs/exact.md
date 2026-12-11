@@ -96,7 +96,7 @@ Members that differ, and where the first difference is:
 | hsGFontScaler.o | data relocations (size 32170, original 32174) |
 | hsGFontT2K.o | data relocations |
 | hsGGlyphCache.o | data relocations (size 49358, original 49364) |
-| hsGHitTestDevice.o | headers (size 38904, original 38928) |
+| hsGHitTestDevice.o | data relocations (size 38924, original 38928) |
 | hsGIndex8Blitters.o | data relocations |
 | hsGMaskBlitters16.o | headers (size 53252, original 53062) |
 | hsGMaskBlittersA.o | headers (size 40226, original 40236) |
@@ -175,9 +175,9 @@ Members that differ, and where the first difference is:
 | Member | First difference |
 |---|---|
 | NuonRaster.o | headers (size 130470, original 130617) |
-| NuonChannelManager.o | headers (size 75368, original 74736) |
+| NuonChannelManager.o | headers (size 75168, original 74736) |
 | NuonPlatformChannelManager.o | headers (size 82784, original 82648) |
-| NuonGamesChannelManager.o | headers (size 74327, original 74232) |
+| NuonGamesChannelManager.o | headers (size 74317, original 74232) |
 | NuonYccColorTable.o | headers (size 61313, original 73495) |
 | auxvid.o | text line numbers |
 

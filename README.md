@@ -30,7 +30,7 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libpe | every member: its assembly (API table, `GetBitField`, DMA buffers) and its C++ (the DVD structures, their printers, the navigation pack, the disc device, `printf` and `sprintf`, built `-Os -fno-exceptions`); `TM`, `tmVar` and `ESU_NV_PCK` close (below) | `src/libpe`, written from the objects, with `dvd.h` for the DVD classes the SDK has no header for (named as their debugging information names them) |
 | libsprite | its comm handler, the sprite interface (`libsprite.c`, built `-Os -g`) and the sprite engine's program for an MPE (`spriteX`) | `src/libsprite`, written from the objects; `queue.c` and `tga2.c` close (below) |
 | libterm, libmovie | libterm's font (its data from the SDK); `termemu.c` and `playClip.c` are written but don't match (below) | `src/libterm`, `src/libmovie` |
-| libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | 56 of 105 members (41 exactly, 15 but for padding), among them `hsRefCnt`, `hsGMask`, `hsThread`, `hsString`, `hsUnicode`, the streams (`hsInputStream`, `hsOutputStream`, `hsRAMStream`, `hsReadOnlyStream`, `hsFileStream`), `hsGFont`, `hsGBilerp`'s table, the members NUON's configuration leaves empty, the fonts (their data from the SDK), the `hsGIndex8Blitters` blitters, `hsGFontScaler`'s scaler context, and T2K's `tsimem`, `util`, `orion`, `scoder` and `truetype`. All of libAGL was built `-Os` (and without `HS_DEBUGGING`) by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`; `hsGFont_Internal.h`, which it doesn't, is written here) and `src/t2k` (its `autogrid.h` and `t2k.h` from the debugging information of the members built with `-g`, which are all written); the other 49 written but not rebuilding exactly yet (1,538 of 1,989 functions match in all); libNuonAGL: `auxvid` rebuilds exactly, the three channel managers, `NuonYccColorTable` and `NuonRaster` (built without optimization) are written but don't yet (all but 3 of the managers' functions match, 24 of `NuonYccColorTable`'s 33 and 48 of `NuonRaster`'s 49) (`src/libNuonAGL`, built like libAGL) |
+| libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | 57 of 105 members (41 exactly, 16 but for padding), among them `hsRefCnt`, `hsGMask`, `hsThread`, `hsString`, `hsUnicode`, the streams (`hsInputStream`, `hsOutputStream`, `hsRAMStream`, `hsReadOnlyStream`, `hsFileStream`), `hsGFont`, `hsGBilerp`'s table, the members NUON's configuration leaves empty, the fonts (their data from the SDK), the `hsGIndex8Blitters` blitters, `hsGFontScaler`'s scaler context, `hsGHitTestDevice`, and T2K's `tsimem`, `util`, `orion`, `scoder` and `truetype`. All of libAGL was built `-Os` (and without `HS_DEBUGGING`) by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`; `hsGFont_Internal.h`, which it doesn't, is written here) and `src/t2k` (its `autogrid.h` and `t2k.h` from the debugging information of the members built with `-g`, which are all written); the other 48 written but not rebuilding exactly yet (1,539 of 1,989 functions match in all); libNuonAGL: `auxvid`, `NuonChannelManager` and `NuonGamesChannelManager` rebuild exactly, `NuonPlatformChannelManager`, `NuonYccColorTable` and `NuonRaster` (built without optimization) are written but don't yet (all but one of `NuonPlatformChannelManager`'s functions match, 24 of `NuonYccColorTable`'s 33 and 48 of `NuonRaster`'s 49) (`src/libNuonAGL`, built like libAGL) |
 | libAGLEffects (AGL's shaders, mask filters, path effects and rasterizers, C++) | 11 of 17 members (7 exactly, 4 but for padding): `hsGTransparentShader`, `hsGSparkleImageFilter`, `hsGEmbossMaskFilter`, `hsGBlurMaskFilter`, `hsGShaderMaskFilter`, `hsGDashPathEffect`, `hsGWobblePathEffect`, `hsGExtrude`, `hsGBloaterizer`, `hsGExtruderizer` and `hsGRegisterAll`. Built like libAGL | `src/libAGLEffects` (the SDK has the headers); the other 6 written but not rebuilding exactly yet (222 of 249 functions match in all) |
 
 "Exactly" allows one difference: the VM Labs tools pad sections with whatever
@@ -221,8 +221,6 @@ Close, a detail not found yet:
   - `hsGGlyphCache`: the code and data match, but gcc numbers the
     exception regions' labels from a counter that unidentified headers
     advance (ours are 41 lower).
-  - `hsGHitTestDevice`: the private transfer mode's `ResolveAlpha` (one
-    loop tested at the top, where ours tests it at the bottom).
   - `hsGMaskFilter`: `FilterPath` (the original's steps, other registers;
     its size moves the functions after it).
   - `hsMemory`: `hsChunkAllocator::Allocate` and four of the appender
@@ -306,8 +304,6 @@ Close, a detail not found yet:
     reduced another way, one instruction longer) and `Apply3x3Kernel`
     (the rows' pointers derived another way).
 - libNuonAGL:
-  - `NuonChannelManager` and `NuonGamesChannelManager`: `ConfigChannel`
-    (the returns of 0 and -1 laid out in another order).
   - `NuonPlatformChannelManager`: the 7-argument `InitPixmaps` (the
     pixmap memory in another register).
   - `NuonYccColorTable`: both `SetColors`, `GetAglColorTable`,
@@ -442,6 +438,20 @@ were built by the May 2001 SDK's tools (`dtoa`, `mprec`, the C++ runtime's
   developer SDK's. Tempest 3000, Freefall 3050 A.D. and the Next Tetris
   sampler link MML2D and MGL code older than either, from a release nobody
   has published.
+
+- **How a C++ source was written shows in the code gcc makes from it.**
+  An implicit constructor is emitted out of line unless the class declares
+  an inline one; the arguments of a call are computed before any is pushed
+  only when some of them are calls (an inline accessor counts); `x == k`
+  materialized as a value (`eor`, `abs`, `sub`, `lsr`) is an inline
+  predicate returning it; a loop left by `break` and by `return` tests its
+  exit in different places; and a function that shares one `return 0`
+  block at its end is written with guard clauses that return -1, not with
+  a `return 0` in each branch.
+- **Whole files need more than identical code.** The originals' debugging
+  information has every declaration of the headers they included (libgcc's
+  has the target's `enum reg_class`), and an object built without `-g`
+  names the compiler's temporary file, a random name no build reproduces.
 
 ## Setting up
 

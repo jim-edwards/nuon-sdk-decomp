@@ -35,16 +35,16 @@ int NuonGamesChannelManager::ConfigChannel(const unsigned user, mmlDisplayPixmap
 			delete mpChannelOsd;
 		mpChannelOsd = new VidChannel;
 		mmlConfigOSD(mpChannelOsd, sP, 0, 0, 1);
-		return 0;
 	}
-	if (channel == kChMain && (mFlags & kMainActive))
+	else if (channel == kChMain && (mFlags & kMainActive))
 	{	if (mpChannelMain)
 			delete mpChannelMain;
 		mpChannelMain = new VidChannel;
 		mmlConfigMain(mpChannelMain, sP, 0, 0);
-		return 0;
 	}
-	return -1;
+	else
+		return -1;
+	return 0;
 }
 
 int NuonGamesChannelManager::Show(const unsigned channels, const int alpha)
