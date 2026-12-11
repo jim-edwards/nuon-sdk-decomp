@@ -16,3 +16,6 @@ note = "All but ConfigChannel match; it lays out its returns of 0 and -1 in anot
 
 [members."NuonPlatformChannelManager.o"]
 note = "All but the 7-argument InitPixmaps match; it keeps the pixmap memory in another register"
+
+[members."NuonYccColorTable.o"]
+note = "24 of 33 functions have the original's instructions (libmatch: 13): the constructor and destructor, SetCount, SetAlphaVals, both ColorToIndex, SetDefaultColorTable, the stub conversions and the header's inline methods; both SetColors, GetAglColorTable, MakeCaptureColorTable, SetDefaultColorTable1, PrintState, MapYccToRgb and MapRgbToYcc differ in scheduling and register allocation"
