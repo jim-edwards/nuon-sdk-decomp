@@ -2,10 +2,17 @@
 # assembly (the API table, GetBitField, the shared DMA buffers) is in
 # src/libpe, written from the objects, and its C++ (built -Os, with dvd.h for
 # the classes, whose header the SDK doesn't have, named as their debugging
-# information names them). TM.o and the stream printers call through
-# registers as T2K's code does, from a compiler we don't have.
+# information names them). The calls through registers in TM.o and the
+# stream printers are gcc's own (-Os keeps a function called repeatedly in
+# a register).
 archive = "lib/libpe.a"
 toolchain = "win32"
 source = "../src/libpe"
 asflags = ["-fcoff", "-nologo", "-c", "-g"]
 cflags = ["-Os", "-fno-exceptions"]
+
+[members."TM.o"]
+note = "not byte for byte: operator= (the original copies the four bytes from fixed bases, ours through moving pointers)"
+
+[members."tmVar.o"]
+note = "not byte for byte: print computes all of printf's arguments before it pushes them, and both functions clear the frame rate's bit with a rotated immediate (and #-2,<>#1)"

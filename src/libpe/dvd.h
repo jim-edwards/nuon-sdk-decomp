@@ -50,6 +50,41 @@ public:
 	void Invalidate() { VOBS_SA_ = 0; DVD_Locator::Invalidate(); }
 };
 
+// A time code on the disc: BCD hours, minutes and seconds, then the frame
+// rate (1: 25 frames a second, 3: 30) and BCD frames.
+class TM : public DVD_Locator {
+public:
+	int Hours() const { return BitField(0, 4) * 10 + BitField(4, 4); }
+	int Minutes() const { return BitField(8, 4) * 10 + BitField(12, 4); }
+	int Seconds() const { return BitField(16, 4) * 10 + BitField(20, 4); }
+	int FrameRate() const { return BitField(24, 2); }
+	int IsPAL() const { return FrameRate() == 1; }
+	int Frames() const { return BitField(26, 2) * 10 + BitField(28, 4); }
+	void Set(unsigned long t) { *(unsigned long *) adr_ = t; }
+	void ToString(char *str);
+	TM &operator+=(TM &rhs);
+	TM &operator-=(TM &rhs);
+	TM &operator=(TM &rhs);
+};
+
+class C_ELTM : public TM {};
+
+// A time in frames, with the frame rate in its top bit (set: 30 frames a
+// second, clear: 25).
+enum {
+	TC_SHIFT = 31,
+	TC_MASK = 1UL << TC_SHIFT,
+	TC_HIDE = ~TC_MASK
+};
+
+class TmVar {
+public:
+	int val_;
+
+	void print();
+	unsigned long SecsInFixedPoint();
+};
+
 // Cell playback information, and its table (in a PGC).
 class C_PBI : public DVD_VOBS_Locator {
 public:
