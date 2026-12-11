@@ -5,7 +5,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 41 | 15 | 0 | 46 | 3 | 0 | 1471/1989 |
+| libAGL.a | 105 | 41 | 15 | 0 | 47 | 2 | 0 | 1500/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
@@ -82,6 +82,7 @@ Members marked match or nosrc aren't listed below.
 | hsGXferMode.o | diff | 11/26 | text: relocations differ; text: size 3320, original 3400; data: relocations differ; data: contents differ; rodata: relocations differ; symbols differ; 22 of 26 functions match; hsGOpaqueMode::ResolveColors8 has the original's steps in other registers, and hsGAlphaMode's ResolveColors555, ResolveColors8 and ResolveAlpha differ more (the original reads the alpha bytes sign-extended, as if through a private helper with signed types) |
 | hsMemory.o | diff | 37/45 | text: relocations differ; text: contents differ; data: relocations differ; data: padding differs; symbols differ; 40 of 45 functions match; hsChunkAllocator::Allocate and the iterator's ResetToTail, Next, NextCount and Prev have the original's steps in other registers or order (the original reads a block's stop before the element size) |
 | hsOutputStream.o | pad | 23/23 | rodata: padding differs |
+| hsPath.o | diff | 29/55 | text: relocations differ; text: size 16188, original 16380; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; exceptb: relocations differ; symbols differ; 45 of 55 functions have the original's instructions (libmatch: 29); UnionExactQuadBounds comes out 34 instructions short, which moves the functions after it; SubdivideCurveTo (3 longer), the two Subdivides, IsRect, the two Transforms and hsPathIterator's Next, NextContour and CloseContour differ in register allocation and block order |
 | hsPathMath.o | diff | 1/5 | text: relocations differ; text: size 1952, original 1920; data: relocations differ; data: contents differ; symbols differ; not byte for byte yet: QuadSegment has the original's instructions but other registers; CubicSegment differs more |
 | hsPathMeasure.o | diff | 12/24 | text: relocations differ; text: contents differ; data: relocations differ; data: size 1068, original 1060; exceptb: relocations differ; symbols differ; 19 of 23 functions have the original's instructions; CountSegments, AssureCache, FillPairs and hsPathSegment::GetPosTan differ in register allocation (and so in a delay slot and in how GetPosTan's tangent tails are shared) |
 | hsPathUtils.o | diff | 13/15 | text: contents differ; 13 of 15 functions have the original's instructions; AddArc puts two spilled values in each other's stack slots, and AddQuadratic copies two points loading x before y where the original loads y first (both the original's size) |

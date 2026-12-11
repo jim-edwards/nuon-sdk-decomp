@@ -87,6 +87,9 @@ note = "25 of 32 functions have the original's instructions (libmatch: 16); NUON
 [members."hsGAttribute.o"]
 note = "83 of 90 functions have the original's instructions (libmatch: 52); MakeStrikeDesc allocates other registers and comes out 10 instructions short, which moves the functions after it; GetTextContext, ReanimateObj, SetTextFace, SetTextSpacing, SetFontID and the stream constructor differ in register allocation and scheduling. #pragma implementation for hsGAttribute.h and hsGImageFilter.h emits their inline functions at the end, as the original has them"
 
+[members."hsPath.o"]
+note = "45 of 55 functions have the original's instructions (libmatch: 29); UnionExactQuadBounds comes out 34 instructions short, which moves the functions after it; SubdivideCurveTo (3 longer), the two Subdivides, IsRect, the two Transforms and hsPathIterator's Next, NextContour and CloseContour differ in register allocation and block order"
+
 [members."hsClipLine.o"]
 note = "four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't"
 
