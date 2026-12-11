@@ -81,6 +81,9 @@ note = "22 of 29 functions have the original's instructions (libmatch: 18); D16_
 [members."hsGRasterDevice.o"]
 note = "49 of 50 functions match; hsGRasterLayer's constructor schedules the loads of the bounds and the stores of the origin and of the new image differently (same length). The header's inline getters come out global at the end only with #pragma implementation"
 
+[members."hsGNuonBlitters8.o"]
+note = "25 of 32 functions have the original's instructions (libmatch: 16); NUON8_Blend_Blitter::DoBWMask spills other values (8 instructions short, which moves the functions after it), its Blit and BlitTile load each pixel zero-extended where the original sign-extends and masks it (4 instructions each), and the opaque and blend BlitMasks, AntiBlendSpan8 and BlitShader8 allocate other registers"
+
 [members."hsClipLine.o"]
 note = "four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't"
 
