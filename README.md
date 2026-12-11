@@ -30,7 +30,7 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libpe | its assembly (API table, `GetBitField`, DMA buffers) and the first of its C++ (`DVDEntity`, built `-Os -fno-exceptions`) | `src/libpe`, with `dvd.h` for the DVD classes the SDK has no header for; 11 members not written yet |
 | libsprite | its comm handler and the sprite engine's program for an MPE (`spriteX`) | `src/libsprite`; `queue.c` and `tga2.c` close (below); the sprite code itself (`libsprite.c`) not written yet |
 | libterm, libmovie | libterm's font (its data from the SDK); `termemu.c` and `playClip.c` are written but don't match (below) | `src/libterm`, `src/libmovie` |
-| libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | 56 of 105 members (41 exactly, 15 but for padding), among them `hsRefCnt`, `hsGMask`, `hsThread`, `hsString`, `hsUnicode`, the streams (`hsInputStream`, `hsOutputStream`, `hsRAMStream`, `hsReadOnlyStream`, `hsFileStream`), `hsGFont`, `hsGBilerp`'s table, the members NUON's configuration leaves empty, the fonts (their data from the SDK), the `hsGIndex8Blitters` blitters, `hsGFontScaler`'s scaler context, and T2K's `tsimem`, `util`, `orion`, `scoder` and `truetype`. All of libAGL was built `-Os` (and without `HS_DEBUGGING`) by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`; `hsGFont_Internal.h`, which it doesn't, is written here) and `src/t2k` (its `autogrid.h` and `t2k.h` from the debugging information of the members built with `-g`, which are all written); 36 written that don't rebuild exactly yet (1,211 of 1,989 functions match in all) and 13 not written yet, and libAGLEffects (17) and libNuonAGL (6) not started |
+| libAGL (AlphaMask's 2D graphics, C++, and the T2K font engine, C) | 56 of 105 members (41 exactly, 15 but for padding), among them `hsRefCnt`, `hsGMask`, `hsThread`, `hsString`, `hsUnicode`, the streams (`hsInputStream`, `hsOutputStream`, `hsRAMStream`, `hsReadOnlyStream`, `hsFileStream`), `hsGFont`, `hsGBilerp`'s table, the members NUON's configuration leaves empty, the fonts (their data from the SDK), the `hsGIndex8Blitters` blitters, `hsGFontScaler`'s scaler context, and T2K's `tsimem`, `util`, `orion`, `scoder` and `truetype`. All of libAGL was built `-Os` (and without `HS_DEBUGGING`) by SDK release 2's compiler, so the rest can match too | `src/libAGL` (the SDK has AGL's headers, `include/impulse`; `hsGFont_Internal.h`, which it doesn't, is written here) and `src/t2k` (its `autogrid.h` and `t2k.h` from the debugging information of the members built with `-g`, which are all written); 37 written that don't rebuild exactly yet (1,236 of 1,989 functions match in all) and 12 not written yet, and libAGLEffects (17) and libNuonAGL (6) not started |
 
 "Exactly" allows one difference: the VM Labs tools pad sections with whatever
 was in memory, so a few padding bytes hold junk that changes from build to
@@ -106,6 +106,12 @@ Close, a detail not found yet:
     a 16-bit device and `ChooseBitmapBlitter` (register allocation; the
     perspective blitter clamps its source point in a different order, two
     instructions shorter, which moves the functions after it).
+  - `hsGSpriteBlittersClut8`: the two `Xfer` blitters' `Blit` (the
+    original tests for a transparent index through a branch ours fills
+    from its target, 5 instructions shorter) and the four `Blend` blits
+    (register allocation, and the original decodes a color blue first);
+    the text is 32 bytes longer in all, which moves the functions after
+    them.
   - `glyph` (T2K): `ReadDeltaXYValue` (x and y in each other's
     registers), `New_EmptyGlyph` (one address the original computes
     twice) and `New_GlyphClassT2K` (the original's steps, with the point
@@ -207,7 +213,7 @@ Close, a detail not found yet:
   - `HSScan_Rect`: `FrameRect` (the same steps in other registers and
     order).
 
-Not written yet: libAGL (13 members), libAGLEffects, libNuonAGL, the rest
+Not written yet: libAGL (12 members), libAGLEffects, libNuonAGL, the rest
 of libpe, libsprite's `libsprite.c`, and libm3dl's `ani`, `curve` and
 `testcube`.
 
