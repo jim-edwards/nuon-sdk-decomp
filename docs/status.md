@@ -5,7 +5,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 39 | 14 | 0 | 31 | 21 | 0 | 1048/1989 |
+| libAGL.a | 105 | 40 | 14 | 0 | 31 | 20 | 0 | 1100/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
@@ -16,7 +16,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | libjpeg.a | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 340/340 |
 | libm3dl.a | 42 | 26 | 1 | 7 | 5 | 3 | 0 | 374/405 |
 | libmgl.a | 23 | 23 | 0 | 0 | 0 | 0 | 0 | 429/429 |
-| libmltxt.a | 19 | 7 | 0 | 0 | 10 | 2 | 0 | 29/190 |
+| libmltxt.a | 19 | 7 | 0 | 0 | 11 | 1 | 0 | 29/190 |
 | libmml2d.a | 62 | 59 | 3 | 0 | 0 | 0 | 0 | 897/897 |
 | libmml3d.a | 11 | 7 | 4 | 0 | 0 | 0 | 0 | 159/159 |
 | libmovie.a | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 1/8 |
@@ -176,6 +176,7 @@ Members marked match or nosrc aren't listed below.
 | t2k.o | diff | 0/12 | text: relocations differ; text: size 9172, original 8152; rodata: size 108, original 56; symbols differ |
 | t2ksc.o | diff | 0/8 | text: relocations differ; text: size 8184, original 6420; rodata: size 144, original 44; symbols differ |
 | t2kstrm.o | diff | 0/14 | text: relocations differ; text: size 2388, original 1888; symbols differ |
+| truetype.o | diff | 0/43 | text: relocations differ; text: size 16060, original 14928; symbols differ |
 | tsimem.o | diff | 0/7 | text: relocations differ; text: size 1760, original 1756; symbols differ |
 | util.o | diff | 0/6 | text: relocations differ; text: size 1268, original 1312; symbols differ |
 

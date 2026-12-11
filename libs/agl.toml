@@ -144,6 +144,10 @@ cflags = ["-Os", "-g", "-D__profile__=1"]
 note = "the original's steps throughout (the text 24 bytes longer): ag_DoGlyphProgram97 differs in register allocation and spills, isComplexChar in the scheduling of its polynomial, and downHeap's first loop is tested at the top and the bottom where ours jumps to one test at the bottom, which moves HeapSort (the same code)"
 
 # Built with -g
+[members."truetype.o"]
+cflags = ["-Os", "-g", "-D__profile__=1"]
+
+# Built with -g
 [members."t1.o"]
 cflags = ["-Os", "-g", "-D__profile__=1"]
 note = "29 of 30 functions have the original's instructions; PSNameToCodeFromEncodingVector computes the address of t->decryptedData in its loop where the original computes it once before the loop (the same size, so the text is the original's size)"
