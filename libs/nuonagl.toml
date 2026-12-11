@@ -6,7 +6,7 @@ archive = "lib/libNuonAGL.a"
 toolchain = "win32"
 source = ["../src/libNuonAGL"]
 include = ["sdk:include/impulse"]
-cflags = ["-Os", "-D__profile__=1"]
+cflags = ["-Os", "-g", "-D__profile__=1"]
 
 [members."NuonChannelManager.o"]
 note = "All but ConfigChannel match; it lays out its returns of 0 and -1 in another order"
@@ -19,3 +19,9 @@ note = "All but the 7-argument InitPixmaps match; it keeps the pixmap memory in 
 
 [members."NuonYccColorTable.o"]
 note = "24 of 33 functions have the original's instructions (libmatch: 13): the constructor and destructor, SetCount, SetAlphaVals, both ColorToIndex, SetDefaultColorTable, the stub conversions and the header's inline methods; both SetColors, GetAglColorTable, MakeCaptureColorTable, SetDefaultColorTable1, PrintState, MapYccToRgb and MapRgbToYcc differ in scheduling and register allocation"
+
+# Built with -g and without optimization: its inline functions are
+# emitted and called, and every value goes through the stack
+[members."NuonRaster.o"]
+cflags = ["-g", "-D__profile__=1"]
+note = "48 of 49 functions have the original's instructions (libmatch: 33, as the shorter Erase(UInt8) moves the functions after it); the original's Erase(UInt8) starts with three jumps around its body that g++ emits for some construct not reproduced here (the return and cleanup stubs of a scope), 12 bytes"

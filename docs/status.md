@@ -24,7 +24,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | libm.a | 162 | 162 | 0 | 0 | 0 | 0 | 0 | 184/184 |
 | libmutil.a | 15 | 14 | 1 | 0 | 0 | 0 | 0 | 42/42 |
 | libnise.a | 4 | 0 | 1 | 2 | 1 | 0 | 0 | 18/48 |
-| libNuonAGL.a | 6 | 0 | 0 | 0 | 0 | 6 | 0 | 0/138 |
+| libNuonAGL.a | 6 | 1 | 0 | 0 | 5 | 0 | 0 | 98/138 |
 | libpe.a | 17 | 4 | 0 | 0 | 2 | 11 | 0 | 9/88 |
 | librombios.a | 6 | 2 | 4 | 0 | 0 | 0 | 0 | 8/8 |
 | libsprite.a | 5 | 2 | 0 | 0 | 2 | 1 | 0 | 5/34 |
@@ -245,6 +245,16 @@ Members marked match or nosrc aren't listed below.
 | NISElib.o | diff | 17/47 | text: relocations differ; text: size 6140, original 6172; rodata: relocations differ; symbols differ; not byte for byte: NISECommRecvISRCore: the original shares one final store between two paths (cross-jumping), which shifts the cache padding after it; the other functions have the same instructions |
 | NISEcore0.cof | flag | 0/0 | nised: marked as holding data (words in the code) |
 | NISEcoreX.cof | flag | 0/0 | nisedx: marked as holding data (words in the code) |
+
+## libNuonAGL.a
+
+| Member | Status | Functions | Notes |
+|---|---|---:|---|
+| NuonRaster.o | diff | 33/49 | text: relocations differ; text: size 14876, original 14908; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; exceptb: relocations differ; symbols differ; 48 of 49 functions have the original's instructions (libmatch: 33, as the shorter Erase(UInt8) moves the functions after it); the original's Erase(UInt8) starts with three jumps around its body that g++ emits for some construct not reproduced here (the return and cleanup stubs of a scope), 12 bytes |
+| NuonChannelManager.o | diff | 17/19 | text: contents differ; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; symbols differ; All but ConfigChannel match; it lays out its returns of 0 and -1 in another order |
+| NuonPlatformChannelManager.o | diff | 22/23 | text: contents differ; rodata: padding differs; All but the 7-argument InitPixmaps match; it keeps the pixmap memory in another register |
+| NuonGamesChannelManager.o | diff | 10/11 | text: relocations differ; text: contents differ; All but ConfigChannel match; it lays out its returns of 0 and -1 in another order |
+| NuonYccColorTable.o | diff | 13/33 | text: relocations differ; text: size 10776, original 10848; data: relocations differ; data: contents differ; rodata: relocations differ; exceptb: relocations differ; symbols differ; 24 of 33 functions have the original's instructions (libmatch: 13): the constructor and destructor, SetCount, SetAlphaVals, both ColorToIndex, SetDefaultColorTable, the stub conversions and the header's inline methods; both SetColors, GetAglColorTable, MakeCaptureColorTable, SetDefaultColorTable1, PrintState, MapYccToRgb and MapRgbToYcc differ in scheduling and register allocation |
 
 ## libpe.a
 
