@@ -57,7 +57,9 @@ By default all of this but --pid is done; with -p, -f or --pid, only what
 they name.
 
 OUT is made of links to SDK, with real copies of the compilers in
-vmlabs/bin/linux and vmlabs/bin/win32. Give it to nuon-libmatch.py and
+vmlabs/bin/linux and vmlabs/bin/win32, and ccpatch.json, which records
+how it was made: given such a tree as SDK, this starts again from its
+SDK, with both sets of options. Give it to nuon-libmatch.py and
 nuon-cmatch.py as --sdk.
 
 usage: nuon-ccpatch.py [-p NAME]... [-f align32|nedf2|llama274]... [--pid N]
@@ -66,6 +68,7 @@ usage: nuon-ccpatch.py [-p NAME]... [-f align32|nedf2|llama274]... [--pid N]
 import argparse
 import collections
 import hashlib
+import json
 import os
 import shutil
 import struct
@@ -404,6 +407,17 @@ def main():
     else:
         drop, fixes = DEFAULT, FIXES
     args.sdk = os.path.abspath(args.sdk)
+    # A tree this made already: start again from its SDK, with what it
+    # was made with and what is asked for now.
+    record = os.path.join(args.sdk, "ccpatch.json")
+    if os.path.exists(record):
+        with open(record) as f:
+            made = json.load(f)
+        args.sdk = made["sdk"]
+        drop = list(dict.fromkeys(made["drop"] + list(drop)))
+        fixes = list(dict.fromkeys(made["fixes"] + list(fixes)))
+        if args.pid is None:
+            args.pid = made["pid"]
     bins = {tc: os.path.join(args.sdk, "vmlabs", "bin", tc)
             for tc in COMPILERS}
     if os.path.lexists(args.out):
@@ -445,6 +459,9 @@ def main():
         with open(dst, "wb") as f:
             f.write(d)
         shutil.copymode(src, dst)
+    with open(os.path.join(args.out, "ccpatch.json"), "w") as f:
+        json.dump(dict(sdk=args.sdk, drop=list(drop), fixes=list(fixes),
+                       pid=args.pid), f)
 
 
 if __name__ == "__main__":

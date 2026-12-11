@@ -32,14 +32,17 @@ asflags = ["-fcoff", "-nologo", "-c", "-g"]
 # VM Labs' printf has long long (%qd, %lld: src/libc/vfprintf.c). libc's
 # two were built with the Linux tools by a compiler of about May 2001 (a
 # 32-bit BIGGEST_ALIGNMENT, but each double comparison its own libcall);
-# libc_p's with release 2's.
+# libc_p's with release 2's. The May 2001 SDK's (the games') is newlib's,
+# without long long.
 [members."vfprintf.o"]
 ccpatch = ["-f", "align32"]
+variants.may2001.source = "upstream:newlib-1.7.0/newlib/libc/stdio/vfprintf.c"
 
 [members."vfiprintf.o"]
 source = "vfprintf.c"
 ccpatch = ["-f", "align32"]
 cflags = ["-O2", "-mreopt", "-fno-builtin", "-DMISSING_SYSCALL_NAMES", "-DMALLOC_PROVIDED", "-DINTEGER_ONLY"]
+variants.may2001.source = "upstream:newlib-1.7.0/newlib/libc/stdio/vfprintf.c"
 
 [members."filer.o"]
 source = "upstream:newlib-1.7.0/newlib/libc/reent/filer.c"
