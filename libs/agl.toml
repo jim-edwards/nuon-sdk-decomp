@@ -54,6 +54,9 @@ note = "25 of 26 functions have the original's instructions; in PrintfPath gcse 
 [members."hsGSbitContext.o"]
 note = "20 of 21 functions have the original's instructions and the text is the original's size; LoadGlyphMetrics keeps the glyph and the glyph info in each other's registers. The symbols differ in their numbers: gcc numbers the exception regions' labels (LEHB/LEHE) and the two function-local static buffers (data___N, dataNumUInt32s___N) from a counter that runs 207 to 294 higher in the original, advanced by code we haven't identified"
 
+[members."HSScan_Stroke.o"]
+note = "12 of 16 functions have the original's instructions; cap_to (the original clamps the arc cosine through other branches), frame_join (register allocation), frame_quad (the hsWide test for a sharp turn) and frame_cubic (register allocation) differ, and the text is 52 bytes shorter, which moves the functions after them"
+
 [members."hsClipLine.o"]
 note = "four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't"
 

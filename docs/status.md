@@ -5,7 +5,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 41 | 15 | 0 | 35 | 14 | 0 | 1209/1989 |
+| libAGL.a | 105 | 41 | 15 | 0 | 36 | 13 | 0 | 1211/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
@@ -44,6 +44,7 @@ Members marked match or nosrc aren't listed below.
 | HSScan_Hairline.o | diff | 5/11 | text: relocations differ; text: size 5752, original 5720; data: relocations differ; data: contents differ; exceptb: relocations differ; symbols differ; 9 of 11 functions have the original's instructions; HSScan::HairLine and HairRect have the original's steps with their variables in other callee-saved registers (HairRect one instruction longer) |
 | HSScan_Path.o | diff | 5/16 | text: relocations differ; text: size 4320, original 4352; data: relocations differ; data: size 724, original 740; rodata: relocations differ; rodata: padding differs; exceptb: relocations differ; symbols differ; MakePolyEdge, CheckClip, RoundAndFilter, the HSScanHandler functions, Swap and the type-info functions have the original's instructions; MakeEdgeFromQuad and MakeEdgeFromCubic have the original's steps in other registers (the cubic four instructions shorter), MakeEdgeListFromPath other registers and one shared call tail kept apart, and FillPath one callee-saved register fewer, so the functions after them move |
 | HSScan_Rect.o | diff | 3/6 | text: relocations differ; text: size 2040, original 1992; data: relocations differ; data: size 268, original 260; symbols differ; FrameRect doesn't match yet (the same steps, other registers and order); both FillRects do |
+| HSScan_Stroke.o | diff | 2/16 | text: relocations differ; text: size 6384, original 6436; data: relocations differ; data: contents differ; rodata: relocations differ; exceptb: relocations differ; symbols differ; 12 of 16 functions have the original's instructions; cap_to (the original clamps the arc cosine through other branches), frame_join (register allocation), frame_quad (the hsWide test for a sharp turn) and frame_cubic (register allocation) differ, and the text is 52 bytes shorter, which moves the functions after them |
 | hsCubic.o | diff | 6/9 | text: relocations differ; text: contents differ; data: relocations differ; data: contents differ; symbols differ; 7 of 9 functions have the original's instructions; hsCubic::DivideAtMax has the original's steps but returns 0 through other shared blocks and comes out two instructions longer (which moves Subdivide), and DivideXMax has the original's steps in other registers |
 | hsClipLine.o | diff | 0/1 | text: contents differ; four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't |
 | hsFixMath.o | diff | 13/14 | text: contents differ; hsFixDiv computes lo >> 31 before hi << 1 (and the result's shift after) where the original does the other way round; the other 13 functions match |
