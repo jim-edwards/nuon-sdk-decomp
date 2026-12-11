@@ -67,6 +67,49 @@ public:
 	int Find(C_PBI &c, unsigned short cn);
 };
 
+// Data search information (a navigation pack's DSI packet) and its
+// parts.
+class DSI_GI : public DVD_Locator {};
+class VOBU_SML_CAT : public DVD_Locator {};
+class VOB_A_STP_PTM : public DVD_Locator {};
+class VOB_A_GAP_LEN : public DVD_Locator {};
+class SML_PBI : public DVD_Locator {};
+class SML_AGLI_Cn_DSTA : public DVD_Locator {
+public:
+	unsigned short angle_;
+};
+class SML_AGLI : public DVD_Locator {};
+
+// A VOBU some way forward (n_ VOBUs), or backward, in the VOBU search
+// information.
+class FWDI_n : public DVD_Locator {
+public:
+	unsigned long n_;
+
+	void SetN(unsigned long n) { n_ = n; }
+};
+class FWDI_Next : public DVD_Locator {};
+class FWDI_Video : public DVD_Locator {};
+class BWDI_n : public DVD_Locator {
+public:
+	unsigned long n_;
+
+	void SetN(unsigned long n) { n_ = n; }
+};
+class BWDI_Prev : public DVD_Locator {};
+class BWDI_Video : public DVD_Locator {};
+
+class VOBU_SRI : public DVD_Locator {
+public:
+	int Find(FWDI_n &f, int n);
+	int Find(BWDI_n &b, int n);
+};
+
+class A_SYNCA : public DVD_Locator {};
+class SP_SYNCA : public DVD_Locator {};
+class SYNCI : public DVD_Locator {};
+class DSI : public DVD_Locator {};
+
 // The highlight status, in the highlight general information.
 class HLI_SS : public DVD_Locator {
 public:
