@@ -266,11 +266,104 @@ public:
 	void print();
 };
 
+// Highlight information's buttons and colours (in a PCI packet).
+class NAV_CMD : public DVD_Locator {
+public:
+	NAV_CMD() {}
+	void print();
+};
+
+class BTN_POSI : public DVD_Locator {
+public:
+	int button_;
+
+	BTN_POSI() : button_(0) {}
+	int Button() const { return button_; }
+	unsigned short BTN_COLN() const { return BitField(0, 2); }
+	unsigned short StartX() const { return BitField(2, 10); }
+	unsigned short EndX() const { return BitField(14, 10); }
+	unsigned short AUTO_ACTION_MODE() const { return BitField(24, 2); }
+	unsigned short StartY() const { return BitField(26, 10); }
+	unsigned short EndY() const { return BitField(38, 10); }
+	void print();
+};
+
+class AJBTN_POSI : public DVD_Locator {
+public:
+	int button_;
+
+	AJBTN_POSI() : button_(0) {}
+	int Button() const { return button_; }
+	unsigned short UpperButton() const { return BitField(2, 6); }
+	unsigned short LowerButton() const { return BitField(10, 6); }
+	unsigned short LeftButton() const { return BitField(18, 6); }
+	unsigned short RightButton() const { return BitField(26, 6); }
+	void print();
+};
+
+// The buttons, 18 bytes each: position, adjacent buttons, command.
+class BTNIT : public DVD_Locator {
+public:
+	BTNIT() {}
+	void Get(BTN_POSI &b, unsigned short button) const
+		{ Locate(b, (button - 1) * 18); b.button_ = button; }
+	void Get(AJBTN_POSI &a, unsigned short button) const
+		{ Locate(a, (button - 1) * 18 + 6); a.button_ = button; }
+	void Get(NAV_CMD &n, unsigned short button) const
+		{ Locate(n, (button - 1) * 18 + 10); }
+	void print();
+};
+
+class COLI : public DVD_Locator {
+public:
+	COLI() {}
+	unsigned short Emphasis2Color() const { return BitField(0, 4); }
+	unsigned short Emphasis1Color() const { return BitField(4, 4); }
+	unsigned short PatternColor() const { return BitField(8, 4); }
+	unsigned short BackgroundColor() const { return BitField(12, 4); }
+	unsigned short Emphasis2Contrast() const { return BitField(16, 4); }
+	unsigned short Emphasis1Contrast() const { return BitField(20, 4); }
+	unsigned short PatternContrast() const { return BitField(24, 4); }
+	unsigned short BackgroundContrast() const { return BitField(28, 4); }
+};
+
+class SL_COLI : public COLI {
+public:
+	SL_COLI() {}
+	void print();
+};
+
+class AC_COLI : public COLI {
+public:
+	AC_COLI() {}
+	void print();
+};
+
+// Three button colour sets, each a selection and an action colour.
+class BTN_COLIT : public DVD_Locator {
+public:
+	BTN_COLIT() {}
+	void Get(SL_COLI &s, int n) const { Locate(s, n * 8); }
+	void Get(AC_COLI &a, int n) const { Locate(a, n * 8 + 4); }
+	void print();
+};
+
+class BTN_MD : public DVD_Locator {
+public:
+	BTN_MD() {}
+	unsigned short BTNGR_Ns() const { return BitField(2, 2); }
+	unsigned short BTNGR1_DSP_TY() const { return BitField(5, 3); }
+	unsigned short BTNGR2_DSP_TY() const { return BitField(9, 3); }
+	unsigned short BTNGR3_DSP_TY() const { return BitField(13, 3); }
+	void print();
+};
+
 // The highlight status, in the highlight general information.
 class HLI_SS : public DVD_Locator {
 public:
 	HLI_SS() {}
 	unsigned short Status() const { return BitField(14, 2); }
+	void print();
 };
 
 // Highlight general information (in a PCI packet).
@@ -278,7 +371,17 @@ class HL_GI : public DVD_Locator {
 public:
 	HL_GI() {}
 	void GetHLI_SS(HLI_SS &hli_ss) const { Locate(hli_ss, 0); }
+	void Get(BTN_MD &b) const { Locate(b, 14); }
+	unsigned long HLI_S_PTM() const { return BitField(16, 32); }
+	unsigned long HLI_E_PTM() const { return BitField(48, 32); }
+	unsigned long BTN_SL_E_PTM() const { return BitField(80, 32); }
+	unsigned short BTN_OFN() const { return BitField(128, 8); }
+	unsigned short BTN_Ns() const { return BitField(136, 8); }
+	unsigned short NSL_BTN_Ns() const { return BitField(144, 8); }
+	unsigned short FOSL_BTNN() const { return BitField(160, 8); }
+	unsigned short FOAC_BTNN() const { return BitField(168, 8); }
 	int IsValid();
+	void print();
 };
 
 // Presentation control information (a navigation pack's PCI packet) and
@@ -286,10 +389,35 @@ public:
 class HLI : public DVD_Locator {
 public:
 	HLI() {}
+	void Get(HL_GI &h) const { Locate(h, 0); }
+	void Get(BTN_COLIT &b) const { Locate(b, 22); }
+	void Get(BTNIT &b) const { Locate(b, 46); }
+	void print();
 };
+
 class VOBU_CAT : public DVD_Locator {
 public:
 	VOBU_CAT() {}
+	unsigned short APSTB() const { return BitField(0, 2); }
+	void print();
+};
+
+// International standard recording codes: for the video, the 8 audio
+// streams and the subpictures.
+class ISRC : public DVD_Locator {
+public:
+	ISRC() {}
+	void print();
+};
+
+class RECI : public DVD_Locator {
+public:
+	RECI() {}
+	void GetVideo(ISRC &i) const { Locate(i, 0); }
+	void GetAudio(ISRC &i, int n) const { Locate(i, n * 10 + 10); }
+	void GetSP(ISRC &i, int n) const { Locate(i, n * 10 + 90); }
+	unsigned short ISRC_SP_SEL() const { return BitField(1364, 4); }
+	void print();
 };
 
 class NSML_AGLI_Cn_DSTA : public DVD_Locator {
@@ -297,8 +425,10 @@ public:
 	unsigned short angle_;
 
 	NSML_AGLI_Cn_DSTA() : angle_(1) {}
+	unsigned short Angle() const { return angle_; }
 	unsigned long Destination() const { return BitField(1, 31); }
 	int Location() const { return BitField(0, 1); }
+	void print();
 };
 
 class NSML_AGLI : public DVD_Locator {
@@ -306,6 +436,7 @@ public:
 	NSML_AGLI() {}
 	void Get(NSML_AGLI_Cn_DSTA &a, unsigned short n) const
 		{ Locate(a, (n - 1) * 4); a.angle_ = n; }
+	void print();
 };
 
 class PCI_GI : public DVD_Locator {
@@ -313,10 +444,14 @@ public:
 	PCI_GI() {}
 	void Get(VOBU_CAT &v) const { Locate(v, 4); }
 	void Get(C_ELTM &c) const { Locate(c, 24); }
+	unsigned long NV_PCK_LBN() const { return BitField(0, 32); }
+	// (Only the user operations the player knows.)
+	unsigned long VOBU_UOP_CTL() const { return BitField(64, 32) & 0x1FDFFF8; }
 	unsigned long VOBU_S_PTM() const { return BitField(96, 32); }
 	unsigned long VOBU_E_PTM() const { return BitField(128, 32); }
 	unsigned long VOBU_SE_E_PTM() const { return BitField(160, 32); }
 	unsigned long C_ELTM_Value() const { return BitField(192, 32); }
+	void print();
 };
 
 class PCI : public DVD_Locator {
@@ -325,6 +460,8 @@ public:
 	void Get(PCI_GI &p) const { Locate(p, 0); }
 	void Get(HLI &h) const { Locate(h, 96); }
 	void Get(NSML_AGLI &n) const { Locate(n, 60); }
+	void Get(RECI &r) const { Locate(r, 790); }
+	void print();
 };
 
 // A navigation pack: its PCI and DSI packets.
