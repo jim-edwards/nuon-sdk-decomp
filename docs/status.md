@@ -4,7 +4,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
+| libAGLEffects.a | 17 | 1 | 1 | 0 | 0 | 15 | 0 | 20/249 |
 | libAGL.a | 105 | 41 | 15 | 0 | 49 | 0 | 0 | 1538/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
@@ -33,6 +33,12 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | libterm.a | 2 | 1 | 0 | 0 | 1 | 0 | 0 | 1/11 |
 
 Members marked match or nosrc aren't listed below.
+
+## libAGLEffects.a
+
+| Member | Status | Functions | Notes |
+|---|---|---:|---|
+| hsGSparkleImageFilter.o | pad | 9/9 | rodata: padding differs |
 
 ## libAGL.a
 

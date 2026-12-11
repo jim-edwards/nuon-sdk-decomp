@@ -1,3 +1,8 @@
-# AGL effects library. No source yet.
+# AGL effects library: AlphaMask's shaders, mask filters, path effects and
+# rasterizers that go with AGL (include/impulse has their headers). Built
+# like libAGL, -Os with SDK release 2's compiler, with exceptions.
 archive = "lib/libAGLEffects.a"
 toolchain = "win32"
+source = ["../src/libAGLEffects"]
+include = ["sdk:include/impulse"]
+cflags = ["-Os", "-D__profile__=1"]
