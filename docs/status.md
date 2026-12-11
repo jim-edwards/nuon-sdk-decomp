@@ -4,7 +4,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| libAGLEffects.a | 17 | 1 | 1 | 0 | 0 | 15 | 0 | 20/249 |
+| libAGLEffects.a | 17 | 2 | 2 | 0 | 2 | 11 | 0 | 56/249 |
 | libAGL.a | 105 | 41 | 15 | 0 | 49 | 0 | 0 | 1538/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
@@ -38,7 +38,10 @@ Members marked match or nosrc aren't listed below.
 
 | Member | Status | Functions | Notes |
 |---|---|---:|---|
+| hsGEmbossMaskFilter.o | pad | 14/14 | rodata: padding differs |
 | hsGSparkleImageFilter.o | pad | 9/9 | rodata: padding differs |
+| hsGCrackPathEffect.o | diff | 7/15 | text: relocations differ; text: size 1752, original 1784; data: relocations differ; data: contents differ; rodata: relocations differ; exceptb: relocations differ; symbols differ; 14 of 15 functions match; Filter keeps the path length in a register where the original spills it (3 instructions short) |
+| hsGDistanceKernel.o | diff | 0/3 | text: relocations differ; text: size 1744, original 1752; data: relocations differ; data: contents differ; symbols differ; The constructor has the original's steps but one load delay slot the original fills with the next multiply; Apply converts the edge pixels' mask values to bytes in other registers (5 instructions short) |
 
 ## libAGL.a
 

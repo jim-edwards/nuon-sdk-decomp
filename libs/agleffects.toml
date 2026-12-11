@@ -6,3 +6,9 @@ toolchain = "win32"
 source = ["../src/libAGLEffects"]
 include = ["sdk:include/impulse"]
 cflags = ["-Os", "-D__profile__=1"]
+
+[members."hsGDistanceKernel.o"]
+note = "The constructor has the original's steps but one load delay slot the original fills with the next multiply; Apply converts the edge pixels' mask values to bytes in other registers (5 instructions short)"
+
+[members."hsGCrackPathEffect.o"]
+note = "14 of 15 functions match; Filter keeps the path length in a register where the original spills it (3 instructions short)"
