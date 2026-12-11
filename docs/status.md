@@ -5,7 +5,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | Library | Members | match | pad | flag | diff | nosrc | error | Functions matching |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | libAGLEffects.a | 17 | 0 | 0 | 0 | 0 | 17 | 0 | 0/249 |
-| libAGL.a | 105 | 41 | 15 | 0 | 32 | 17 | 0 | 1176/1989 |
+| libAGL.a | 105 | 41 | 15 | 0 | 33 | 16 | 0 | 1177/1989 |
 | libc_p.a | 244 | 240 | 3 | 0 | 1 | 0 | 0 | 344/347 |
 | crt0.o | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 460/460 |
 | crtend.o | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0/0 |
@@ -46,6 +46,7 @@ Members marked match or nosrc aren't listed below.
 | hsCubic.o | diff | 6/9 | text: relocations differ; text: contents differ; data: relocations differ; data: contents differ; symbols differ; 7 of 9 functions have the original's instructions; hsCubic::DivideAtMax has the original's steps but returns 0 through other shared blocks and comes out two instructions longer (which moves Subdivide), and DivideXMax has the original's steps in other registers |
 | hsClipLine.o | diff | 0/1 | text: contents differ; four compares are the other way round (cmp r0,r13 / bra ge for cmp r13,r0 / bra le): written f > t, gcse folds t's first value (-1) into the first, which the original didn't |
 | hsFixMath.o | diff | 13/14 | text: contents differ; hsFixDiv computes lo >> 31 before hi << 1 (and the result's shift after) where the original does the other way round; the other 13 functions match |
+| hsGBitmapBlitters.o | diff | 1/22 | text: relocations differ; text: contents differ; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; exceptb: relocations differ; symbols differ; 18 of 22 functions have the original's instructions (the inline constructors, destructors, type_info functions and BitmapXfer_16_Blitter); the three Dst16 Blit functions and ChooseBitmapBlitter differ in register allocation, and the perspective blitter's clamps, whose below-zero cases the original moves out of line, make it two instructions shorter, which moves the functions after it |
 | hsGBitmapScroll.o | diff | 5/12 | text: relocations differ; text: contents differ; data: relocations differ; data: contents differ; rodata: padding differs; symbols differ; 10 of 12 functions have the original's instructions; the rectangle copies TL_2_BR and BR_2_TL keep the row pointers and the row size in each other's registers (BR_2_TL one instruction shorter) |
 | hsGBlitter.o | pad | 37/37 | rodata: padding differs |
 | hsGColorTable.o | diff | 25/30 | text: relocations differ; text: size 3668, original 3700; data: relocations differ; data: contents differ; rodata: relocations differ; rodata: padding differs; symbols differ; 28 of 30 functions match; SetDefaultColorTable and Set332ColorTable fill the table with the original's steps in other registers; gExpand3To8's generated name is ___320 where the original has ___323 (the other two statics match) |
