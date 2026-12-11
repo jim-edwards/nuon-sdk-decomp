@@ -59,3 +59,16 @@ asflags = ["-fcoff", "-nologo", "-v"]
 [members."aabb.o"]
 cflags = ["-x", "c", "-Wall", "-O3", "-mreopt", "-fomit-frame-pointer"]
 note = "AABB.C is C: the makefile names it aabb.c, which Windows finds"
+
+# Written from SDK release 2's objects; like the rest of 3.05's C, built by
+# a 2000 compiler we don't have, so they can't match.
+[members."ani.o"]
+cflags = ["-Wall"]
+note = "written from the object; built without optimization by a 2000 compiler we don't have (calls through registers, saves rz in leaf functions)"
+
+[members."curve.o"]
+note = "written from the object; built by a 2000 compiler we don't have (calls through registers, saves rz in leaf functions)"
+
+[members."testcube.o"]
+cflags = ["-Wall"]
+note = "written from the object; built without optimization by a 2000 compiler we don't have (calls through registers, saves rz in leaf functions)"

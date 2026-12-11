@@ -14,7 +14,7 @@ Written by nuon-libmatch.py. match: identical; pad: identical but for junk in al
 | libiostream.a | 57 | 54 | 3 | 0 | 0 | 0 | 0 | 725/725 |
 | libio.a | 49 | 45 | 4 | 0 | 0 | 0 | 0 | 145/145 |
 | libjpeg.a | 47 | 44 | 3 | 0 | 0 | 0 | 0 | 340/340 |
-| libm3dl.a | 42 | 26 | 1 | 7 | 5 | 3 | 0 | 374/405 |
+| libm3dl.a | 42 | 26 | 1 | 7 | 8 | 0 | 0 | 374/405 |
 | libmgl.a | 23 | 23 | 0 | 0 | 0 | 0 | 0 | 429/429 |
 | libmltxt.a | 19 | 7 | 0 | 0 | 12 | 0 | 0 | 29/190 |
 | libmml2d.a | 62 | 60 | 2 | 0 | 0 | 0 | 0 | 897/897 |
@@ -186,11 +186,14 @@ Members marked match or nosrc aren't listed below.
 | rendobj.o | diff | 0/2 | text: relocations differ; text: size 384, original 356; symbols differ |
 | robjdata.o | flag | 23/23 | text: marked as holding data (words in the code) |
 | robjdamb.o | flag | 23/23 | text: marked as holding data (words in the code) |
+| ani.o | diff | 0/3 | text: relocations differ; text: size 1028, original 1000; symbols differ; written from the object; built without optimization by a 2000 compiler we don't have (calls through registers, saves rz in leaf functions) |
 | nearclip.o | flag | 6/6 | text: marked as holding data (words in the code) |
+| curve.o | diff | 0/3 | text: relocations differ; text: size 864, original 872; symbols differ; written from the object; built by a 2000 compiler we don't have (calls through registers, saves rz in leaf functions) |
 | math.o | flag | 13/13 | text: marked as holding data (words in the code) |
 | aabb.o | diff | 0/2 | text: relocations differ; text: size 468, original 520; symbols differ; AABB.C is C: the makefile names it aabb.c, which Windows finds |
 | scrmode.o | diff | 0/15 | text: relocations differ; text: size 6856, original 12348; symbols differ |
 | mprinltb.o | pad | 175/175 | inn061: padding differs; inn063: padding differs; inn1A1: padding differs |
+| testcube.o | diff | 0/1 | text: relocations differ; text: size 3780, original 3732; written from the object; built without optimization by a 2000 compiler we don't have (calls through registers, saves rz in leaf functions) |
 
 ## libmltxt.a
 

@@ -22,7 +22,7 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libc, libc_p | every member but `profil2` (below) | newlib 1.7.0 with VM Labs' flags; VM Labs' own C and assembly in `src/libc` (bget, rand, the system calls, the sockets, memcpy, setjmp...), their `printf` with `long long` (`src/libc/vfprintf.c`), and the profiler, BSD's `gmon.c` as gcc has it with their changes (`src/libc/gmon`) |
 | libgcc | all 77 members | gcc 2.95.3, with target headers rebuilt in `src/libgcc/config`; VM Labs' floating-point and division assembly in `src/libgcc/asm`. The May 2001 SDK's C++ runtime (setjmp exceptions, `src/libgcc/config-may2001`, and gcc 2.95.2's `exception.cc`) too, but for `tinfo` and `tinfo2` |
 | libio, libiostream, libstdc++ | every member | gcc 2.95.3 (`strerror` against newlib's `errno.h`; two members named after the path and process ID their compiler had: `compile_as`, `nuon-ccpatch --pid`) |
-| libm3dl | 34 of 42 members: all 33 assembly members (7 of them `flag`, below) and the version | `src/libm3dl`, written from SDK release 2's objects; its C (below) |
+| libm3dl | 34 of 42 members: all 33 assembly members (7 of them `flag`, below) and the version | `src/libm3dl`, written from SDK release 2's objects; its C (below), with `ani`, `curve` and `testcube` written from the objects |
 | libnise | every member but `NISElib` (one function, below): `NISEcommbus` and the sound engine's two programs for an MPE (`NISEcore0`, `NISEcoreX`: `flag`) | `src/libnise`, decompiled here (and the games' version 1.54, 44 of 46 functions byte for byte, in `src/libnise-may2001`) |
 | librombios | every member | `src/librombios`: the BIOS entry points (`hooks.s`) and the C that works around older BIOS versions; the May 2001 SDK's `hooks.s` and `setvec.c` in `src/librombios-may2001` |
 | crt0, gcrt0, crt0p, gcrt0p, crtend | every object | `src/crt/crt0.s`: the start-up code and the patches it applies to the player's BIOS, one source for all four start-up objects (`-DPROFILE`, `-DNO_PATCHES`), assembly written from the objects (its C part, `c_patches.c`, as compiled code); the May 2001 SDK's `crt0.o` in `src/crt-may2001` |
@@ -64,8 +64,8 @@ one's notes.
 
 Built by compilers we don't have:
 
-- libm3dl's C (`mbm`, `setup`, `rendobj`, `aabb`, `scrmode`; `ani`, `curve`
-  and `testcube` not written yet), libmltxt's copy of T2K (`tsimem`, `util`,
+- libm3dl's C (`mbm`, `setup`, `rendobj`, `aabb`, `scrmode`, `ani`, `curve`
+  and `testcube`), libmltxt's copy of T2K (`tsimem`, `util`,
   and the rest of T2K when written) and libpe's `TM` and stream printers:
   a compiler of 2000 that calls through registers. `nuon-ccpatch -p
   '*call_direct'` makes ours do that too, but its register allocation and
@@ -308,8 +308,7 @@ Close, a detail not found yet:
     around its body, the stubs g++ emits for some construct not
     reproduced here; 12 bytes, which move the functions after it).
 
-Not written yet: the rest of libpe, and libm3dl's `ani`, `curve` and
-`testcube`.
+Not written yet: the rest of libpe.
 
 The games link a few library objects that differ from SDK release 2's and
 were built by the May 2001 SDK's tools (`dtoa`, `mprec`, the C++ runtime's
