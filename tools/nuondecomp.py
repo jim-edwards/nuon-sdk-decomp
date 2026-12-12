@@ -720,7 +720,9 @@ def object_pieces(pieces, sec, objects):
                 out.append(dict(kind="object", offset=cs, size=ce - cs,
                                 lib=lib, section=name))
             at = max(at, ce)
-        if at < end:
+        if at == pc["offset"]:
+            out.append(pc)      # no object in it: unchanged
+        elif at < end:
             out.append(dict(pc, offset=at, size=end - at,
                             file=piece_file(sec, pc, at)))
     return out

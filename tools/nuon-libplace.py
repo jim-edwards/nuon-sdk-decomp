@@ -17,6 +17,11 @@ sizes, and the addresses of the symbols it imports, which is what
 nuon-relink.py needs to link it into the program in place of the
 original's bytes.
 
+Members with no relocations at all, whose code section has a run address
+of its own (programs for an MPE, assembled where they run, like NISE's
+sound engine), have no functions sigscan names: each is placed where every
+one of its sections with contents is found in the program, once each.
+
 usage: nuon-libplace.py --tools DIR --libs LABEL=DIR... --symbols SYM
                         [--markdown OUT.md] PROGRAM OUT.json
 """
@@ -158,6 +163,30 @@ def place(prog, obj, funcs, tools, work):
     return places, symbols, None
 
 
+def place_whole(prog, coff):
+    """{section: address} for a member with no relocations whose code runs
+    at its own address, from where its sections' bytes are in prog; None if
+    it isn't such a member or isn't there exactly once."""
+    secs = [x for x in coff.sections if x.data is not None and x.size]
+    if not secs or any(x.relocs for x in coff.sections) or \
+            not any(x.is_text and x.vaddr for x in secs):
+        return None
+    places = {}
+    for x in secs:
+        found = []
+        for ps in prog.sections:
+            if ps.data is None:
+                continue
+            i = ps.data.find(x.data)
+            while i >= 0 and len(found) < 2:
+                found.append(ps.vaddr + i)
+                i = ps.data.find(x.data, i + 1)
+        if len(found) != 1:
+            return None
+        places[x.name] = found[0]
+    return places
+
+
 def section_at(coff, address):
     for s in coff.sections:
         if s.data and s.vaddr <= address < s.vaddr + s.size:
@@ -215,6 +244,31 @@ def main():
                                         for s in coff.sections
                                         if s.name in places},
                            "symbols": symbols})
+        # Programs for an MPE, found by their bytes.
+        done = {p["lib"].split("/", 1)[1] for p in placed}
+        for label, d in libs.items():
+            for lib in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+                path = os.path.join(d, lib)
+                if not lib.endswith(".a"):
+                    continue
+                if path not in archives:
+                    with open(path, "rb") as f:
+                        archives[path] = dict(nd.read_archive(f.read()))
+                for member, data in archives[path].items():
+                    if "%s(%s)" % (lib, member) in done:
+                        continue
+                    try:
+                        coff = nd.Coff(member, data)
+                    except Exception:
+                        continue
+                    places = place_whole(prog, coff)
+                    if not places:
+                        continue
+                    done.add("%s(%s)" % (lib, member))
+                    placed.append({"lib": "%s/%s(%s)" % (label, lib, member),
+                                   "sections": {n: [a, coff.section(n).size]
+                                                for n, a in places.items()},
+                                   "symbols": {}})
     with open(args.out, "w") as f:
         json.dump({"objects": placed}, f, indent=1)
     print("%s: %d library objects placed, %d not" % (
@@ -225,7 +279,8 @@ def main():
                     "| Object | Code at | Sections |\n|---|---|---|\n")
             for p in placed:
                 f.write("| `%s` | $%08x | %s |\n" % (
-                    p["lib"], p["sections"]["text"][0], ", ".join(
+                    p["lib"], p["sections"].get("text", min(
+                        p["sections"].values()))[0], ", ".join(
                         "%s $%08x" % (n, a) for n, (a, _) in
                         sorted(p["sections"].items()))))
             if missed:

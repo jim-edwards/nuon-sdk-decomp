@@ -22,7 +22,11 @@ With --libs LABEL=DIR (any number, searched in order), an object that is
 a member of an archive (or an .o file) in DIR is linked from there instead:
 the member must define the same global symbols, have sections of the same
 sizes, and hold the same bytes but for its relocated fields. No source is
-written for it, and link.json names it LABEL/<archive>(<member>).
+written for it, and link.json names it LABEL/<archive>(<member>). So is a
+member that no .file names, being sections of its own that no object
+holds (an MPE program assembled where it runs, like NISE's sound engine):
+all its sections, with the same bytes and no relocations; it is linked
+after the objects.
 
 OUTDIR/link.json lists the objects in link order and every section of the
 program with its load and run addresses, for nuon-objlink.py.
@@ -427,6 +431,42 @@ class Members:
         return None, None
 
 
+    def whole(self, coff, objects):
+        """Members that are whole sections of coff no object holds: an MPE
+        program assembled where it runs, stripped of its .file (NISE's
+        sound engine). Their every section is a section of coff of the same
+        name and size (one without contents rounded up to 16 bytes, as vmld
+        does) with the same bytes, and they have no relocations. Returns
+        [(ref, parts)], parts as read_objects gives them."""
+        held = {sn for ob in objects for (sn, _) in ob["parts"]}
+        free = {s.name: s for s in coff.sections
+                if s.size and s.index not in held}
+        out, taken = [], set()
+        for entries in self.index.values():
+            for ref, _, c in entries:
+                secs = [x for x in c.sections if x.size]
+                if any(x.relocs for x in c.sections) or not any(
+                        x.is_text for x in secs):
+                    continue
+                parts = {}
+                for x in secs:
+                    p = free.get(x.name)
+                    if p is None or p.name in taken:
+                        break
+                    if x.data is None:
+                        if p.data is not None or \
+                                p.size != (x.size + 15) // 16 * 16:
+                            break
+                    elif p.data != x.data:
+                        break
+                    parts[(p.index, p.name)] = (p.vaddr, p.size)
+                else:
+                    taken.update(n for _, n in parts)
+                    out.append((ref, parts))
+                    break
+        return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--tools", required=True)
@@ -445,6 +485,10 @@ def main():
              if ob["parts"]}
     libs = {k: ref for k, (ref, _) in found.items()}
     pads = {k: pad for k, (_, pad) in found.items() if pad}
+    # Sections of their own that a member is, after the objects.
+    for ref, parts in members.whole(coff, objects):
+        libs[len(objects)] = ref
+        objects.append(dict(file=ref, parts=parts, symbols=[]))
     # vmld rounds a section without contents (bss...) up to 16 bytes: the
     # last part of one takes the rest.
     for sec in coff.sections:

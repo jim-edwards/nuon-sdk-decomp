@@ -23,7 +23,7 @@ library and whether it rebuilds exactly. In short (December 2026):
 | libgcc | all 77 members | gcc 2.95.3, with target headers rebuilt in `src/libgcc/config`; VM Labs' floating-point and division assembly in `src/libgcc/asm`. The May 2001 SDK's C++ runtime (setjmp exceptions, `src/libgcc/config-may2001`, and gcc 2.95.2's `exception.cc`) too, but for `tinfo` and `tinfo2` |
 | libio, libiostream, libstdc++ | every member | gcc 2.95.3 (`strerror` against newlib's `errno.h`; two members named after the path and process ID their compiler had: `compile_as`, `nuon-ccpatch --pid`) |
 | libm3dl | 34 of 42 members: all 33 assembly members (7 of them `flag`, below) and the version | `src/libm3dl`, written from SDK release 2's objects; its C (below), with `ani`, `curve` and `testcube` written from the objects |
-| libnise | every member but `NISElib` (one function, below): `NISEcommbus` and the sound engine's two programs for an MPE (`NISEcore0`, `NISEcoreX`: `flag`) | `src/libnise`, decompiled here (and the games' version 1.54, 44 of 46 functions byte for byte, in `src/libnise-may2001`) |
+| libnise | every member but `NISElib` (one function, below): `NISEcommbus` and the sound engine's two programs for an MPE (`NISEcore0`, `NISEcoreX`: `flag`) | `src/libnise`, decompiled here (and the games' version 1.54 in `src/libnise-may2001`: its sound engine byte for byte, 44 of 46 C functions) |
 | librombios | every member | `src/librombios`: the BIOS entry points (`hooks.s`) and the C that works around older BIOS versions; the May 2001 SDK's `hooks.s` and `setvec.c` in `src/librombios-may2001` |
 | crt0, gcrt0, crt0p, gcrt0p, crtend | every object | `src/crt/crt0.s`: the start-up code and the patches it applies to the player's BIOS, one source for all four start-up objects (`-DPROFILE`, `-DNO_PATCHES`), assembly written from the objects (its C part, `c_patches.c`, as compiled code); the May 2001 SDK's `crt0.o` in `src/crt-may2001` |
 | libsynth | every member but the synthesizer's program (below): its C (`synthapi.c`, `audioapi1.c`, built `-O`), its assembly and the General MIDI player (`pcmrun2`, whose wavetable comes from the SDK) | `src/libsynth`, written from the objects |
@@ -534,7 +534,7 @@ make games GAMES="path/to/game1.run path/to/game2.run"
 - `src/<library>-may2001/`: the files that differ in the SDK release of May
   2001 those games were built with, among them NISE 1.54
   (`src/libnise-may2001/NISElib.c`, which each game's `make match` checks
-  against the game).
+  against the game, and its sound engine, which both games link).
 - `tools/nuon-ccpatch.py`, `tools/fixup-may2001.py`: the differences
   between the SDK's `mgcc` and the compiler that built those games' NISE
   and some of their C library: copies of the compilers without the
@@ -579,9 +579,16 @@ make games GAMES="path/to/game1.run path/to/game2.run"
     functions, its data and imports from its relocations) and checks it
     linked there byte for byte; `nuon-split.py --objects` and
     `nuon-relink.py --objects` then link those objects from the libraries
-    in place of the program's own bytes (Iron Soldier 3's 328).
+    in place of the program's own bytes (Iron Soldier 3's 328). Members
+    that are a program for an MPE with no relocations (NISE's sound
+    engine) are found by their bytes; `nuon-objsplit.py` links those too,
+    when no object names them.
   - `tools/nuon-asmsrc.py`: writes `llama` source for an assembly object
     with no source.
+  - `tools/nuon-mpesrc.py`: writes source for code a program keeps in main
+    memory and copies to an MPE to run (an overlay): disassembled at the
+    address it runs at, its branches and calls to labels, and checked
+    against the bytes (Iron Soldier 3's MPE programs).
   - `tools/nuon-cmatch.py`: compiles decompiled C with the SDK's `mgcc`
     (with a project's fixups for compiler differences), assembles each
     function at its place in a cache line as `llama -c` would have, and
