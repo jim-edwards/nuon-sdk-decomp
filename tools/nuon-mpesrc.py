@@ -7,15 +7,18 @@ The bytes at OFFSET (SIZE of them) of the program's section are
 disassembled at ORIGIN, the address they run at, with nuon-llvm's
 llvm-objdump. Every address an instruction uses that is one of the block's
 own instructions gets a label (from --names, else L_<address>), and the
-instruction refers to the label; addresses --names gives outside the block
-(another program's entry points, variables in data RAM) are referred to by
-name too, the names defined as equates at the top. Bytes that aren't
-instructions are written as .dc.b. The source is in the syntax llvm-mc
+instruction refers to the label; so does a table of such addresses that an
+instruction loads the address of (a jump table), written as .dc.l.
+Addresses --names gives outside the block (another program's entry
+points, variables in data RAM) are referred to by name too, the names
+defined as equates at the top. Bytes that aren't instructions are written
+as .dc.b, runs of zeros as .space. The source is in the syntax llvm-mc
 reads (-nuon-exact-encoding), with .origin ORIGIN.
 
---names FILE: lines "address name", # starting a comment; a name given
-twice is the first. With --include FILE, the equates for the names outside
-the block are left to FILE (.include'd) instead.
+--names FILE: lines "address name", # starting a comment, or equates
+("name = $address"); a name given twice is the first. With --include
+FILE, the equates for the names outside the block are left to FILE
+(.include'd) instead.
 
 With --verify, the source is assembled and compared with the bytes.
 
@@ -36,34 +39,104 @@ ADDRESS = re.compile(r"\$([0-9a-f]{8})\b")
 LABEL = re.compile(r"^[A-Za-z_][A-Za-z0-9_.]*$")
 
 
+EQUATE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\$([0-9a-fA-F]+)\s*(;.*)?$")
+
+
 def read_names(paths):
+    """{address: name} from files of "address name" lines (# starting a
+    comment) or of equates ("name = $address", as an .include has them)."""
     names = {}
     for path in paths:
         with open(path) as f:
             for line in f:
+                m = EQUATE.match(line.strip())
+                if m:
+                    names.setdefault(int(m.group(2), 16), m.group(1))
+                    continue
                 parts = line.split("#")[0].split()
                 if len(parts) >= 2 and LABEL.match(parts[1]):
-                    names.setdefault(int(parts[0], 16), parts[1])
+                    try:
+                        names.setdefault(int(parts[0], 16), parts[1])
+                    except ValueError:
+                        pass
     return names
+
+
+def disassemble(tools, data, origin, tables):
+    """[(offset, size, text)] for data run at origin, the stretches in
+    tables (offset ranges) left as None, the code around each disassembled
+    from where it starts."""
+    items = []
+    cuts = sorted(tables) + [(len(data), len(data))]
+    at = 0
+    with tempfile.TemporaryDirectory() as work:
+        for ts, te in cuts:
+            if ts > at:
+                # (llvm-objdump reads past a truncated last instruction)
+                part = nd.disassemble(tools, data[at:ts] + bytes(8),
+                                      origin + at, work)
+                items += [(at + o, n, t) for o, n, t in part if o < ts - at]
+            if te > ts:
+                items.append((ts, te - ts, None))
+            at = te
+    return items
+
+
+def find_tables(tools, data, origin):
+    """Offset ranges of tables of code addresses in the code: what an
+    instruction loads the address of (mv_s #address) without jumping
+    there, when it holds two or more longs in a row that are addresses of
+    the block's instructions (or 0)."""
+    end = origin + len(data)
+    items = disassemble(tools, data, origin, [])
+    starts = {off for off, _, text in items if text is not None}
+    jumped, loaded = set(), set()
+    for off, _, text in items:
+        for line in (text or "").split("\n"):
+            for a in ADDRESS.findall(line):
+                a = int(a, 16)
+                if not origin <= a < end:
+                    continue
+                if re.match(r"^\{?\s*(bra|jmp|jsr)\b", line):
+                    jumped.add(a)
+                elif re.search(r"\bmv_s\s+#\$", line):
+                    loaded.add(a)
+    tables = []
+    for a in sorted(loaded - jumped):
+        off = a - origin
+        n, real = off, 0
+        while n + 4 <= len(data):
+            w = int.from_bytes(data[n:n + 4], "big")
+            if w and not (origin <= w < end and w - origin in starts):
+                break
+            real += bool(w)
+            n += 4
+        if real >= 2:
+            tables.append((off, n))
+    return tables
 
 
 def source(tools, data, origin, names, include=None, title=None):
     """The source for data, run at origin, as a list of lines."""
-    with tempfile.TemporaryDirectory() as work:
-        # (llvm-objdump reads past a truncated last instruction)
-        items = nd.disassemble(tools, data + bytes(8), origin, work)
-    items = [it for it in items if it[0] < len(data)]
+    tables = find_tables(tools, data, origin)
+    items = disassemble(tools, data, origin, tables)
     starts = {off for off, _, text in items if text is not None}
+    table_at = dict(tables)
     end = origin + len(data)
     labels = {}
     used = set()
-    for off, _, text in items:
-        for a in ADDRESS.findall(text or ""):
-            a = int(a, 16)
-            if origin <= a < end and a - origin in starts:
-                labels[a] = names.get(a, "L_%04x" % (a & 0xffff))
-            elif a in names and not origin <= a < end:
-                used.add(a)
+    refs = [a for off, _, text in items for a in ADDRESS.findall(text or "")]
+    for ts, te in tables:
+        labels[origin + ts] = None
+        refs += ["%08x" % int.from_bytes(data[o:o + 4], "big")
+                 for o in range(ts, te, 4)]
+    for a in refs:
+        a = int(a, 16)
+        if origin <= a < end and (a - origin in starts or
+                                  a - origin in table_at):
+            labels[a] = names.get(a, "L_%04x" % (a & 0xffff))
+        elif a in names and not origin <= a < end:
+            used.add(a)
     for a, name in names.items():
         if origin <= a < end and a - origin in starts:
             labels[a] = name
@@ -89,6 +162,12 @@ def source(tools, data, origin, names, include=None, title=None):
     for i, (off, size, text) in enumerate(items):
         if origin + off in labels:
             lines.append("%s:" % labels[origin + off])
+        if off in table_at:
+            # A table of code addresses: the labels, a long each.
+            for o in range(off, off + size, 4):
+                w = int.from_bytes(data[o:o + 4], "big")
+                lines.append("\t.dc.l\t%s" % (labels.get(w) or w))
+            continue
         # A run of zeros (padding, or space the program fills) is .space,
         # not that many `add r0,r0`.
         if data[off:off + size] == bytes(size):
